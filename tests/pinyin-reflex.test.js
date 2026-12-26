@@ -72,3 +72,31 @@ test('mastery uses both speed and accuracy, weights errors and avoids adjacent r
   assert.equal(pick([a,b],stats,a),b);
   assert.equal(pick([a],stats,a),a);
 });
+
+test('examples use the expected syllable, including ü and nasal finals', () => {
+  const keys = stage => bank.pool(stage,0).map(c=>c.key);
+  assert.deepEqual(keys(0).slice(0,6), 'a1 o1 e1 yi1 wu1 yu1'.split(' '));
+  assert.deepEqual(keys(1), 'bo1 po1 mo1 fo2 de1 te4 ne4 le4 ge1 ke1 he1 ji1 qi1 xi1 zhi1 chi1 shi1 ri4 zi1 ci1 si1 yi1 wu1'.split(' '));
+  assert.deepEqual(keys(2), 'ai1 ei2 wei1 ao1 ou1 you1 ye1 yue1 er2'.split(' '));
+  assert.deepEqual(keys(3), 'an1 en1 yin1 wen1 yun1 ang1 beng1 ying1 dong1'.split(' '));
+  for (const card of bank.pool(4,0)) assert.equal(card.key.slice(0,-1),card.text);
+});
+
+test('listening contrasts use distinct recordings and stable consonant groups', () => {
+  names.forEach((_,stage) => {
+    const pool = bank.pool(stage,2);
+    const sounds = new Map(pool.map(c=>[c.text,audio.url(c.key)]));
+    for (const card of pool.filter(c=>!c.rule)) {
+      const urls = bank.options(card).map(label=>sounds.get(label));
+      assert.ok(urls.every(Boolean),card.id);
+      assert.equal(new Set(urls).size,urls.length,card.id);
+    }
+  });
+  for (const group of ['b p','d t','j q x','s sh r','n l','c ch','z zh']) {
+    const labels = group.split(' ');
+    for (const text of labels) {
+      const card = bank.pool(1,2).find(c=>c.text===text);
+      assert.deepEqual(new Set(bank.options(card)),new Set(labels));
+    }
+  }
+});

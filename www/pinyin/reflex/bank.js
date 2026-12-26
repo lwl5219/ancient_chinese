@@ -32,13 +32,15 @@
         base + tone + ':' + accents[i][tone-1]);
       add(0, '一二三四'[tone-1] + '声', entries.filter(e => e !== 'o3:ǒ'));
     }
-    basic(1, '声母', 'bo1:b po1:p mo1:m fo2:f de2:d te4:t ne4:n le4:l ge1:g ke1:k he1:h ji1:j qi1:q xi1:x zhi1:zh chi1:ch shi1:sh ri4:r zi1:z ci1:c si1:s yi1:y wu1:w');
+    // These are full syllable examples, not isolated consonants. Some
+    // syllables (fo, te, ne, le, ri) have no first-tone recording.
+    basic(1, '声母', 'bo1:b po1:p mo1:m fo2:f de1:d te4:t ne4:n le4:l ge1:g ke1:k he1:h ji1:j qi1:q xi1:x zhi1:zh chi1:ch shi1:sh ri4:r zi1:z ci1:c si1:s yi1:y wu1:w');
     basic(2, '复韵母与特殊韵母', 'ai1:ai ei2:ei wei1:ui ao1:ao ou1:ou you1:iu ye1:ie yue1:üe er2:er');
     basic(3, '前鼻韵母', 'an1:an en1:en yin1:in wen1:un yun1:ün');
     basic(3, '后鼻韵母', 'ang1:ang beng1:eng ying1:ing dong1:ong');
     basic(4, '整体认读音节', 'zhi1:zhi chi1:chi shi1:shi ri4:ri zi1:zi ci1:ci si1:si yi1:yi wu1:wu yu1:yu ye1:ye yue1:yue yuan1:yuan yin1:yin yun1:yun ying1:ying');
     for (const [title, keys] of [
-      ['b / d / p / q', 'bo1:b de2:d po1:p qi1:q'], ['n / l', 'na2 la2'],
+      ['b / d / p / q', 'bo1:b de1:d po1:p qi1:q'], ['n / l', 'na2 la2'],
       ['z / zh', 'zi1 zhi1'], ['c / ch', 'ci1 chi1'], ['s / sh', 'si1 shi1'],
       ['in / ing', 'yin2 ying2'], ['en / eng', 'ben3 beng3'], ['an / ang', 'an1 ang1'],
       ['un / ong', 'dun1 dong1'], ['ui / iu', 'dui1 diu1'], ['ie / ei', 'lie3 lei3'],
@@ -76,7 +78,7 @@
       if (card.stage === 0 && !vowels.includes(card.text)) {
         return shuffle(tonePools[0].filter(c => c.key.slice(0,-1) === card.key.slice(0,-1)).map(c => c.text));
       }
-      const cluster = ['bdpq','nl','z zh','c ch','s sh','gkh','jqx','mf','yw','ai ei','ui iu','ie üe','ao ou','er ei','an ang','en eng','in ing','un ong ün','zhi zi','chi ci','shi si ri','yi yin ying','wu yu','ye yue','yuan yun']
+      const cluster = ['bp','dt','nl','z zh','c ch','s sh r','gkh','jqx','mf','yw','ai ei','ui iu','ie üe','ao ou','er ei','an ang','en eng','in ing','un ong ün','zhi zi','chi ci','shi si ri','yi yin ying','wu yu','ye yue','yuan yun']
         .map(s => s.includes(' ') ? s.split(' ') : [...s]).find(set => set.includes(card.text));
       const group = groups.find(g => g.cards.includes(card));
       const source = cluster && [1,2,3,4].includes(card.stage)

@@ -48,11 +48,16 @@
   // Keep one media element. Its first play() runs inside a tap/key event.
   const player = new Audio();
   let serial = 0, loadTimer;
+  function enableAnswers() {
+    if (!question || question.answered) return;
+    question.start ??= performance.now();
+    $('.answers').disabled = false;
+  }
   function stop() {
     serial++;
     clearTimeout(loadTimer);
     player.pause();
-    player.onended = null;
+    player.onended = player.onerror = null;
     clearTimeout(timer);
   }
   async function play(card, button) {
@@ -69,22 +74,24 @@
       clearTimeout(loadTimer);
       serial++;
       player.pause();
-      if (question) question.tap = null;
+      enableAnswers();
       button.classList.remove('playing');
-      $('#error').textContent = '没听到？请再点一次播放';
+      if (!question?.answered) $('#error').textContent = question
+        ? '没听到？点喇叭重听' : '没听到？再点一次拼音';
     }
-    loadTimer = setTimeout(failed, 8000);
+    player.onerror = () => { if (player.error) failed(); };
+    loadTimer = setTimeout(failed, 3000);
     try {
       player.src = audio.url(card.key);
       await player.play();
       if (ticket !== serial) return;
       clearTimeout(loadTimer);
-      if (!question || question.answered) return;
-      if (question.start == null) question.start = performance.now();
-      if (question.kind === 0 && question.elapsed == null) question.elapsed = question.tap;
-      question.ready = true;
-      $('.answers').disabled = false;
-      if (question.kind === 0) $('#hint').textContent = '刚才读得怎么样？';
+      // A successful retry starts the listening clock after a blocked attempt.
+      if (question && !question.answered && !question.heard) {
+        if (!question.shown) question.start = performance.now();
+        question.heard = true;
+        enableAnswers();
+      }
     } catch { failed(); }
   }
 
@@ -102,7 +109,7 @@
   const primary = label => `<button class="primary" id="start">${icon('play')}${label}</button>`;
   function home() {
     round = null;
-    const descriptions = ['读一读，听示范','听音或看音，选四声','听一听，找拼音'];
+    const descriptions = ['读一读，自己评','听音或看音，选四声','听一听，找拼音'];
     screen(`<h1>今天练什么？<svg viewBox="0 0 38 38" aria-hidden="true"><path d="M6 19 9 6m6 18L27 11m-6 21 12-3"/></svg></h1>
       <div class="modes">${modes.map((name,i) => `
         <button aria-pressed="${i===mode}" data-mode="${i}">
@@ -139,6 +146,11 @@
     if (group.tones) return `<details><summary>四声拼读</summary>${cells}</details>`;
     return [0,3,5].includes(group.stage) ? `<h4>${group.title}</h4>${cells}` : cells;
   }
+  function example(card) {
+    if (card.stage===1 || (card.stage===5 && card.text.length===1)) return '声母例音';
+    if (card.stage===2 || card.stage===3 || (card.stage===0 && 'aoeiuü'.includes(card.text))) return '韵母例音';
+    return '例音';
+  }
   function map() {
     round = null;
     const count = bank.cards.filter(weak).length;
@@ -152,7 +164,9 @@
     $('#weak').onclick = () => start(true);
     document.querySelectorAll('[data-card]').forEach(el => el.onclick = () => {
       const card = bank.cards[el.dataset.card], s = stats[card.id];
-      $('#detail').innerHTML = `<b class="py">${card.text} · ${mark(card.key)}</b>　${s ? s.hits+'/'+s.n+' 答对 · '+Math.round(s.avg)+' ms' : '还没练过'}`;
+      const sound = mark(card.key);
+      const note = sound===card.text ? '' : `（${example(card)} <b class="py">${sound}</b>）`;
+      $('#detail').innerHTML = `<b class="py">${card.text}</b>${note}　${s ? s.hits+'/'+s.n+' 答对 · '+Math.round(s.avg)+' ms' : '还没练过'}`;
       play(card, el);
     });
   }
@@ -169,9 +183,9 @@
     const kind = r.review ? 0 : mode;
     const show = kind===0 || (kind===1 && visual);
     const hints = [
-      '先读出声，再听示范',
+      '读完就选，点喇叭听示范',
       visual ? '看拼音，选声调' : '听读音，选声调',
-      card.rule ? '听读音，选正确写法' : card.stage===3 ? '听读音，选韵母' : '听读音，选拼音'
+      card.rule ? '听读音，选正确写法' : [2,3].includes(card.stage) ? '听读音，选韵母' : '听读音，选拼音'
     ];
     const options = kind===2 ? bank.options(card) : [];
     const answers = kind===0 ? ['秒会','犹豫','不会'].map((s,i)=>icon(['smile','unsure','retry'][i])+s) :
@@ -182,16 +196,17 @@
         <span id="combo">${icon('bolt')}${r.streak}</span></div>
       <progress value="${r.results.length}" max="10"></progress>
       <h2 id="hint">${hints[kind]}</h2>
-      <button id="listen" aria-label="播放标准读音">${show ? `<span class="py">${card.text}</span>` : ''}
+      <button id="listen" aria-label="${show ? card.text + '，' : ''}播放例音">${show ? `<span class="py">${card.text}</span>` : ''}
         <span class="speaker">${icon('sound')}</span></button>
       <div id="feedback" aria-live="polite">${kind===0 && ['eng','ong'].includes(card.text)?'听例音 '+mark(card.key)+'，读韵母':''}</div>
-      <fieldset class="answers type${kind}" ${show && kind===1?'':'disabled'}>
+      <fieldset class="answers type${kind}" ${show?'':'disabled'}>
         ${answers.map((a,i)=>`<button><kbd>${i+1}</kbd>${a}</button>`).join('')}
       </fieldset>
       <p class="note keys">空格播放　·　数字键选择　·　答完按 Enter 下一题</p>`, 'practice');
-    question = {card, kind, options, ready: show && kind===1, start: show ? performance.now() : null};
+    question = {card, kind, options, shown: show, start: show ? performance.now() : null};
     $('#listen').onclick = () => {
-      if (kind===0 && question.tap == null) question.tap = performance.now()-question.start;
+      // Self-rating measures reading up to the first example tap or direct answer.
+      if (kind===0) question.elapsed ??= performance.now()-question.start;
       play(card, $('#listen'));
     };
     document.querySelectorAll('.answers button').forEach((el,i)=>el.onclick=()=>answer(i));
@@ -201,7 +216,8 @@
   function answer(index) {
     const q = question, r = round;
     const buttons = document.querySelectorAll('.answers button');
-    if (!q?.ready || q.answered || !buttons[index]) return;
+    if (!q || q.start == null || q.answered || !buttons[index]) return;
+    $('#error').textContent = '';
     q.answered = true;
     const {card,kind,options} = q;
     const ms = Math.round(q.elapsed ?? performance.now()-q.start);
@@ -248,7 +264,10 @@
     }
     if (e.key===' ') { e.preventDefault(); $('#listen').click(); }
     if (/^[1-4]$/.test(e.key)) answer(Number(e.key)-1);
-    if (e.key==='Enter' && question.answered) { e.preventDefault(); next(); }
+    if (e.key==='Enter' && question.answered && !e.target.closest('header, #back')) {
+      e.preventDefault();
+      next();
+    }
   });
   $('#brand').onclick = home;
   $('#table').onclick = map;
