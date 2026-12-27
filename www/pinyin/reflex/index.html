@@ -6,61 +6,22 @@
   <title>拼音闪练 · 拼音条件反射训练 | Lucca</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="canonical" href="https://www.lucca.top/pinyin/reflex/index.html">
+  <link rel="preload" href="/pinyin/fonts/lucca-pinyin-bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <script defer src="/shared/pinyin-audio.js"></script>
+  <script defer src="/shared/pinyin-rules.js"></script>
+  <script defer src="words.js"></script>
   <script defer src="bank.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
-  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <symbol id="flash" viewBox="0 0 180 120">
-        <g stroke="#174e48" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
-          <rect x="61" y="22" width="84" height="86" rx="15" fill="#68c7a8" transform="rotate(12 103 65)"/>
-          <g transform="rotate(-10 81 61)">
-            <rect x="37" y="14" width="88" height="94" rx="15" fill="#fffef6"/>
-            <path d="M44 43H118M44 84H118" stroke="#b3ded2" stroke-width="2"/>
-            <path d="M44 63H118" stroke="#b3ded2" stroke-width="2" stroke-dasharray="5 5"/>
-            <text x="81" y="83" text-anchor="middle" stroke="none" font-family="Pinyin" font-size="77" fill="#146e60">ā</text>
-          </g>
-          <path d="M147 10l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM21 75l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" fill="#ffcf51" stroke-width="2.2"/>
-          <path d="M17 45l-8-2m12-8-6-7m138 50 9-3" stroke="#23967c"/>
-        </g>
-      </symbol>
-      <symbol id="tones" viewBox="0 0 180 120">
-        <g stroke="#703d26" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-          <g transform="rotate(-7 58 55)">
-            <rect x="35" y="13" width="50" height="44" rx="12" fill="#ffda80"/>
-            <rect x="35" y="64" width="50" height="44" rx="12" fill="#fffaf0"/>
-            <path d="M48 35h24M48 81l11 12 14-18" stroke-width="6"/>
-          </g>
-          <g transform="rotate(8 117 58)">
-            <rect x="93" y="10" width="50" height="44" rx="12" fill="#fffaf0"/>
-            <rect x="93" y="61" width="50" height="44" rx="12" fill="#ff995e"/>
-            <path d="M106 40l24-17M106 74l24 18" stroke-width="6"/>
-          </g>
-          <path d="M17 62l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffbb46" stroke-width="2"/>
-          <path d="M155 38l8-6m-6 18 11-1m-19 48 6 6" stroke="#e67d38"/>
-        </g>
-      </symbol>
-      <symbol id="phones" viewBox="0 0 180 120">
-        <g stroke="#413968" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M36 79V63a54 54 0 0 1 108 0v16h-12V63a42 42 0 0 0-84 0v16z" fill="#bca7fa"/>
-          <path d="M38 50q9-36 43-40M142 50q-7-30-35-38" stroke="#413968" fill="none"/>
-          <path d="M48 62C19 60 18 101 48 102M132 62c29-2 30 39 0 40" fill="#9c83e3"/>
-          <rect x="41" y="56" width="20" height="51" rx="10" fill="#d5c5ff" transform="rotate(-10 51 82)"/>
-          <rect x="119" y="56" width="20" height="51" rx="10" fill="#d5c5ff" transform="rotate(10 129 82)"/>
-          <path d="M70 76v9m10-19v28m10-39v50m10-36v23m10-17v11" stroke-width="5" stroke="#7657c2"/>
-          <path d="M21 29l6 7m-15 5 9 4m136-24-3 9-9 3 9 3 3 9 3-9 9-3-9-3z" fill="#ffc955" stroke-width="2.5"/>
-        </g>
-      </symbol>
-    </defs>
-  </svg>
   <header>
-    <button id="brand"><svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#117869"/><path fill="#ffde72" d="M24 5 9 25h11l-2 14 17-22H24l3-12z"/></svg>拼音闪练</button>
-    <nav><button id="table">拼音总表</button><a href="https://www.lucca.top/" aria-label="返回 Lucca 首页"></a></nav>
+    <button data-act="home" class="brand"><span>闪</span>拼音闪练</button>
+    <nav><button data-act="tips">口诀速查</button><button data-act="map">总表 / 战报</button><button data-act="settings" aria-label="设置"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h4m5 0h11M2 18h11m5 0h4"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="18" r="2.5"/></svg></button></nav>
   </header>
   <main></main>
-  <footer><span id="storage"></span><a href="/pinyin/audio/CREDITS.txt">录音来源</a> · <button id="reset">家长重置</button></footer>
+  <dialog></dialog>
+  <div id="notice" role="status"></div>
+  <footer><span id="storage"></span><a href="/">Lucca 首页</a>　·　<a href="/pinyin/audio/CREDITS.txt">录音来源</a></footer>
 </body>
 </html>

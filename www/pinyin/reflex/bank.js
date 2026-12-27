@@ -1,115 +1,180 @@
-(function (root) {
+(function(root) {
   'use strict';
-  const names = ['单韵母与四声', '声母', '复韵母与 er', '鼻韵母', '整体认读音节', '易混音', '常用拼读'];
-  const vowels = 'aoeiuü';
-  const accents = ['āáǎà', 'ōóǒò', 'ēéěè', 'īíǐì', 'ūúǔù', 'ǖǘǚǜ'];
-
-  function mark(key) {
-    const word = key.slice(0, -1).replace('v', 'ü');
-    const main = word.match(/a|e|ou/)?.[0][0] || word.match(/[iouü]/g).pop();
-    return word.replace(main, accents[vowels.indexOf(main)][Number(key.at(-1)) - 1]);
+  const rules = root.LuccaPinyinRules || require('../../shared/pinyin-rules').LuccaPinyinRules;
+  const words = root.ReflexWords || require('./words').ReflexWords;
+  const names = ['单韵母与四声','声母与两拼','三拼音节','复韵母','前鼻韵母','前后鼻音对比','整体认读','易混总复习'];
+  const initials = 'b p m f d t n l g k h j q x zh ch sh r z c s y w'.split(' ');
+  const finals = 'a o e i u ü ai ei ui ao ou iu ie üe er an en in un ün ang eng ing ong'.split(' ');
+  const endings = [...finals,...'ue ia ua uo iao uai ian uan üan iang uang iong'.split(' ')];
+  const tips = {
+    两拼:'声母轻短，韵母响，两音相连猛一碰。',
+    三拼:'声轻介快韵母响，三音连读很顺当。',
+    标调:'有 a 不放过，没 a 找 o e，i u 并列标在后，i 上标调把点抹。',
+    去点:'小 ü 见了 j q x y，去掉两点还念 ü。见了 n l，两点要留着。'
+  };
+  const mark = key => rules.mark(key.slice(0,-1),+key.at(-1));
+  const position = base => [...base].findIndex((c,i)=>rules.mark(base,1)[i]!==c);
+  function accent(base,pos,tone) {
+    return base.slice(0,pos)+rules.mark(base[pos],tone)+base.slice(pos+1);
+  }
+  function diagnose(card,{base,pos,tone,split=false}) {
+    // 谁 has two standard readings in the same context.
+    const target = card.char==='谁' && base==='shui' ? 'shui' : card.base;
+    const a = rules.split(target), b = rules.split(base);
+    if (base!==target && /^[jqxynl]/.test(target) && target.replace('ü','u')===base.replace('ü','u'))
+      return ['ü 两点规则错',tips.去点];
+    if (rules.isWhole(target) && split && base===target)
+      return ['整体认读拆开写','整体直读，不拼。点「整体认读」一次选完整。'];
+    if (rules.isWhole(target) && base!==target)
+      return ['整体认读音节错','听清整个音节，再选或输入完整的拼音。'];
+    if (a.i!==b.i && a.f!==b.f) return ['综合错','听一遍，再找声母和韵母。'+tips.两拼];
+    if (a.i!==b.i) return ['声母错','听开头的声音。'+tips.两拼];
+    if (a.f!==b.f) return ['韵母错',rules.isSanpin(a.i,a.f)?tips.三拼:'听清后半段，韵母读响。'];
+    if (pos!==position(target)) return ['标调位置错',tips.标调];
+    if (tone!==card.tone) return ['声调错','一声平，二声扬，三声拐弯，四声降。'];
+    return [];
+  }
+  function explain({base,text}) {
+    if (rules.isWhole(base)) return ['整体直读，不拼',[text]];
+    let {i,f} = rules.split(base);
+    if (!i) return [base.length===1?'单韵母直读':'零声母直读',[text]];
+    if (/^[jqx]$/.test(i)) f=f.replace(/^u/,'ü');
+    return rules.isSanpin(i,f.replace('ü','v')) ?
+      ['声母 + 介母 + 韵母',[i,f[0],f.slice(1),text]] :
+      ['声母 + 韵母',[i,f,text]];
   }
 
-  // Each group supplies its own distractors. Keep spelling contrasts separate
-  // from sound contrasts so two equivalent readings never compete.
+  function stageOf(base) {
+    const {i,f} = rules.split(base);
+    if (base.length===1) return 1;
+    if (rules.isWhole(base)) return 7;
+    if (rules.isSanpin(i,f)) return 3;
+    if (f.endsWith('ng')) return 6;
+    if (f.endsWith('n')) return 5;
+    return f.length>1 ? 4 : 2;
+  }
+  const contrasts = 'b d p q|z zh|c ch|s sh|n l|f h|ie ei|iu ui|an ang|en eng|in ing'.split('|').map(s=>s.split(' '));
+  const pair = (a,b)=>a!==b && contrasts.some(g=>g.includes(a)&&g.includes(b));
   function build(audio) {
-    const groups = [];
-    function add(stage, title, entries, rule = '') {
-      const cards = entries.map(entry => {
-        const [key, label] = entry.split(':');
-        if (!audio.has(key)) throw Error('缺少录音 ' + key);
-        const text = label || mark(key);
-        return {stage, key, text, rule, tone: Number(key.at(-1)), id: stage + '/' + text};
+    const cards=[];
+    function add(audioKey,word,base=audioKey.slice(0,-1).replace('v','ü')) {
+      if (!audio.has(audioKey)) throw Error('缺少录音 '+audioKey);
+      const tone=+audioKey.at(-1), text=rules.mark(base,tone);
+      const stage=stageOf(base), stages=[stage];
+      const {i,f}=rules.split(base);
+      if (['yi','wu','yu'].includes(base)) stages.push(1);
+      if (stage===7 && f.length===1) stages.push(2);
+      if (stage===5 && ['an','en','in'].includes(f)) stages.push(6);
+      if (contrasts.some(g=>g.includes(i)||g.includes(f))) stages.push(8);
+      cards.push({id:word?word.char+audioKey:text,...word,audioKey,tone,base,text,stage,stages});
+    }
+    for (const w of words) add(w.key,w);
+    // Standalone vowels use carrier recordings where the isolated sound is absent.
+    for (const base of 'aoeiuü') for (const tone of '1234') {
+      const key=({i:'yi',u:'wu',ü:'yu'}[base]||base)+tone;
+      if (!cards.some(c=>c.base===base && c.tone===+tone)) add(key==='o3'?'wo3':key,null,base);
+    }
+    for (const key of 'fo2 te4 ne4 le4 ke1 re4 za1 ca1 sa1 zha1 cha1 sha1 ru4 wa1 ya1'.split(' '))
+      if (!cards.some(c=>c.audioKey===key)) add(key);
+    return cards;
+  }
+  function makeTasks(cards) {
+    // Homophones share one reading, but have separate writing prompts.
+    const readings=new Set(), tasks=[];
+    for (const card of cards) {
+      if (!readings.has(card.text)) {
+        readings.add(card.text);
+        tasks.push({card,kind:'read'});
+      }
+      if (card.word) tasks.push({card,kind:'write'});
+    }
+    return tasks;
+  }
+  function sample(tasks) {
+    const list=[];
+    for (const kind of ['read','write']) for (let n=1;n<=8;n++) {
+      const candidates=tasks.filter(t=>t.kind===kind && t.card.stages.includes(n)
+        && !list.some(x=>x.card.audioKey===t.card.audioKey));
+      const core=candidates.filter(t=>t.card.stage===n);
+      list.push(shuffle(core.length?core:candidates)[0]);
+    }
+    return list;
+  }
+  function shuffle(list) {
+    const out=list.slice();
+    for (let i=out.length-1;i>0;i--) {
+      const j=Math.floor(Math.random()*(i+1));
+      [out[i],out[j]]=[out[j],out[i]];
+    }
+    return out;
+  }
+  // Start with the least practised card, then look for a close contrast.
+  function paired(list,stage) {
+    const rest=list.slice(), result=[];
+    const groups=stage===6?contrasts.slice(-3):contrasts;
+    while (rest.length && result.length<10) {
+      const first=rest.shift();
+      result.push(first);
+      const a=rules.split(first.card.base);
+      let best=-1, score=0;
+      rest.forEach(({card},i)=>{
+        const b=rules.split(card.base);
+        const match=['i','f'].some(k=>a[k]!==b[k] && groups.some(g=>g.includes(a[k])&&g.includes(b[k])));
+        if (!match) return;
+        const rank=1+Number(first.card.tone===card.tone)+3*Number(a.i===b.i||a.f===b.f);
+        if (rank>score) {best=i;score=rank;}
       });
-      groups.push({stage, title, cards});
+      if (best>=0 && result.length<10) result.push(rest.splice(best,1)[0]);
     }
-    function basic(stage, title, pairs) {
-      add(stage, title, pairs.split(' '));
+    return result;
+  }
+  function options(card,cards) {
+    const a=rules.split(card.base);
+    function score(c) {
+      const b=rules.split(c.base);
+      if (c.base===card.base) return 10;
+      return (a.i===b.i?2:0)+(a.f===b.f?3:0)+(pair(a.i,b.i)||pair(a.f,b.f)?4:0)+(c.tone===card.tone?1:0);
     }
-    basic(0, '单韵母', 'a1:a o1:o e1:e yi1:i wu1:u yu1:ü');
-    for (const tone of '1234') {
-      const entries = ['a','o','e','yi','wu','yu'].map((base,i) =>
-        base + tone + ':' + accents[i][tone-1]);
-      add(0, '一二三四'[tone-1] + '声', entries.filter(e => e !== 'o3:ǒ'));
+    const used=new Set([card.audioKey]), choices=[card];
+    const ranked=shuffle(cards.filter(c=>c.word && c.char!==card.char)).map(c=>[score(c),c]).sort((a,b)=>b[0]-a[0]);
+    for (const [,c] of ranked) {
+      if (used.has(c.audioKey)) continue;
+      if ((card.char==='谁' && c.audioKey==='shui2') || (c.char==='谁' && card.audioKey==='shui2')) continue;
+      choices.push(c);
+      used.add(c.audioKey);
+      if (choices.length===4) break;
     }
-    // These are full syllable examples, not isolated consonants. Some
-    // syllables (fo, te, ne, le, ri) have no first-tone recording.
-    basic(1, '声母', 'bo1:b po1:p mo1:m fo2:f de1:d te4:t ne4:n le4:l ge1:g ke1:k he1:h ji1:j qi1:q xi1:x zhi1:zh chi1:ch shi1:sh ri4:r zi1:z ci1:c si1:s yi1:y wu1:w');
-    basic(2, '复韵母与特殊韵母', 'ai1:ai ei2:ei wei1:ui ao1:ao ou1:ou you1:iu ye1:ie yue1:üe er2:er');
-    basic(3, '前鼻韵母', 'an1:an en1:en yin1:in wen1:un yun1:ün');
-    basic(3, '后鼻韵母', 'ang1:ang beng1:eng ying1:ing dong1:ong');
-    basic(4, '整体认读音节', 'zhi1:zhi chi1:chi shi1:shi ri4:ri zi1:zi ci1:ci si1:si yi1:yi wu1:wu yu1:yu ye1:ye yue1:yue yuan1:yuan yin1:yin yun1:yun ying1:ying');
-    for (const [title, keys] of [
-      ['b / d / p / q', 'bo1:b de1:d po1:p qi1:q'], ['n / l', 'na2 la2'],
-      ['z / zh', 'zi1 zhi1'], ['c / ch', 'ci1 chi1'], ['s / sh', 'si1 shi1'],
-      ['in / ing', 'yin2 ying2'], ['en / eng', 'ben3 beng3'], ['an / ang', 'an1 ang1'],
-      ['un / ong', 'dun1 dong1'], ['ui / iu', 'dui1 diu1'], ['ie / ei', 'lie3 lei3'],
-      ['j q x y 和 ü', 'ju1 qu1 xu1 yu1'], ['n l 和 ü', 'nv3 lv3']
-    ]) basic(5, title, keys);
-    add(5, 'ü 省点 · 选正确写法', ['ju3','qu3','xu3','yu3'], '见到 j、q、x、y，ü 去掉两点');
-    for (const keys of ['ba1 pa1 ma1 fa1','da4 ta4 na4 la4','ge1 ke1 he1',
-      'ji1 qi1 xi1','zhu2 chu2 shu2','zao3 cao3 sao3','mao2 miao2',
-      'hua1 gua1','shui3 shou3','shan1 shang1','xin1 xing1','tian1 ting1',
-      'xue4 yue4','jia1 jia2 jia3 jia4','lu4 lv4 lve4']) add(6, '拼读', keys.split(' '));
-    // Keep textbook readings fixed. Tone drills use every recorded tone
-    // of those syllables, with separate progress for each marked spelling.
-    const base = groups.flatMap(g => g.cards);
-    const tonePools = names.map((_,stage) => {
-      const items = base.filter(c => c.stage === stage);
-      if (stage === 0) return items.filter(c => !vowels.includes(c.text));
-      const variants = new Set();
-      for (const card of items) {
-        for (const tone of '1234') {
-          const key = card.key.slice(0,-1) + tone;
-          if (audio.has(key)) variants.add(key);
-        }
-      }
-      const existing = items.filter(c => c.text === mark(c.key));
-      existing.forEach(c => variants.delete(c.key));
-      add(stage, '四声拼读', [...variants]);
-      const extra = groups.at(-1);
-      extra.tones = true;
-      return existing.concat(extra.cards);
-    });
-    const cards = groups.flatMap(g => g.cards);
-    const pool = (stage, mode) => mode === 1 ? tonePools[stage] : base.filter(c => c.stage === stage);
-    function options(card) {
-      if (card.rule) return shuffle([card.text, card.text.replace('ǔ','ǚ')]);
-      if (card.stage === 0 && !vowels.includes(card.text)) {
-        return shuffle(tonePools[0].filter(c => c.key.slice(0,-1) === card.key.slice(0,-1)).map(c => c.text));
-      }
-      const cluster = ['bp','dt','nl','z zh','c ch','s sh r','gkh','jqx','mf','yw','ai ei','ui iu','ie üe','ao ou','er ei','an ang','en eng','in ing','un ong ün','zhi zi','chi ci','shi si ri','yi yin ying','wu yu','ye yue','yuan yun']
-        .map(s => s.includes(' ') ? s.split(' ') : [...s]).find(set => set.includes(card.text));
-      const group = groups.find(g => g.cards.includes(card));
-      const source = cluster && [1,2,3,4].includes(card.stage)
-        ? base.filter(c => c.stage === card.stage && cluster.includes(c.text)) : group.cards;
-      const rest = shuffle(source.filter(c => c !== card).map(c => c.text));
-      return shuffle([card.text, ...rest.slice(0,3)]);
-    }
-    return {groups, cards, pool, options};
+    return shuffle(choices);
   }
-  function shuffle(items) {
-    for (let i = items.length-1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i+1));
-      [items[i],items[j]] = [items[j],items[i]];
-    }
-    return items;
+
+  function day(date=new Date(),offset=0) {
+    const d=new Date(date);
+    d.setDate(d.getDate()+offset);
+    return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   }
-  function record(prev, correct, ms) {
-    const {n=0, hits=0, avg=0} = prev || {};
-    return {n:n+1, hits:hits+Number(correct), avg:(avg*n+ms)/(n+1)};
+  function record(old={}, {ms,error='',hint,limit,solo,placement}, date=new Date()) {
+    const correct=!error, fast=correct && !hint && ms<=limit;
+    let box=old.box||1, fastDays=old.fastDays||[];
+    if (placement) box=fast?3:1;
+    else if (old.mastered && (!correct || ms>limit*1.5)) box=2;
+    else if (!correct) box=1;
+    else if (fast && !solo) box=Math.min(3,box+1);
+    else if (fast && box===1) box=2;
+    if (old.mastered && box<3) fastDays=[];
+    if (fast && !solo && box===3) fastDays=[...new Set([...fastDays,day(date)])];
+    const attempts=(old.attempts||0)+1;
+    return {box,fastDays,mastered:box===3 && fastDays.length>=3,
+      nextDue:day(date,[0,1,2,7][box]),soloOk:!!(old.soloOk || (solo && correct)),
+      attempts,hits:(old.hits||0)+Number(correct),lastMs:ms,lastError:error,
+      avgMs:((old.avgMs||0)*(attempts-1)+ms)/attempts};
   }
-  function level(stat) {
-    if (!stat) return 0;
-    const rate = stat.hits/stat.n;
-    if (rate < .8 || stat.avg > 2500) return 1;
-    return stat.n >= 3 && rate >= .9 && stat.avg <= 1500 ? 3 : 2;
+  function review(items,today=day()) {
+    const boxes=[1,2,3].map(n=>shuffle(items.filter(t=>t.stat?.box===n && t.stat.nextDue<=today))
+      .sort((a,b)=>a.stat.nextDue.localeCompare(b.stat.nextDue)));
+    const [first,second,third]=boxes;
+    return [...first.slice(0,8),...second.slice(0,1),...third.slice(0,1),
+      ...first.slice(8),...second.slice(1),...third.slice(1)].slice(0,10);
   }
-  function pick(pool, stats, last, random = Math.random) {
-    const choices = pool.filter(c => pool.length === 1 || c !== last);
-    const weights = choices.map(c => [5,9,2,.5][level(stats[c.id])]);
-    let r = random() * weights.reduce((a,b) => a+b,0);
-    return choices.find((_,i) => (r -= weights[i]) < 0) || choices.at(-1);
-  }
-  root.Reflex = {names, mark, build, record, level, pick};
-})(typeof window === 'undefined' ? module.exports : window);
+  root.Reflex={names,initials,finals,endings,tips,whole:rules.WHOLE,mark,position,accent,diagnose,explain,
+    build,makeTasks,sample,shuffle,paired,options,day,record,review};
+})(typeof window==='undefined'?this:window);
