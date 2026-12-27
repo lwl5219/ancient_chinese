@@ -16,17 +16,20 @@ FLUENCY_PAGE = 'pinyin-fluency/index.html'
 FILES = ('robots.txt', 'sitemap.xml', 'favicon.ico', 'og.png', FLUENCY_PAGE, 'index.html')  # Homepage last.
 ORIGIN = 'https://lucca-www.oss-cn-hongkong.aliyuncs.com/'
 MODULE_URLS = {'https://guwen.lucca.top/', 'https://en.lucca.top/', 'https://ai.lucca.top/',
-               '/pinyin/index.html', '/' + FLUENCY_PAGE}
+               '/pinyin/reflex/index.html'}
 
 
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
         self.modules = set()
+        self.hrefs = []
         self.canonical = None
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'a':
+            self.hrefs.append(attrs.get('href'))
         if tag == 'a' and 'card' in attrs.get('class', '').split():
             self.modules.add(attrs.get('href'))
         if tag == 'link' and attrs.get('rel') == 'canonical':
@@ -39,6 +42,8 @@ def validate(root: Path):
     links.feed(bodies['index.html'].decode('utf-8'))
     if not MODULE_URLS.issubset(links.modules):
         raise ValueError('Homepage must contain real navigation links for all live modules')
+    if links.hrefs.count('/pinyin/reflex/index.html') != 1 or {'/pinyin/index.html', '/' + FLUENCY_PAGE}.intersection(links.hrefs):
+        raise ValueError('Homepage must link only to the single pinyin reflex entry')
     if links.canonical != 'https://www.lucca.top/':
         raise ValueError('Homepage canonical URL is incorrect')
     if 'Sitemap: https://www.lucca.top/sitemap.xml' not in bodies['robots.txt'].decode('utf-8').splitlines():

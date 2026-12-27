@@ -1,5 +1,6 @@
 from pathlib import Path
 import unittest
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,12 +28,12 @@ class SharedAssetsTests(unittest.TestCase):
         self.assertIn('LuccaPinyinAudio', (ROOT / 'www/shared/pinyin-audio.js').read_text(encoding='utf-8'))
         self.assertIn('整体认读', (ROOT / 'www/shared/pinyin-rules.js').read_text(encoding='utf-8'))
 
-    def test_homepage_copy_mentions_adventure(self):
+    def test_homepage_has_one_pinyin_entry(self):
         page = (ROOT / 'www/index.html').read_text(encoding='utf-8')
-        self.assertIn('三章冒险', page)
+        self.assertEqual(re.findall(r"""href=["'](/pinyin[^"']*)["']""", page),
+                         ['/pinyin/reflex/index.html'])
+        self.assertIn('听音秒选、见字秒写', page)
         self.assertNotIn('气球闯关', page)
-        self.assertIn('龙语群岛', page)
-        self.assertIn('拼音快读', page)
 
     def test_shared_js_is_revalidated(self):
         self.assertEqual(oss_headers.object_metadata('shared/mc-sprites.js'),
