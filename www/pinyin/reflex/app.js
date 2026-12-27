@@ -2,8 +2,8 @@
   'use strict';
   const B=window.Reflex, audio=window.LuccaPinyinAudio, cards=B.build(audio);
   const $=s=>document.querySelector(s), main=$('main'), modal=$('dialog');
-  const key='lucca_pinyin_reflex_v2';
-  const data={stats:{},read:2,write:6};
+  const key='lucca_pinyin_reflex_v21';
+  const data={stats:{},read:3,write:6};
   function warn() { $('#storage').textContent='进度仅保存在本页 · '; }
   try {
     const saved=JSON.parse(localStorage.getItem(key));
@@ -12,12 +12,13 @@
   function save() {
     try { localStorage.setItem(key,JSON.stringify(data)); } catch { warn(); }
   }
-  const player=new Audio();
-  let round,q,auto,keyboard=false,solo=false;
+  const choices=B.choicePool(audio,cards);
+  let cancelAudio,stepTimer;
+  let round,q,auto,keyboard=false;
   const btn=(action,label,cls='',val='')=>`<button class="${cls}" data-act="${action}" data-val="${val}">${label}</button>`;
   const py=s=>`<b class="py">${s}</b>`;
   const phrase=c=>c.word.replace(c.char,`<mark>${c.char}</mark>`);
-  const label=t=>t.kind==='write'?'写 '+t.card.word:'读 '+t.card.text;
+  const label=t=>t.kind==='write'?'写 '+t.card.word:'听 '+t.card.text;
   const stat=t=>data.stats[t.card.id]?.[t.kind];
   const tasks=B.makeTasks(cards);
   const pool=(n,kind)=>tasks.filter(t=>t.kind===kind && t.card.stages.includes(n));
@@ -29,15 +30,43 @@
     return data.today;
   }
   function stop() {
-    player.pause();
+    cancelAudio?.();
+    clearTimeout(stepTimer);
     window.speechSynthesis?.cancel();
     $('#notice').textContent='';
+    $('#split .active')?.classList.remove('active');
   }
-  async function play(c) {
+  function playKey(key,complete,quiet=false) {
+    const clip=new Audio(audio.url(key));
+    const finish=failed=>{
+      if (cancelAudio!==cancel) return;
+      clearTimeout(timer);
+      cancelAudio=null;
+      clip.onended=clip.onerror=null;
+      clip.pause();
+      if (failed && !quiet)
+        $('#notice').textContent=q?.kind==='read'?'请点「再听一遍」':'请再点一次听音。';
+      complete?.();
+    };
+    const cancel=cancelAudio=()=>finish(false);
+    const timer=setTimeout(()=>finish(true),4000);
+    clip.onended=()=>finish(false);
+    clip.onerror=()=>finish(true);
+    try { clip.play()?.catch(clip.onerror); } catch { finish(true); }
+  }
+  function play(c) {
     stop();
-    player.src=audio.url(c.audioKey);
-    try { await player.play(); }
-    catch(e) { if (e.name!=='AbortError') $('#notice').textContent='没听清？请再点一次听音。'; }
+    playKey(c.audioKey);
+  }
+  function listen() {
+    stop();
+    const current=q;
+    playKey(current.card.audioKey,()=>{
+      if (current!==q || q.done || q.start!=null) return;
+      q.start=performance.now();
+      for (const button of main.querySelectorAll('.choices button')) button.disabled=false;
+      tick();
+    });
   }
   function speakWord(card) {
     const synth=window.speechSynthesis;
@@ -62,19 +91,23 @@
     const test=btn('test',data.placed?'重新摸底 →':'3 分钟摸底 →',first?'primary':'');
     const review=btn('due','今日到期复习 · '+count,!first?'primary':'');
     main.innerHTML=`<section class="hero">
-      <small>一年级　/　读写双练</small>
-      <h1>见拼秒读，见字秒写</h1>
-      <p>${first?'读 8 题，写 8 题，找出需要多练的音。':`今天练了 ${today().count} 题　·　累计点亮 ${tasks.filter(t=>stat(t)?.mastered).length} 张`}</p>
+      <small>一年级　/　听写双练</small>
+      <h1>听音秒选，见字秒写</h1>
+      <p>${first?'听音选 8 题，见字写 8 题，找出需要多练的音。':`今天练了 ${today().count} 题　·　累计点亮 ${tasks.filter(t=>stat(t)?.mastered).length} 张`}</p>
       <div class="row">${first?test+review+btn('skip','跳过','plain'):review+test}</div></section>
-      <div class="title"><h2>八阶专项</h2>${btn('solo',solo?'独练选词 ⇄':'家长判读 ⇄','switch')}</div>
+      <div class="specials">
+        ${btn('sanpin','三拼专项 ›<small class="py">x · i · ǎo → xiǎo</small>','jade')}
+        ${btn('tones','声调专项 ›<small class="py">mā　má　mǎ　mà</small>','sand')}
+      </div>
+      <div class="title"><h2>八阶专项</h2></div>
       <div class="stages">${B.names.map((name,i)=>`<article>
         <h3><em>0${i+1}</em>${name}</h3>${py(samples[i])}
-        <div class="row">${btn('read','见拼秒读','jade',i+1)}${btn('write','见字秒写','sand',i+1)}</div>
+        <div class="row">${btn('read','听音秒选','jade',i+1)}${btn('write','见字秒写','sand',i+1)}</div>
       </article>`).join('')}</div>`;
     window.scrollTo(0,0);
   }
   function dialog(title,body) {
-    if (q && !q.done) q.hint=true;
+    if (q && !q.done && (q.kind==='write' || title!=='速度设置')) q.hint=true;
     clearTimeout(auto);
     modal.innerHTML=`<div class="title"><h2>${title}</h2>${btn('close','关闭')}</div>${body}`;
     modal.showModal();
@@ -84,8 +117,8 @@
     function setting(kind,title,values) {
       return `<h3>${title}</h3><div class="row">${values.map(v=>btn(kind+'Time',v.toFixed(1)+' 秒',data[kind]===v?'primary':'',v)).join('')}</div>`;
     }
-    dialog('速度设置',setting('read','见拼秒读',[1.5,2,2.5,3])+setting('write','见字秒写 · 点选盘',[4,6,8,10])+
-      '<p>键盘练习只记用时，答对且没用提示就算达标一次。设置从下一题起生效。</p>');
+    dialog('速度设置',setting('read','听音秒选',[2,3,4,5])+setting('write','见字秒写 · 点选盘',[4,6,8,10])+
+      '<p>听音播完开始计时，再听不重置计时。键盘练习只记用时，答对且没用提示就算达标一次。设置从下一题起生效。</p>');
   }
   function tips() {
     dialog('口诀速查',Object.entries(B.tips).map(([k,v])=>`<p><strong>${k}　</strong>${v}</p>`).join('')+
@@ -104,39 +137,44 @@
       const list=pool(n,kind);
       const counts=legend.map((_,i)=>list.filter(t=>heat(t)===i).length);
       const bars=counts.map((count,i)=>count?`<i class="heat${i}" style="flex:${count}" title="${legend[i]} · ${count}"></i>`:'').join('');
-      return `<span class="distribution">${kind==='read'?'读':'写'}<span>${bars}</span></span>`;
+      return `<span class="distribution">${kind==='read'?'听':'写'}<span>${bars}</span></span>`;
     }
     dialog('拼音总表 · 今日战报',stats(today())+btn('weak','冲刺薄弱项 · '+weak().length,'primary')+
-      '<p>每天、隔 2 天、隔 7 天复习。进入 3 号盒，在不同的 3 天又快又对就点亮。</p>'+
+      '<p>每天、隔 2 天、隔 7 天复习。听音在不同的 3 天又快又对就点亮，写字音从 3 号盒开始累计。</p>'+
       `<div class="legend">${legend.map((v,i)=>`<span class="heat${i}">${v}</span>`).join('')}</div><p>点开任一阶，点卡片听音。跨阶同卡共享进度。</p>`+
       B.names.map((name,i)=>`<details><summary>${i+1}　${name}
         <span class="bars">${distribution(i+1,'read')}${distribution(i+1,'write')}</span></summary>${['read','write'].map(kind=>{
         const list=pool(i+1,kind);
-        return `<h3>${kind==='read'?'读':'写'} · 点亮 ${list.filter(t=>heat(t)===4).length} / ${list.length}</h3>
+        return `<h3>${kind==='read'?'听':'写'} · 点亮 ${list.filter(t=>heat(t)===4).length} / ${list.length}</h3>
           <div class="cells">${list.map(t=>btn('sound',kind==='read'?py(t.card.text):phrase(t.card),'heat'+heat(t),t.card.id)).join('')}</div>`;
       }).join('')}</details>`).join(''));
   }
 
-  function start(list,title,placement=false) {
+  function start(list,title,placement=false,mode) {
     modal.close();
-    round={list,title,placement,count:0,hits:0,ms:0,drops:[],sprint:[],weekly:[]};
+    round={list,title,placement,mode,count:0,hits:0,ms:0,drops:[],sprint:[],weekly:[]};
     window.scrollTo(0,0);
     next();
   }
   function practice(n,kind) {
     const list=B.shuffle(pool(n,kind).filter(t=>{
       if (kind==='write') return true;
-      if (solo) return !!t.card.word;
       return n!==1 || t.card.stage===1;
     }));
     list.sort((a,b)=>(stat(a)?.attempts||0)-(stat(b)?.attempts||0));
     start(n===6||n===8?B.paired(list,n):list.slice(0,10),B.names[n-1]);
   }
+  function specialty(mode) {
+    const list=B.specialty(B.shuffle(tasks),choices,mode);
+    // Stable sort keeps complete tone sets first among equally practised cards.
+    list.sort((a,b)=>(stat(a)?.attempts||0)-(stat(b)?.attempts||0));
+    start(list.slice(0,10),mode==='sanpin'?'三拼专项':'声调专项',false,mode);
+  }
   function placement() {
     start(B.sample(tasks),'3 分钟摸底',true);
   }
   function sprint(list) {
-    if (!list.length) return dialog('今天没有待练卡','<p>可以从八阶任选一组读写专项。</p>');
+    if (!list.length) return dialog('今天没有待练卡','<p>可以从八阶任选一组听写专项。</p>');
     start(B.shuffle(list).sort((a,b)=>stat(a).box-stat(b).box).slice(0,10),'薄弱项冲刺');
   }
   function next() {
@@ -144,15 +182,16 @@
     clearTimeout(auto);
     const t=round.list[round.count];
     if (!t) return finish();
-    q={...t,solo:solo && t.kind==='read' && !!t.card.word && !round.placement,base:'',pos:-1,step:'initial',limit:data[t.kind]*1000};
-    if (q.kind==='read' && t.card.word) q.choices=B.options(t.card,cards);
+    q={...t,base:'',pos:-1,step:'initial',limit:data[t.kind]*1000};
+    if (q.kind==='read') q.choices=B.options(t.card,choices,round.mode);
     render();
+    if (q.kind==='read') return listen();
     q.start=performance.now();
     tick();
   }
   function limit() { return q.kind==='write' && keyboard?Infinity:q.limit; }
   function tick() {
-    if (!q || q.done || !q.start) return;
+    if (!q || q.done || q.start==null) return;
     const elapsed=performance.now()-q.start;
     $('#clock').textContent=(elapsed/1000).toFixed(1)+' 秒'+(limit()===Infinity?'':' / '+limit()/1000+' 秒');
     $('#meter').style.width=Math.min(100,100*elapsed/limit())+'%';
@@ -160,14 +199,15 @@
   setInterval(tick,80);
   function render() {
     const read=q.kind==='read', c=q.card;
-    const toggle=read ? (!round.placement && c.word?btn('solo',q.solo?'切换家长判读':'切换独练','switch'):''):
+    const toggle=read?'':
       btn('keyboard',keyboard?'切换点选盘':'键盘打字模式','switch');
     main.innerHTML=`<section class="practice">
       <div class="title">${btn('home','‹ 返回','plain')}<strong>${round.title} · ${round.count+1}/${round.list.length}</strong>${toggle}</div>
       <div class="track"><div id="meter"></div></div>
-      <div class="title"><b>${q.retry?'再练一次 · ':''}${read?q.solo?'独练 · 选出对应的字':'见拼秒读 · 家长判定':'见字秒写'}</b><span id="clock"></span></div>
-      ${read?`<div class="prompt py" style="--length:${c.text.length}">${c.text}</div>
-        <div class="row">${btn('hear','听音'+(B.mark(c.audioKey)!==c.text?' · 例音 '+B.mark(c.audioKey):'')+' R')}${btn('hint','拆拼提示 H')}</div>
+      <div class="title"><b>${q.retry?'再练一次 · ':''}${read?'听音秒选':'见字秒写'}</b><span id="clock">${read?'听完再选':''}</span></div>
+      ${read?`<div class="row">${btn('hear','🔊 再听一遍','primary replay')}
+        ${round.mode==='sanpin'?btn('slow','慢速拆读','sand slow'):''}</div>
+        <div class="choices">${q.choices.map((x,i)=>btn('choice',py(x.text),'',i)).join('')}</div>
         <div id="split"></div>`:
         `<div class="word"><strong>${c.char}</strong><div>${phrase(c)}</div>${btn('hear','听词音')}</div>`}
       ${!read && keyboard?'<input id="typing" type="text" aria-label="输入拼音" placeholder="输入拼音，v 代表 ü" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">':''}
@@ -176,21 +216,36 @@
       pad();
       $('#typing')?.focus();
     }
-    else $('#controls').innerHTML=q.solo?
-      `<p>独练校验：可练熟度，点亮条件反射需家长判定或双校验</p><div class="choices">${q.choices.map((x,i)=>btn('choice',phrase(x),'',i)).join('')}</div>`:
-      `<div class="judge">${btn('wrong','错 ✗<small>← / 2</small>','wrong')}${btn('right','对 ✓<small>→ / 1</small>','primary')}</div>`;
+    else for (const button of main.querySelectorAll('.choices button')) button.disabled=true;
     tick();
   }
   function split() {
     const [name,parts]=B.explain(q.card);
     $('#split').innerHTML=name+'<div class="py">'+parts.map((p,i)=>
-      (i===0?'':i===parts.length-1?' → ':' + ')+`<span style="animation-delay:${i*.38}s">${p}</span>`).join('')+'</div>';
+      (i===0?'':i===parts.length-1?' → ':' · ')+`<span>${p}</span>`).join('')+'</div>';
   }
-  function hear(hint=false) {
+  function slow() {
+    stop();
+    clearTimeout(auto);
     if (!q.done) q.hint=true;
-    if (q.kind==='write' && !q.done) return speakWord(q.card);
-    play(q.card);
-    if (q.kind==='read' && hint) split();
+    split();
+    const spans=main.querySelectorAll('#split span');
+    const keys=B.slowKeys(q.card,audio);
+    function step(i) {
+      spans[i-1]?.classList.remove('active');
+      if (!spans[i]) return;
+      spans[i].classList.add('active');
+      const advance=delay=>{stepTimer=setTimeout(()=>step(i+1),delay);};
+      if (keys[i]) playKey(keys[i],()=>advance(350),i<3);
+      else advance(850);
+    }
+    step(0);
+  }
+  function hear() {
+    if (q.kind==='read') return listen();
+    if (q.done) return play(q.card);
+    q.hint=true;
+    speakWord(q.card);
   }
 
   function reset(base='',step='initial') {
@@ -232,7 +287,7 @@
     q.done=true;
     $('.practice .switch')?.remove();
     const {card,kind,hint,retry}=q, old=stat(q);
-    const s=B.record(old,{ms,error,hint:hint||(retry&&round.placement),solo:kind==='read'&&q.solo,
+    const s=B.record(old,{ms,error,hint:hint||(retry&&round.placement),kind,
       limit:limit(),placement:round.placement&&!retry});
     (data.stats[card.id]??={})[kind]=s;
     const daily=today(), id=kind+card.id;
@@ -246,15 +301,24 @@
     if (round.placement && !retry) (s.box===3?round.weekly:round.sprint).push({card,kind});
     if (error && !retry) round.list.push({card,kind,retry:true});
     save();
-    if (error) hear(true);
+    if (kind==='read') {
+      for (const button of main.querySelectorAll('.choices button')) {
+        button.disabled=true;
+        if (q.choices[button.dataset.val]===card) button.classList.add('correct');
+        else if (button.dataset.val===q.selected) button.classList.add('miss');
+      }
+      stop();
+      if (error || round.mode==='sanpin') split();
+    }
+    if (error) play(card);
     const outcome=error|| (hint||retry?'答对了 · 巩固一次':ms>limit()?'答对了 · 再练速度':'又快又对 ✓');
     const typed=kind==='write'?B.accent(q.base,q.pos,q.tone):'';
-    const attempt=error && typed && typed!==card.text?py(typed)+' → ':q.solo?phrase(card)+'　':'';
+    const attempt=error && typed && typed!==card.text?py(typed)+' → ':'';
     $('#typing')?.remove();
     $('#controls').innerHTML=`<div class="feedback"><strong>${outcome}</strong>
        <div>${error?attempt:''}${py(!error && typed ? typed : card.text)}　·　${(ms/1000).toFixed(1)} 秒　·　${s.box} 号盒</div>
        ${tip?`<p>${tip}</p>`:''}${btn('next','下一题 →','primary')}</div>`;
-    if (!error && !hint) auto=setTimeout(next,850);
+    if (!error && !hint) auto=setTimeout(next,round.mode==='sanpin'?2200:850);
   }
   function finish() {
     q=null;
@@ -275,6 +339,8 @@
       case 'home': return home();
       case 'close': return modal.close();
       case 'skip': data.skipped=true;save();return home();
+      case 'sanpin': case 'tones': return specialty(act);
+      case 'slow': return slow();
       case 'test': return placement();
       case 'due': {
         const list=due();
@@ -288,19 +354,14 @@
       case 'sound': return play(cards.find(c=>c.id===val));
       case 'weak': return sprint(weak());
       case 'sprint': return sprint(round.sprint.length?round.sprint:weak());
-      case 'solo':
-        if (q?.done) return;
-        solo=!solo;
-        if (!q) return home();
-        q.solo=solo;if (!solo) q.hint=true;render();
-        return;
       case 'keyboard':
         if (!q.done) {keyboard=!keyboard;Object.assign(q,{base:'',step:'initial',pos:-1,split:false});render();}
         return;
-      case 'hear': case 'hint': return hear(act==='hint');
-      case 'wrong': return answer('再听一遍');
-      case 'right': return answer();
-      case 'choice': return answer(q.choices[+val]===q.card?'':'听一听，认一认');
+      case 'hear': return hear();
+      case 'choice':
+        if (q.start==null || q.done) return;
+        q.selected=val;
+        return answer(q.choices[val]===q.card?'':'听一听，看绿色的拼音');
       case 'next': return next();
       case 'clear': reset();return $('#typing')?.focus();
       case 'initial': return reset(val,'final');
@@ -328,15 +389,12 @@
     if (!q || e.isComposing || modal.open || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     const k=e.key.toLowerCase();
     if (q.done) {
-      if (q.kind==='read' && (k==='r'||k==='h')) return hear(k==='h');
+      if (q.kind==='read' && k==='r') return hear();
       if (k==='enter') {e.preventDefault();next();}
       return;
     }
     if (q.kind==='read') {
-      if (k==='r'||k==='h') return hear(k==='h');
-      if (q.solo) return;
-      if (['arrowright','1'].includes(k)) answer();
-      if (['arrowleft','2'].includes(k)) answer('再听一遍');
+      if (k==='r') return hear();
     } else if (keyboard) {
       if (k===' ' && (e.target.id==='typing' || e.target===document.body)) {
         e.preventDefault();

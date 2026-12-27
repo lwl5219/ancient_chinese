@@ -24,8 +24,8 @@ header button,.plain{background:none;border:1px solid transparent;padding:5px 8p
 nav button{display:grid;place-items:center}
 .brand{font-size:24px;padding:0;letter-spacing:.04em}
 .brand span{font:700 24px/37px serif;color:white;background:var(--red);width:37px;border-radius:9px 5px;transform:rotate(-4deg)}
-.primary,.wrong{background:var(--jade);border-color:var(--jade);color:white}
-.wrong{background:#ffebe3;color:#902e18;border-color:#ae5036}
+.primary{background:var(--jade);border-color:var(--jade);color:white}
+.choices .miss:disabled{opacity:1;background:#ffebe3;color:#902e18;border-color:#ae5036}
 .jade{background:#e5f2e9;color:#104e43;border-color:#87aa9a}
 .sand{background:#fff1d6;color:#743b19;border-color:#cfac7b}
 .switch{border-radius:30px;font-size:14px;background:transparent;border-color:#748a80}
@@ -51,17 +51,28 @@ a{text-underline-offset:4px}
 .practice,.report{max-width:780px;margin:auto;padding:18px 32px;text-align:center}
 .practice .title{margin:0 0 10px}
 .track{height:6px;overflow:hidden;background:#e5e7dd;border-radius:5px;margin:10px 0}
-#meter{height:100%;background:#c97732}
+#meter{width:0;height:100%;background:#c97732}
 #clock{font-variant-numeric:tabular-nums}
-.prompt{font-size:clamp(56px,15vw,134px);margin:10px auto 22px;line-height:1.65;background:linear-gradient(transparent 22%,#cee1d6 22% 22.6%,transparent 22.6% 50%,#cee1d6 50% 50.6%,transparent 50.6% 77%,#cee1d6 77% 77.6%,transparent 77.6%)}
-.judge,.choices,.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 6px}
-.judge button{font-size:32px;min-height:98px}
-.choices button{font-size:24px;min-height:62px}
+.choices,.keys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 6px}
+.replay{font-size:22px;min-height:60px;padding-inline:28px}
+.choices button{padding:4px;min-height:clamp(86px,13vh,115px)}
+.choices .py{font-size:clamp(25px,8vw,48px)}
+.choices .correct:disabled{background:var(--jade);color:white;opacity:1}
+#split:empty{display:none}
 mark{color:var(--red);background:#fbebcd;border-radius:5px}
 #split{margin:12px auto;min-height:64px}
 #split .py,.feedback .py{font-size:26px}
-#split span{animation:light .65s both}
-@keyframes light{0%{opacity:.4}50%{color:white;background:var(--jade)}100%{color:var(--jade)}}
+.specials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.specials button{font-size:22px;padding:10px 4px;border-width:2px}
+.specials .py{font-size:clamp(16px,4.5vw,24px);letter-spacing:0}
+.row .replay,.slow{min-height:60px;padding-inline:16px}
+.slow{font-size:18px}
+#split span{display:inline-block;padding:0 .28em;border-radius:8px;background:#cde9ff;color:#134c81}
+#split span:nth-child(2){background:#ffe1a3;color:#763f07}
+#split span:nth-last-child(2){background:#e9d6fa;color:#602591}
+#split span:last-child{background:#c7efda;color:#105240}
+#split span.active{outline:3px solid currentColor;transform:translateY(-4px)}
+#split .py{margin-top:8px;font-size:clamp(20px,5.8vw,30px)}
 .word,.slots,.numbers{justify-content:center}
 .word{gap:24px;font-size:30px}
 .word strong{font-size:74px;line-height:1.35}
@@ -120,7 +131,6 @@ summary{cursor:pointer;padding:12px 0;border-top:1px solid var(--line);font-weig
  .practice,.report,dialog{padding:10px}
  .practice .title{font-size:14px;gap:3px}
  .switch{padding:4px 9px;font-size:13px}
- .prompt{font-size:min(24vw,calc(127vw / var(--length)));line-height:1.95;margin:20px 0}
  .word{font-size:24px;gap:16px}
  .word strong{font-size:62px}
  .keys{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}

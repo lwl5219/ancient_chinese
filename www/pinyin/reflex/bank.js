@@ -34,13 +34,17 @@
     if (tone!==card.tone) return ['声调错','一声平，二声扬，三声拐弯，四声降。'];
     return [];
   }
-  function explain({base,text}) {
+  function isSanpin({base}) {
+    const {i,f}=rules.split(base);
+    return !!rules.isSanpin(i,f);
+  }
+  function explain({base,text,tone}) {
     if (rules.isWhole(base)) return ['整体直读，不拼',[text]];
     let {i,f} = rules.split(base);
     if (!i) return [base.length===1?'单韵母直读':'零声母直读',[text]];
     if (/^[jqx]$/.test(i)) f=f.replace(/^u/,'ü');
     return rules.isSanpin(i,f.replace('ü','v')) ?
-      ['声母 + 介母 + 韵母',[i,f[0],f.slice(1),text]] :
+      ['声母 + 介母 + 韵母',[i,f[0],rules.mark(f.slice(1),tone),text]] :
       ['声母 + 韵母',[i,f,text]];
   }
 
@@ -69,10 +73,10 @@
       cards.push({id:word?word.char+audioKey:text,...word,audioKey,tone,base,text,stage,stages});
     }
     for (const w of words) add(w.key,w);
-    // Standalone vowels use carrier recordings where the isolated sound is absent.
+    // i、u、ü 自成音节时写作 yi、wu、yu。缺少独立的 ǒ 录音。
     for (const base of 'aoeiuü') for (const tone of '1234') {
-      const key=({i:'yi',u:'wu',ü:'yu'}[base]||base)+tone;
-      if (!cards.some(c=>c.base===base && c.tone===+tone)) add(key==='o3'?'wo3':key,null,base);
+      const key=(vowelKeys[base]||base)+tone;
+      if (key!=='o3' && !cards.some(c=>c.base===base && c.tone===+tone)) add(key,null,base);
     }
     for (const key of 'fo2 te4 ne4 le4 ke1 re4 za1 ca1 sa1 zha1 cha1 sha1 ru4 wa1 ya1'.split(' '))
       if (!cards.some(c=>c.audioKey===key)) add(key);
@@ -128,23 +132,75 @@
     }
     return result;
   }
-  function options(card,cards) {
+  // Standalone vowels use the same recordings as their zero-initial spellings.
+  const vowelKeys={i:'yi',u:'wu',ü:'yu'};
+  function slowKeys(card,audio) {
+    const {i,f}=rules.split(card.base);
+    const medial=/^[jqx]$/.test(i) && f[0]==='u'?'ü':f[0];
+    const final=f.slice(1)+card.tone;
+    // No isolated initials. Never substitute a similar sounding syllable.
+    return [null,vowelKeys[medial]+'1',final,card.audioKey].map(k=>k && audio.has(k)?k:null);
+  }
+  function choicePool(audio,cards) {
+    // The recording inventory follows Unihan kTGHZ2013 (see audio/CREDITS.txt).
+    // Keep only four-tone spellings supported by the exercise keyboard.
+    const pool=cards.filter(c=>'iuü'.includes(c.base));
+    for (const audioKey of audio.keys()) {
+      if (!/^[a-z]+[1-4]$/.test(audioKey)) continue;
+      const base=audioKey.slice(0,-1).replace('v','ü');
+      if (!endings.includes(rules.split(base).f) || /^[jqxy]ü/.test(base) || !audio.has(audioKey)) continue;
+      pool.push({audioKey,base,tone:+audioKey.at(-1),text:mark(audioKey)});
+    }
+    return pool;
+  }
+  function specialty(tasks,pool,mode) {
+    const reads=tasks.filter(t=>t.kind==='read');
+    if (mode==='sanpin') return reads.filter(t=>isSanpin(t.card));
+    const counts=new Map();
+    for (const c of pool) counts.set(c.base,(counts.get(c.base)||0)+1);
+    return reads.filter(t=>counts.get(t.card.base)>=3)
+      .sort((a,b)=>counts.get(b.card.base)-counts.get(a.card.base));
+  }
+  function options(card,pool,mode) {
     const a=rules.split(card.base);
-    function score(c) {
+    const sound=c=>c.audioKey==='shei2'?'shui2':c.audioKey;
+    const used=new Set([sound(card)]), choices=[card];
+    const buckets=Array.from({length:7},()=>[]);
+    for (const c of pool) {
+      if (used.has(sound(c)) || (card.base.length===1)!==(c.base.length===1)) continue;
+      if (mode==='sanpin' && !isSanpin(c)) continue;
       const b=rules.split(c.base);
-      if (c.base===card.base) return 10;
-      return (a.i===b.i?2:0)+(a.f===b.f?3:0)+(pair(a.i,b.i)||pair(a.f,b.f)?4:0)+(c.tone===card.tone?1:0);
+      const tone=c.tone===card.tone;
+      let rank;
+      if (mode==='sanpin') {
+        const similar=a.i===b.i && (a.f[0]===b.f[0] || a.f.slice(1)===b.f.slice(1));
+        rank=c.base===card.base?1:similar && tone?0:similar?2:a.f===b.f?3:tone?4:5;
+      } else {
+        const close=(a.i===b.i && pair(a.f,b.f)) || (a.f===b.f && pair(a.i,b.i));
+        rank=mode==='tones' && c.base===card.base?0:
+          close && tone?1:c.base===card.base?2:close?3:
+          a.i===b.i || a.f===b.f ? (tone?4:5) : 6;
+      }
+      buckets[rank].push(c);
     }
-    const used=new Set([card.audioKey]), choices=[card];
-    const ranked=shuffle(cards.filter(c=>c.word && c.char!==card.char)).map(c=>[score(c),c]).sort((a,b)=>b[0]-a[0]);
-    for (const [,c] of ranked) {
-      if (used.has(c.audioKey)) continue;
-      if ((card.char==='谁' && c.audioKey==='shui2') || (c.char==='谁' && card.audioKey==='shui2')) continue;
-      choices.push(c);
-      used.add(c.audioKey);
-      if (choices.length===4) break;
+    // Reserve one spot for each contrast, then fill from the remaining candidates.
+    if (mode==='sanpin') {
+      if (!buckets[0].length) buckets[0]=buckets[2].splice(0);
+      for (const rank of [0,1]) {
+        const group=shuffle(buckets[rank]);
+        buckets[rank]=group.splice(0,1);
+        buckets[2].push(...group);
+      }
     }
-    return shuffle(choices);
+    for (const bucket of buckets) {
+      for (const c of shuffle(bucket)) {
+        if (used.has(sound(c))) continue;
+        choices.push(c);
+        used.add(sound(c));
+        if (choices.length===4) return shuffle(choices);
+      }
+    }
+    throw Error('拼音选项不足 '+card.text);
   }
 
   function day(date=new Date(),offset=0) {
@@ -152,19 +208,18 @@
     d.setDate(d.getDate()+offset);
     return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
   }
-  function record(old={}, {ms,error='',hint,limit,solo,placement}, date=new Date()) {
+  function record(old={}, {ms,error='',hint,limit,kind='write',placement}, date=new Date()) {
     const correct=!error, fast=correct && !hint && ms<=limit;
     let box=old.box||1, fastDays=old.fastDays||[];
     if (placement) box=fast?3:1;
-    else if (old.mastered && (!correct || ms>limit*1.5)) box=2;
+    else if (old.mastered && (correct?ms>limit*1.5:kind==='write')) box=2;
     else if (!correct) box=1;
-    else if (fast && !solo) box=Math.min(3,box+1);
-    else if (fast && box===1) box=2;
-    if (old.mastered && box<3) fastDays=[];
-    if (fast && !solo && box===3) fastDays=[...new Set([...fastDays,day(date)])];
+    else if (fast) box=Math.min(3,box+1);
+    if ((old.mastered && box<3) || (kind==='read' && box===1)) fastDays=[];
+    if (fast && (kind==='read' || box===3)) fastDays=[...new Set([...fastDays,day(date)])];
     const attempts=(old.attempts||0)+1;
     return {box,fastDays,mastered:box===3 && fastDays.length>=3,
-      nextDue:day(date,[0,1,2,7][box]),soloOk:!!(old.soloOk || (solo && correct)),
+      nextDue:day(date,[0,1,2,7][box]),
       attempts,hits:(old.hits||0)+Number(correct),lastMs:ms,lastError:error,
       avgMs:((old.avgMs||0)*(attempts-1)+ms)/attempts};
   }
@@ -176,5 +231,5 @@
       ...first.slice(8),...second.slice(1),...third.slice(1)].slice(0,10);
   }
   root.Reflex={names,initials,finals,endings,tips,whole:rules.WHOLE,mark,position,accent,diagnose,explain,
-    build,makeTasks,sample,shuffle,paired,options,day,record,review};
+    build,makeTasks,sample,shuffle,paired,choicePool,isSanpin,slowKeys,specialty,options,day,record,review};
 })(typeof window==='undefined'?this:window);
