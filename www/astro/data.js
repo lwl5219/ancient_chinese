@@ -2,7 +2,7 @@
 // Mean dimensions in km. Non-spherical bodies use representative sizes.
 // Mass (10²⁴ kg), bulk density (g/cm³), eccentricity and inclination (°).
 // Moon's elements refer to its geocentric orbit. Sun has no heliocentric orbit.
-// nssdc.gsfc.nasa.gov/planetary/factsheet/ and ssd.jpl.nasa.gov/planets/phys_par.html
+// NASA Planetary Fact Sheet and JPL planetary physical parameters.
 const physical = [
   [1988500, 1.408, null, null],
   [0.33, 5.429, 0.206, 7],
@@ -245,32 +245,176 @@ export const bodies = [
   inclination: physical[id][3],
   facts: facts.split('|'),
   id,
-  ...(id === 16 && { perihelion: 0.59, aphelion: 35.1 }),
+  ...(id === 16 && { perihelion: 0.586, aphelion: 35.1 }),
 }));
 export const planets = bodies.slice(1, 9);
 export const dwarfs = [9, 11, 12, 14, 15];
 // Diameter estimates for the small satellites depend on their assumed reflectivity.
+// Approximate centre-to-centre distances (km) and sidereal periods (days).
+// JPL satellite elements and Ragozzine & Brown (2009) for the Haumea system.
 export const moons = {
-  3: [['月球', 3475]],
+  3: [
+    [
+      'moon',
+      '月球',
+      bodies[10].radius,
+      384400,
+      27.322,
+      '月海是熔岩冷却形成的暗色平原。沿明暗交界线寻找环形山，低角度的阳光让坑壁投下长长的影子。',
+    ],
+  ],
   4: [
-    ['火卫一', 22.2],
-    ['火卫二', 12.4],
+    [
+      'phobos',
+      '火卫一（福波斯 Phobos）',
+      11.1,
+      9375,
+      0.3189,
+      '这块土豆形岩体上有巨大的斯蒂克尼撞击坑。它绕火星一周只要约 7 小时 39 分钟，比火星自转还快。',
+    ],
+    [
+      'deimos',
+      '火卫二（得摩斯 Deimos）',
+      6.2,
+      23457,
+      1.263,
+      '不规则的岩体表面覆盖着碎石和细尘，许多撞击坑的轮廓变得模糊。',
+    ],
   ],
   5: [
-    ['木卫一 Io', 3643.2],
-    ['木卫二 Europa', 3121.6],
-    ['木卫三 Ganymede', 5268.2],
-    ['木卫四 Callisto', 4820.6],
+    [
+      'io',
+      '木卫一（艾奥 Io）',
+      1821.6,
+      421800,
+      1.769,
+      '木星的潮汐力反复揉捏艾奥，内部因摩擦而发热。这里有太阳系最剧烈的火山活动，硫和硫化物让地表黄斑点点。找找边缘的火山羽流。',
+    ],
+    [
+      'europa',
+      '木卫二（欧罗巴 Europa）',
+      1560.8,
+      671100,
+      3.551,
+      '红褐色裂纹交织在明亮的冰壳上。磁场测量提示，冰下可能藏着全球性的咸水海洋。',
+    ],
+    [
+      'ganymede',
+      '木卫三（盖尼米德 Ganymede）',
+      2634.1,
+      1070400,
+      7.155,
+      '太阳系最大的卫星，直径比水星还大！它有独立磁场。明亮的沟槽地形穿过古老的暗区。',
+    ],
+    [
+      'callisto',
+      '木卫四（卡里斯托 Callisto）',
+      2410.3,
+      1882700,
+      16.689,
+      '古老的暗色表面满布白色撞击坑。巨大的瓦尔哈拉撞击盆地外，一圈圈裂痕像水面上的波纹。',
+    ],
   ],
-  6: [['土卫六 Titan', 5149.4]],
-  9: [['卡戎 Charon', 1212]],
+  6: [
+    [
+      'titan',
+      '土卫六（泰坦 Titan）',
+      2574.7,
+      1221870,
+      15.945,
+      '浓密的氮气大气里飘着橘色烟霾。两极附近有液态甲烷和乙烷汇成的湖泊与海洋。',
+    ],
+    [
+      'enceladus',
+      '土卫二（恩克拉多斯 Enceladus）',
+      252.1,
+      238040,
+      1.37,
+      '南极的“虎纹”裂缝喷出水汽与水冰羽流。冰粒有的落回雪白的地面，有的飞入土星 E 环。',
+    ],
+  ],
+  7: [
+    [
+      'titania',
+      '天卫三（泰坦妮娅 Titania）',
+      788.4,
+      435910,
+      8.706,
+      '天王星最大的卫星。冰与岩石组成的外壳被拉开，留下漫长的峡谷和断层。',
+    ],
+    [
+      'miranda',
+      '天卫五（米兰达 Miranda）',
+      235.8,
+      129390,
+      1.413,
+      '沟槽、平原和古老的撞击坑像拼图。维罗纳断崖的高度估计可达 20 公里。',
+    ],
+  ],
+  8: [
+    [
+      'triton',
+      '海卫一（特里同 Triton）',
+      1353.4,
+      354760,
+      5.877,
+      '它沿逆行轨道绕海王星转，可能曾是柯伊伯带的矮行星，后来被海王星捕获。氮冰表面有暗色喷流留下的痕迹。',
+    ],
+  ],
+  9: [
+    [
+      'charon',
+      '卡戎（Charon）',
+      606,
+      19596,
+      6.387,
+      '它约有冥王星的一半大。两者像双星一样绕着冥王星体外的共同质心互转，始终以同一面相对。',
+    ],
+  ],
   14: [
-    ['妊卫一 Hiʻiaka', 320],
-    ['妊卫二 Namaka', 160],
+    [
+      'hiiaka',
+      '妊卫一（希亚卡 Hiʻiaka）',
+      160,
+      49880,
+      49.46,
+      '光谱显示表面富含结晶水冰。它是妊神星两颗已知卫星中更大、更远的一颗。',
+    ],
+    [
+      'namaka',
+      '妊卫二（纳马卡 Namaka）',
+      85,
+      25657,
+      18.28,
+      '这颗小卫星的轨道较扁，还与外层的希亚卡轨道倾斜相交。两颗卫星的引力会相互影响。',
+    ],
   ],
 };
-for (const id in moons)
-  moons[id] = moons[id].map(([name, diameter]) => ({ name, radius: diameter / 2, diameter }));
+for (const host in moons)
+  moons[host] = moons[host].map(([key, name, radius, distance, period, note]) => ({
+    host: +host,
+    key,
+    name,
+    radius,
+    diameter: 2 * radius,
+    distance,
+    period,
+    facts: [note],
+  }));
+export const moonByKey = Object.fromEntries(
+  Object.values(moons)
+    .flat()
+    .map((m) => [m.key, m]),
+);
+
+export const oort = { inner: 2000, outer: 100000, diameter: 200000 };
+export const voyager = {
+  name: '旅行者 1 号',
+  dish: 3.7,
+  boom: 13,
+  heliopause: 121,
+  minimumAU: 166,
+};
 
 export const belts = {
   main: {
@@ -567,6 +711,13 @@ export const famousStars = {
   siriusA: ['天狼星 A', '大犬座 α A · A1V 蓝白主序星', 1190000, 8.6, '1.71 倍太阳'],
   siriusB: ['天狼星 B', '白矮星 · 质量约 1.02 倍太阳', 5840, 8.6, '0.92 倍地球'],
   betelgeuse: ['参宿四', '猎户座 α · 红超巨星', 530000000, 548, '约 764 倍太阳'],
+  stephenson218: [
+    '史蒂文森 2-18',
+    'Stephenson 2-18 · 红超巨星候选体',
+    1500000000,
+    18900,
+    '约 2,150 倍太阳',
+  ],
   arcturus: ['大角星', '牧夫座 α · 橙巨星', 17600000, 36.7, '约 25.3 倍太阳'],
   sun: ['太阳', 'G2V 黄矮星', bodies[0].radius, 0.0000158, '1 倍太阳'],
   jupiter: ['木星', '气态巨行星', bodies[5].radius, 0.000082, '10.97 倍地球'],
@@ -607,6 +758,7 @@ export const scales = [
   ['earth', 'jupiter', 'proxima', 'sun'],
   ['sun', 'siriusA', 'arcturus'],
   ['arcturus', 'betelgeuse'],
+  ['betelgeuse', 'stephenson218'],
 ];
 
 // The ladder plots diameter except for Proxima, whose rung shows distance.
@@ -621,8 +773,165 @@ export const ladder = [
   ['大麦哲伦星云', '1.6 万光年', '3.2 万光年', 32e3 * 63241],
   ['小麦哲伦星云', '0.95 万光年', '1.9 万光年', 19e3 * 63241],
   ['本星系群', '500 万光年', '1,000 万光年', 1e7 * 63241],
+  [
+    '拉尼亚凯亚超星系团',
+    '2.6 亿光年',
+    '5.2 亿光年',
+    5.2e8 * 63241,
+    'Laniakea · 约 10 万个星系，我们的本星系群也在其中。',
+  ],
+  [
+    '宇宙纤维网',
+    '10 亿光年',
+    '20 亿光年',
+    2e9 * 63241,
+    '展示区域示例。星系团在丝状结构的交点聚集，包围着巨大的空洞。',
+  ],
   ['可观测宇宙', '465 亿光年', '930 亿光年', 93e9 * 63241],
 ].map(([name, radius, diameter, au, note]) => ({ name, radius, diameter, au, note }));
+// Chart offsets approximate the sky pattern. Depth is given separately in light-years.
+// Radii are representative estimates for the primary star in each system (solar units).
+export const constellations = {
+  dipper: {
+    name: '北斗七星与北极星',
+    note: '找到大熊座的勺口，从天璇向天枢画一条线，再延长约 5 倍，就能找到小熊座的北极星。面朝它的方向就是大致的正北。',
+    paths: [
+      [0, 1, 2, 3, 0],
+      [3, 4, 5, 6],
+    ],
+    stars: [
+      ['天枢', 1.5, -0.38, 123, 30, 0xffce85],
+      ['天璇', 1.4, -1.08, 80, 3],
+      ['天玑', 0.45, -1.27, 83, 3],
+      ['天权', 0.23, -0.65, 81, 1.4],
+      ['玉衡', -0.55, -0.61, 83, 4],
+      ['开阳', -1.32, -0.33, 83, 2.4],
+      ['摇光', -2.15, -0.58, 104, 3.4],
+      ['北极星', 2, 3.12, 433, 46, 0xffefc7],
+    ],
+  },
+  orion: {
+    name: '猎户座与 M42',
+    note: '左肩的参宿四是红超巨星，右脚的参宿七是蓝超巨星。沿猎户腰带三亮星向下，看见朦胧的剑鞘了吗？猎户座大星云 M42 是一座恒星摇篮。',
+    paths: [
+      [0, 1, 4, 3, 2, 0],
+      [2, 5, 6, 4],
+    ],
+    stars: [
+      ['参宿四', -1.45, 2.15, 548, 764, 0xff8552],
+      ['参宿五', 1.08, 1.85, 243, 5.8],
+      ['参宿一', -0.48, -0.23, 815, 20],
+      ['参宿二', 0, 0, 1350, 32],
+      ['参宿三', 0.48, 0.22, 916, 16],
+      ['参宿六', -1.13, -2.32, 720, 22],
+      ['参宿七', 1.34, -2.05, 773, 79, 0x8acbff],
+      ['M42', -0.08, -1.08, 1344, null, 0xffafcf],
+    ],
+  },
+  summer: {
+    name: '夏季大三角',
+    note: '天琴座织女星和天鹰座牛郎星都离我们很近。天鹅座天津四远在约 2,600 光年外，却依然醒目。它本身有多亮啊！',
+    paths: [[0, 1, 2, 0]],
+    stars: [
+      ['织女星', 1.65, 1.5, 25, 2.4],
+      ['牛郎星', 0.7, -2.06, 16.7, 1.8],
+      ['天津四', -1.97, 1.03, 2600, 203],
+    ],
+  },
+};
+for (const chart of Object.values(constellations))
+  chart.stars = chart.stars.map(([name, x, y, distance, radius, color = 0xc1ddff]) => ({
+    name,
+    x,
+    y,
+    distance,
+    color,
+    radius: radius ?? 12,
+    diameter: (radius ?? 12) * 2,
+    unit: radius ? '太阳' : '光年',
+  }));
+
+// Agol et al. (2021), rounded transit radii, periods and semimajor axes.
+export const trappist = {
+  name: 'TRAPPIST-1',
+  radius: 84180,
+  diameter: 168360,
+  distance: 40,
+  planets: [
+    ['b', 1.116, 0.01154, 1.511],
+    ['c', 1.097, 0.0158, 2.422],
+    ['d', 0.788, 0.02227, 4.05],
+    ['e', 0.92, 0.02925, 6.1],
+    ['f', 1.045, 0.03849, 9.207],
+    ['g', 1.129, 0.04683, 12.353],
+    ['h', 0.755, 0.06189, 18.773],
+  ].map(([key, ratio, au, period]) => {
+    const radius = Math.round(ratio * bodies[3].radius);
+    return {
+      key,
+      name: 'TRAPPIST-1 ' + key,
+      ratio,
+      radius,
+      diameter: radius * 2,
+      au,
+      period,
+      habitable: 'efg'.includes(key),
+    };
+  }),
+};
+export const nebulae = {
+  crab: {
+    name: '蟹状星云 M1',
+    distance: 6500,
+    radius: 5.5,
+    diameter: 11,
+    note: '公元 1054 年，北宋天文学家记下了“天关客星”。超新星爆发抛出的气体至今仍在膨胀，中心留下每秒自转约 30 圈的脉冲星。',
+  },
+  pillars: {
+    name: '创生之柱 · 鹰状星云 M16',
+    distance: 6500,
+    height: '4–5 光年',
+    span: '约 5 光年',
+    note: '年轻恒星的紫外线吹蚀周围的气体，浓密的尘埃柱留了下来。柱顶明亮的边缘附近，有新恒星正在诞生。',
+  },
+};
+export const timeline = [
+  ['大爆炸', '0', '整个空间曾极热、极密。随着空间膨胀，宇宙开始冷却。'],
+  [
+    '宇宙微波背景',
+    '38 万年',
+    '电子和原子核结合，光开始自由旅行。今天还能测到这片余辉，图中冷暖色放大了微小的温差。',
+  ],
+  ['第一代恒星', '2 亿年', '氢和氦聚集成炽热的恒星，点亮黑暗的宇宙。'],
+  ['银河系成型', '约 130 亿年前', '小星系逐渐合并，银河系的早期结构开始形成。'],
+  ['太阳系诞生', '约 46 亿年前', '气体和尘埃旋转着聚向中心，太阳诞生了，盘中的颗粒渐渐长成行星。'],
+  [
+    '今天',
+    '138 亿年',
+    '星系沿着纤维网聚集。空间仍在膨胀，可观测宇宙的半径约 465 亿光年，直径约 930 亿光年。',
+  ],
+].map(([name, time, note]) => ({ name, time, note }));
+export const observatories = {
+  jwst: {
+    name: '詹姆斯·韦布空间望远镜（JWST）',
+    segments: 18,
+    diameter: 6.5,
+    radius: 3.25,
+    layers: 5,
+    shield: '21 m × 14 m',
+    distance: 1500000,
+  },
+  stations: {
+    name: '天宫空间站 / 国际空间站',
+    altitude: 400,
+    orbits: 16,
+    craft: [
+      ['天宫', 37, 55],
+      ['国际空间站', 73, 109],
+    ],
+  },
+};
+
 export const quiz = [
   [
     '地球的平均直径约是多少？',
@@ -756,5 +1065,124 @@ export const quiz = [
     0,
     '它是恒星演化后留下的致密核心，与天狼星 A 绕共同质心公转。',
     'sirius',
+  ],
+  [
+    '哪颗卫星比水星还大？',
+    ['木卫一', '木卫三', '土卫二'],
+    1,
+    '木卫三是太阳系最大的卫星，还有自己的磁场。',
+    'ganymede',
+  ],
+  [
+    '艾奥的火山主要靠什么获得热量？',
+    ['木星引起的潮汐加热', '阳光', '闪电'],
+    0,
+    '木星的引力反复挤压和拉伸木卫一，内部产生热量。',
+    'io',
+  ],
+  [
+    '欧罗巴的冰壳下面可能藏着什么？',
+    ['森林', '沙漠', '咸水海洋'],
+    2,
+    '木卫二表面的裂纹和磁场观测提供了线索。',
+    'europa',
+  ],
+  [
+    '土卫二南极的喷泉喷出了什么？',
+    ['铁水', '水汽与冰粒', '沙子'],
+    1,
+    '喷出的冰粒还补充了土星的 E 环。',
+    'enceladus',
+  ],
+  [
+    '哪片遥远的球壳可能是长周期彗星的故乡？',
+    ['奥尔特云', '主小行星带', '土星环'],
+    0,
+    '奥尔特云可能一直延伸到距太阳约 10 万 AU 的地方。',
+    'oort',
+  ],
+  [
+    '旅行者 1 号穿过哪道边界进入了星际空间？',
+    ['月球轨道', '小行星带', '太阳风层顶'],
+    2,
+    '它在 2012 年穿过了太阳风和星际介质的交界处。',
+    'voyager',
+  ],
+  [
+    '月全食为何会出现红月亮？',
+    ['月球变热', '地球大气折射红光', '月面长出植物'],
+    1,
+    '阳光穿过地球大气，蓝光容易被散射，更多红光弯向月面。',
+    'lunar',
+  ],
+  [
+    '日环食时为什么能看见金环？',
+    ['月球看起来比太阳小', '月球会发光', '地球挡住了太阳'],
+    0,
+    '月球较远时，太阳边缘还能露出一圈。',
+    'annular',
+  ],
+  [
+    '从天璇向天枢再延长约五倍，能找到哪颗星？',
+    ['天狼星', '织女星', '北极星'],
+    2,
+    '在北半球，北极星能帮助我们辨认正北。',
+    'dipper',
+  ],
+  [
+    '猎户座大星云 M42 为什么被称作恒星摇篮？',
+    ['它绕太阳转', '里面有恒星诞生', '它是冰做的'],
+    1,
+    '气体和尘埃在引力作用下聚集，孕育新的恒星。',
+    'orion',
+  ],
+  [
+    '按约 2,150 倍太阳半径估算，史蒂文森 2-18 的表面能达到哪条最远的行星轨道？',
+    ['土星', '天王星', '海王星'],
+    0,
+    '半径约 15 亿公里，略大于土星的平均轨道半径。',
+    'stephenson218',
+  ],
+  [
+    'TRAPPIST-1 周围发现了几颗类地行星？',
+    ['三颗', '五颗', '七颗'],
+    2,
+    '从 b 到 h 一共七颗，轨道非常紧凑。',
+    'trappist',
+  ],
+  [
+    '北宋在 1054 年记录的天关客星留下了什么？',
+    ['蟹状星云', '月球', '太阳黑子'],
+    0,
+    '超新星爆发留下了发光的气体和一颗脉冲星。',
+    'crab',
+  ],
+  [
+    '创生之柱主要由什么组成？',
+    ['岩石', '气体和尘埃', '玻璃'],
+    1,
+    '鹰状星云里的巨大尘埃柱有几光年高。',
+    'pillars',
+  ],
+  [
+    '银河系属于哪个超星系团？',
+    ['昴星团', '北斗七星', '拉尼亚凯亚'],
+    2,
+    '这个超星系团包含约 10 万个星系。',
+    'laniakea',
+  ],
+  [
+    '从大爆炸到今天大约过去了多久？',
+    ['46 亿年', '138 亿年', '38 万年'],
+    1,
+    '太阳系约有 46 亿年历史，宇宙的年龄大约是它的三倍。',
+    'timeline',
+  ],
+  [
+    '韦布空间望远镜主要用什么光观察宇宙？',
+    ['红外光', '紫外光', 'X 射线'],
+    0,
+    '五层遮阳板让望远镜保持低温，便于捕捉微弱的红外光。',
+    'jwst',
   ],
 ];

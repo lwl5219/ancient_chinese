@@ -39,6 +39,7 @@ export const models = [
   ...rocks.map((name) => name + '_low'),
   ...Object.values(shapes),
   'rings',
+  'phobos',
   'dipole',
   'jets',
   'nebula',

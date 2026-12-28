@@ -1,9 +1,11 @@
 import * as T from 'three';
-import { famousStars, scales, systems } from './data.js';
-import { gasMap } from './textures.js';
+import { famousStars, scales, systems, constellations } from './data.js';
+import { gasMap, glowMap } from './textures.js';
 import {
   world,
   globe,
+  line,
+  glow,
   setup,
   group,
   mesh,
@@ -24,6 +26,7 @@ const types = {
   siriusA: 'blue',
   siriusB: 'blue',
   betelgeuse: 'supergiant',
+  stephenson218: 'supergiant',
   sun: 0,
   earth: 3,
   jupiter: 5,
@@ -179,4 +182,118 @@ export function famous(mode, state, select = () => {}) {
     move(0);
   }
   return { aim };
+}
+
+// The sky chart is a tangent-plane projection. In depth mode each point
+// lies on its sight line at its catalog distance from the observer.
+export function constellation(key, state = {}, select) {
+  const chart = constellations[key],
+    far = Math.max(...chart.stars.map((s) => s.distance));
+  const yCenter = key === 'dipper' ? 0.9 : 0;
+  const rays = [],
+    nodes = [],
+    lines = [],
+    captions = [];
+  let depth = 0;
+  setup(
+    (aspect) => vec(0, 0, Math.max(10.3, 10 / aspect)),
+    (dt, t) => {
+      depth = T.MathUtils.damp(depth, +!!state.depth, 6, dt);
+      root.rotation.y = -1.09 * depth;
+      earth.visible = depth > 0.06;
+      nodes.forEach((n, i) => {
+        n.position.lerpVectors(rays[i].flat, rays[i].deep, depth);
+        n.scale.setScalar((1 - 0.47 * depth) * (1 + 0.05 * Math.sin(t * 2 + i)));
+        const s = chart.stars[i];
+        const title = s.name + (state.depth ? ' · ' + s.distance + ' 光年' : '');
+        if (captions[i].textContent !== title) captions[i].textContent = title;
+      });
+      lines.forEach(({ path, stroke, dash }) => {
+        const attr = stroke.geometry.attributes.position;
+        path.forEach((id, i) => attr.setXYZ(i, ...nodes[id].position.toArray()));
+        attr.needsUpdate = true;
+        if (dash) stroke.computeLineDistances();
+      });
+    },
+  );
+  const root = group(world);
+  const earth = globe(root, 3, key === 'summer' ? 0.014 : 0.083);
+  earth.position.z = 2.77;
+  label(earth, '地球', null, 30);
+  chart.stars.forEach((star, i) => {
+    const { x, y, distance, color, name } = star;
+    const flat = vec(x, y - yCenter, 0);
+    const deep = vec(x, y - yCenter, -(key === 'dipper' ? 7 : 16))
+      .normalize()
+      .multiplyScalar((distance * 5.54) / far)
+      .add(earth.position);
+    rays.push({ flat, deep });
+    const node = group(root);
+    node.userData.overlay = true;
+    nodes.push(node);
+    const action = select ? () => select(i) : null;
+    const size = ['参宿四', '参宿七', '北极星', '织女星'].includes(name) ? 0.093 : 0.062;
+    mesh(
+      node,
+      new T.SphereGeometry(size, 18, 12),
+      new T.MeshBasicMaterial({ color: new T.Color(color).multiplyScalar(4) }),
+    );
+    glow(node, color, size * 13, 1.3);
+    glow(node, color, size * 4, 2.6);
+    if (name === 'M42') {
+      motes(
+        node,
+        1650,
+        () => {
+          const p = vec()
+            .randomDirection()
+            .multiplyScalar(0.47 * Math.random());
+          return [
+            p.x,
+            p.y * 0.72 + 0.11 * Math.cos(7 * p.x),
+            p.z,
+            Math.random() < 0.6 ? 0xff539c : 0x60beff,
+            0.23,
+            0.06,
+          ];
+        },
+        gasMap(),
+      );
+      motes(
+        node,
+        155,
+        () => [
+          ...vec()
+            .randomDirection()
+            .multiplyScalar(0.36 * Math.random())
+            .toArray(),
+          0xfad5ff,
+          0.04,
+          0.85,
+        ],
+        glowMap(),
+      );
+    }
+    captions.push(label(node, name, action, i % 2 ? -22 : 23));
+  });
+  function connect(path, dash = false) {
+    const stroke = line(
+      root,
+      path.map(() => vec()),
+      0x96ceff,
+      0.68,
+    );
+    stroke.frustumCulled = false;
+    if (dash) {
+      stroke.material.dispose();
+      stroke.material = new T.LineDashedMaterial({
+        color: 0xffd88c,
+        dashSize: 0.112,
+        gapSize: 0.08,
+      });
+    }
+    lines.push({ stroke, path, dash });
+  }
+  chart.paths.forEach((p) => connect(p));
+  if (key === 'dipper') connect([0, 7], true);
 }

@@ -161,24 +161,80 @@ async function exercise(send, guwen, www, mobile) {
     await wait('document.querySelector(".reader h1")?.textContent === ' + JSON.stringify(title) +
       ' && document.querySelector(".reader .body .zi")');
   }
+  await send('Emulation.setDeviceMetricsOverride', { width: mobile ? 390 : 1280, height: mobile ? 844 : 800, mobile, deviceScaleFactor: 1 });
   await navigate(www + '/astro/index.html');
   await wait('window.__astro && document.querySelector("#labels button")');
   const astroClick = key => click('[data-testid="' + key + '"]');
   assert.ok(await evaluate('document.querySelector("#fallback").hidden'));
+  const readyScene = async () => {
+    await wait('window.__astro.ready()');
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    const collisions = await evaluate(`(() => {
+      const labels = [...document.querySelectorAll('#labels :is(button,span):not([hidden])')];
+      return labels.flatMap((a,i) => labels.slice(i+1).filter(b => {
+        const x=a.getBoundingClientRect(), y=b.getBoundingClientRect();
+        return x.left<y.right && x.right>y.left && x.top<y.bottom && x.bottom>y.top;
+      }).map(b => a.textContent+' / '+b.textContent));
+    })()`);
+    assert.deepEqual(collisions, []);
+    assert.deepEqual(errors, []);
+  };
+  await readyScene();
+  const layer = id => evaluate(`document.querySelector('[data-testid="${id}"]').checked`);
+  assert.equal(await layer('layer-dwarfs'), false);
+  assert.equal(await layer('layer-comet'), false);
+  await astroClick('body-9');
+  assert.equal(await layer('layer-dwarfs'), true);
+  await astroClick('back');
+  await astroClick('layer-dwarfs');
+  await astroClick('body-16');
+  assert.equal(await layer('layer-comet'), true);
+  await readyScene();
+  await astroClick('back');
+  await astroClick('layer-comet');
+  for (const scene of ['belt-oort', 'voyager']) {
+    await astroClick(scene);
+    await readyScene();
+    await astroClick('back');
+  }
   await astroClick('body-6');
   await astroClick('detail');
   assert.match(await evaluate('document.querySelector("aside").innerText'), /卡西尼/);
+  await readyScene();
+  await astroClick('toggle-moons');
+  await wait('!document.querySelector("#labels button:not([hidden])")');
+  await astroClick('toggle-moons');
+  await wait('document.querySelector("#labels button:not([hidden])")');
+  await astroClick('moon-titan');
+  await astroClick('titan-lakes');
+  await readyScene();
+  await astroClick('moon-enceladus');
+  await readyScene();
+  assert.match(await evaluate('document.querySelector("aside").innerText'), /504\.2 km/);
+  await astroClick('back-host');
   await astroClick('back');
   await astroClick('compare');
   await astroClick('ruler');
   await astroClick('linear');
-  for (const id of ['stars', 'galaxy', 'moon', 'quiz']) {
+  for (const id of ['stars', 'famous', 'galaxy', 'moon', 'quiz']) {
     await astroClick('tab-' + id);
     assert.equal(await evaluate('window.__astro.tab()'), id);
     if (id === 'stars') {
       await astroClick('massive');
       await astroClick('pulsar');
       await astroClick('blackhole');
+      await astroClick('bh-m87');
+      await readyScene();
+    } else if (id === 'famous') {
+      for (const key of ['famous-constellations','const-orion','constellation-depth','const-summer','famous-compare','level-3']) {
+        await astroClick(key);
+        await readyScene();
+      }
+    } else if (id === 'galaxy') {
+      for (const key of ['galaxy-ladder','galaxy-trappist','planet-h','galaxy-nebulae','nebula-pillars','galaxy-timeline','epoch-5','galaxy-observatories','obs-stations']) {
+        await astroClick(key);
+        await readyScene();
+      }
     } else if (id === 'moon') {
       for (const day of [8, 23]) {
         const rightBright = await evaluate(`(() => {
@@ -190,7 +246,23 @@ async function exercise(send, guwen, www, mobile) {
         })()`);
         assert.equal(rightBright, day === 8);
       }
-      for (const key of ['earth-solar','earth-lunar','earth-season','season-3']) await astroClick(key);
+      for (const [key,text] of [['earth-solar','日冕'],['eclipse-annular','金环'],['earth-lunar','红月亮']]) {
+        await astroClick(key);
+        await readyScene();
+        assert.ok((await evaluate('document.querySelector("#inset b").textContent')).includes(text));
+        const changed = await evaluate(`(() => {
+          const ctx = document.querySelector('#inset canvas').getContext('2d');
+          const green = () => ctx.getImageData(90,90,1,1).data[1];
+          const initial = green();
+          const slider = document.querySelector('[data-testid=eclipse]');
+          slider.value = 30;
+          slider.dispatchEvent(new Event('input'));
+          return green() > initial;
+        })()`);
+        assert.equal(changed, true);
+      }
+      await astroClick('earth-season');
+      await astroClick('season-3');
     } else if (id === 'quiz') {
       await astroClick('answer-0');
       await astroClick('next');

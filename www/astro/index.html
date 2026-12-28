@@ -3,8 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UlhC4R/EGW/Qgy9qJzKUhQ4pmF68aJidKuln03S/dyc='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" />
     <title>Lucca 3D 天文馆 · 互动天文图集</title>
-    <meta name="description" content="漫游太阳系，探索恒星一生、黑洞三尺度、名星与星座、银河系、月相与四季，挑战天文闯关。" />
+    <meta name="description" content="近看行星和卫星，模拟日食与月食，探索恒星一生、黑洞、星座纵深、银河与宇宙，漫游系外行星、星云和空间观测站，挑战天文闯关。" />
     <link rel="icon" href="../favicon.ico" />
     <link rel="stylesheet" href="./atlas.css" />
     <script type="importmap">
@@ -61,8 +62,8 @@
         <summary>图像来源与制作</summary>
         <p>
           太阳、行星、光环与星空纹理选自
-          <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
-          （<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），经过缩放、压缩和着色处理。
+          Solar System Scope
+          （CC BY 4.0），经过缩放、压缩和着色处理。
         </p>
         <p>
           NASA · 月球 LRO / SVS CGI Moon Kit，火星 MOLA，冥王星 New Horizons / JHUAPL / SwRI， 谷神星 Dawn /
@@ -72,6 +73,7 @@
           冥王星南部未测绘的区域由相邻色彩和模拟地貌补全。阋神星、鸟神星、妊神星、灶神星、哈雷彗星和系外行星使用模拟地貌或着色。
           地形起伏经适度放大，部分天体的凹凸纹理由明暗推算。
         </p>
+        <p>火卫一为雕刻模型。部分冰卫星、星云和航天器为三维示意。卫星轨道参考 JPL，系外行星数据参考 Agol 等（2021）。</p>
         <p>模型与烘焙使用 Blender / Cycles，实时渲染使用 <a href="./vendor/LICENSE">Three.js · MIT</a>。</p>
       </details>
     </footer>

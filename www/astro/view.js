@@ -189,11 +189,11 @@ export function globe(parent, id, r, preview = false) {
     7: 0x74edff,
     8: 0x327aff,
     dark: 0x6784bc,
-    titan: 0xffd994,
+    titan: 0xff9239,
   }[id];
   if (rim) {
     const extent = id === 3 ? 1.064 : id === 'titan' ? 1.09 : 1.02;
-    const strength = id === 3 ? 1.6 : id === 'titan' ? 0.45 : id === 'dark' ? 0.55 : 0.16;
+    const strength = id === 3 ? 1.6 : id === 'titan' ? 1.1 : id === 'dark' ? 0.55 : 0.16;
     root.air = globeMesh(r * extent, atmosphere(sun, rim, strength, extent, id === 3));
     root.air.renderOrder = 1;
   }
@@ -268,7 +268,7 @@ for (let k = 0; k < 3; k++) {
       ...vec().randomDirection().multiplyScalar(420).toArray(),
       Math.random() < 0.25 ? 0xffdbab : 0xdbeaff,
     ],
-    k === 0 ? 1.35 : k * 0.96 + 1.4,
+    k === 0 ? 1.12 : k * 0.91 + 1.2,
     0.49,
     k !== 0,
   );
@@ -311,7 +311,7 @@ let resolution = 1,
   frames = 0,
   slow = 0;
 function sizeBuffers(w, h) {
-  const ratio = compact ? 0.66 : Math.min(2, devicePixelRatio) * resolution;
+  const ratio = compact ? (w < 600 ? 0.98 : 0.8) : Math.min(2, devicePixelRatio) * resolution;
   renderer.setPixelRatio(ratio);
   renderer.setSize(w, h, false);
   composer.setPixelRatio(renderer.getPixelRatio());
@@ -338,7 +338,7 @@ function resize() {
   sizeBuffers(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  if (home && !follow) reset();
+  if (home && !follow) reset(false);
   else follow?.node.refit?.();
 }
 new ResizeObserver(resize).observe(frame);
@@ -368,21 +368,32 @@ export function setup(position, animate, solar = false) {
   resolution = 1;
   resize();
 }
-export function reset() {
+export function reset(ease = true) {
+  const start = camera.position.clone(),
+    from = controls.target.clone();
   fly = follow = null;
+  world.userData.reset?.();
   controls.reset();
   controls.target.set(0, 0, 0);
   const pos = typeof home === 'function' ? home(camera.aspect) : home;
   camera.position.copy(pos);
   controls.minDistance = world.minDistance ?? 0.008;
   controls.maxDistance = pos.length() * 6;
+  if (ease && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    camera.position.copy(start);
+    controls.target.copy(from);
+    const origin = new T.Object3D();
+    focus(origin, pos.length(), pos.clone());
+    fly.reset = true;
+    controls.minDistance = world.minDistance ?? 0.008;
+  }
   controls.update();
 }
 export function limitZoom(minimum) {
   world.minDistance = controls.minDistance = minimum;
 }
 export function zoom(factor) {
-  fly = null;
+  interruptFlight();
   camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
   controls.update();
 }
@@ -392,17 +403,41 @@ export function focus(node, distance, direction) {
   const dir = (direction || camera.position.clone().sub(controls.target)).normalize();
   fly = {
     node,
-    dir,
     distance,
-    start: camera.position.clone(),
+    start: camera.position.clone().sub(controls.target),
+    turn: new T.Quaternion().setFromUnitVectors(
+      camera.position.clone().sub(controls.target).normalize(),
+      dir,
+    ),
     from: controls.target.clone(),
     time: performance.now(),
   };
   follow = { node, last: dest };
 }
-controls.addEventListener('start', () => {
+function interruptFlight() {
+  if (fly?.reset) follow = null;
   fly = null;
+}
+controls.addEventListener('start', interruptFlight);
+// Solar hover only tests the body silhouettes, never thousands of belt rocks.
+let pointer;
+canvas.addEventListener('pointermove', (e) => {
+  pointer = e.buttons
+    ? null
+    : new T.Vector2(
+        (2 * e.offsetX) / canvas.clientWidth - 1,
+        1 - (2 * e.offsetY) / canvas.clientHeight,
+      );
 });
+canvas.addEventListener('pointerleave', () => (pointer = null));
+export function hovered(nodes) {
+  if (!pointer) return;
+  const ray = new T.Raycaster();
+  ray.setFromCamera(pointer, camera);
+  return nodes.find(
+    (n) => n.visible && ray.ray.intersectsSphere(new T.Sphere(n.getWorldPosition(vec()), n.radius)),
+  );
+}
 let down;
 canvas.addEventListener('pointerdown', (e) => {
   down = e.isPrimary ? [e.clientX, e.clientY] : null;
@@ -418,7 +453,7 @@ canvas.addEventListener('pointerup', (e) => {
     },
     camera,
   );
-  const candidates = targets.filter((t) => t.node.visible);
+  const candidates = targets.filter((t) => visibleNode(t.node));
   const hit = ray
     .intersectObjects(candidates.map((t) => t.node))
     .find((h) => h.object.isMesh || h.object.isPoints);
@@ -466,6 +501,10 @@ function labelBounds(node, x, y, z, radius, w, h, ringBoxes) {
   }
   return [rx, ry];
 }
+function visibleNode(node) {
+  for (let n = node; n; n = n.parent) if (!n.visible) return false;
+  return true;
+}
 function drawLabels() {
   const w = frame.clientWidth,
     h = frame.clientHeight;
@@ -495,7 +534,9 @@ function drawLabels() {
     // Leave room for the projected silhouette even in close-up views.
     const r = node.radius || 0;
     el.hidden =
-      !labels || !node.visible || !frustum.intersectsSphere(new T.Sphere(p, node.ringRadius || r));
+      !labels ||
+      !visibleNode(node) ||
+      !frustum.intersectsSphere(new T.Sphere(p, node.ringRadius || r));
     if (el.hidden) continue;
     const z = -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
     const radius =
@@ -515,14 +556,16 @@ function drawLabels() {
       el.hidden = true;
       continue;
     }
-    if (!marker.half || marker.width !== w) {
+    if (!marker.half || marker.width !== w || marker.text !== el.textContent) {
       marker.half = el.offsetWidth / 2 + 4;
       marker.width = w;
+      marker.text = el.textContent;
     }
     visible.push({ ...marker, x, y, rx, ry, depth: p.z });
     if (radius > 0 && radius < 1.55) el.classList.add('tiny');
     else el.classList.remove('tiny');
   }
+  visible.sort((a, b) => (b.node.userData.priority || 0) - (a.node.userData.priority || 0));
   // Try both sides of a globe before moving the label further away.
   for (const { el, node, leader, half, x, y, rx, ry, depth, offset } of visible) {
     if (
@@ -608,18 +651,25 @@ function render(now) {
       const t = Math.min(1, Math.max(0, now - fly.time) / 810),
         k = t * t * (3 - 2 * t);
       controls.target.lerpVectors(fly.from, dest, k);
-      camera.position.lerpVectors(
-        fly.start,
-        dest.clone().addScaledVector(fly.dir, fly.distance),
-        k,
-      );
-      if (t === 1) fly = null;
+      // Turn around the target while zooming, including antipodal resets.
+      // A straight chord between opposite views would cross the globe.
+      const turn = new T.Quaternion().slerp(fly.turn, k);
+      const distance = T.MathUtils.lerp(fly.start.length(), fly.distance, k);
+      camera.position
+        .copy(fly.start)
+        .applyQuaternion(turn)
+        .setLength(distance)
+        .add(controls.target);
+      if (t === 1) {
+        if (fly.reset) follow = null;
+        fly = null;
+      }
     } else {
       const delta = dest.clone().sub(follow.last);
       camera.position.add(delta);
       controls.target.add(delta);
     }
-    follow.last = dest;
+    if (follow) follow.last = dest;
   }
   controls.update();
   // A comet in the true-scale solar lineup can be smaller than the

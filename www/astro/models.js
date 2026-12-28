@@ -1,3 +1,6 @@
+import { lunarOrbit, shadowCone, solarSpot } from './eclipses.js';
+import { satelliteSystem } from './moons.js';
+import { halleyPosition, eccentricAnomaly } from './orbit.js';
 import { rocks } from './assets.js';
 import * as T from 'three';
 import { gasMap, glowMap, surface, geometry, noiseMap } from './textures.js';
@@ -7,7 +10,6 @@ import {
   vec,
   group,
   mesh,
-  model,
   compact,
   glow,
   orbit,
@@ -25,6 +27,7 @@ import {
   camera,
   showLabels,
   onPick,
+  hovered,
   limitZoom,
 } from './view.js';
 const { sin, cos, random, max } = Math;
@@ -73,43 +76,88 @@ export function solar(state, select) {
   const angles = [
     0, 2.76, -0.74, 0.39, 3.75, 2.66, -0.32, 4.14, 0.62, 5.08, 0, 1.23, 2.44, 5.65, 1.8, 3.14, 0.39,
   ];
-  // Compress the eccentric orbit in the same schematic space as the planets.
-  const halleyPosition = (a) => vec(14 * cos(a) - 9, 3 * sin(a), 8 * sin(a));
+  // The comet exhibit switches the entire map to AU, preserving its focus,
+  // inclination and the ordering of both apsides relative to the planets.
+  const linear = state.comet;
+  if (linear) {
+    for (const b of bodies) {
+      radii[b.id] = b.au;
+      sizes[b.id] *= b.id < 5 ? 0.065 : b.id === 16 ? 0.088 : 0.38;
+    }
+    angles[16] = 0.015;
+  }
   const nodes = {},
-    paths = [],
-    anchors = {};
-  const home = (aspect) => vec(0, 0.54, 0.842).multiplyScalar(max(57, 80 / aspect));
+    paths = {},
+    anchors = {},
+    age = { value: 0 };
+  let selected, hover, tails;
+  const home = (aspect) =>
+    linear
+      ? vec(0.1, 0.94, 0.32)
+          .normalize()
+          .multiplyScalar(max(100, 114 / aspect))
+      : vec(0, 0.54, 0.842).multiplyScalar(max(57, 80 / aspect));
   let cloud, shellLabel, boundary, windLabel;
   setup(home, (dt) => {
-    paths.forEach((l) => (l.visible = state.orbits));
+    const pointed = hover ?? hovered(Object.keys(paths).map((i) => nodes[i]))?.userData.id;
+    const active = pointed ?? selected;
     for (const k of ['main', 'kuiper']) nodes[k].visible = anchors[k].visible = state[k];
     cloud.visible = shellLabel.visible = state.oort;
     windLabel.visible = boundary.visible = state.edge;
     showLabels(state.labels);
     if (!state.play) dt = 0;
+    age.value += dt * state.speed;
     nodes.main.rotation.y += dt * 0.019 * state.speed;
     nodes.kuiper.rotation.y += dt * 0.001 * state.speed;
     for (const { period, id } of bodies) {
       const obj = nodes[id];
       if (!obj) continue;
+      obj.visible = id === 0 || (id <= 8 ? state.planets : id === 16 ? state.comet : state.dwarfs);
+      obj.userData.priority = id === selected ? 5 : id === 0 ? 4 : id <= 8 ? 3 : 1;
+      if (id) {
+        const path = paths[id];
+        path.visible = state.orbits && obj.visible;
+        path.material.opacity =
+          id === active
+            ? 0.94
+            : id === 16
+              ? 0.65
+              : active != null
+                ? 0.075
+                : id <= 8
+                  ? 0.117
+                  : 0.069;
+        path.material.color.set(id === active ? 0xffdc94 : id === 16 ? 0x73ddff : 0x97b2d4);
+      }
       obj.spin.rotation.y += dt * 0.075;
-      if (period) angles[id] += ((id === 16 ? 1 : -1) * dt * 0.057 * state.speed) / period;
-      if (id === 16) obj.position.copy(halleyPosition(angles[id]));
-      else obj.position.set(...polar(radii[id], angles[id]));
+      if (period) angles[id] += ((id === 16 ? 1 : -1) * dt * state.speed * 0.057) / period;
+      if (id === 16) {
+        obj.position.set(...halleyPosition(eccentricAnomaly(angles[id])));
+        const activity = 1 / (1 + 0.22 * obj.position.lengthSq());
+        tails.quaternion.setFromUnitVectors(
+          vec(7.72, 1.64, 0).normalize(),
+          obj.position.clone().normalize(),
+        );
+        tails.scale.setScalar(0.13 + 0.56 * activity);
+        for (const tail of tails.children) tail.material.uniforms.activity.value = activity * 0.38;
+      } else obj.position.set(...polar(radii[id], angles[id]));
       if (id) obj.sun.copy(obj.position).negate().normalize();
     }
   });
+  world.userData.reset = () => (selected = undefined);
   world.position.z = -5;
   world.add(new T.PointLight(0xffeed3, 3.6, 0, 0));
-  boundary = heliopause(world, 31.2);
+  boundary = heliopause(world, linear ? 65 : 31.2);
   windLabel = group(world);
   windLabel.position.set(20, 20.5, 1);
+  if (linear) windLabel.position.multiplyScalar(2);
   label(windLabel, '太阳风层顶', null, -22).className = 'arm';
   shellLabel = group(world);
   shellLabel.position.set(-23, 24, 1);
+  if (linear) shellLabel.position.multiplyScalar(2);
   label(shellLabel, '奥尔特云 · 假想球壳', null, -26).className = 'arm';
-  nodes.main = belt(10.05, 2.1, 4600, 0xab896c);
-  nodes.kuiper = belt(23.5, 4.1, 7600, 0x6690b0);
+  nodes.main = belt(linear ? 2.2 : 10.05, linear ? 1 : 2.1, linear ? 220 : 2650, 0xab896c);
+  nodes.kuiper = belt(linear ? 30 : 23.5, linear ? 20 : 4.1, 4400, 0x6690b0);
   cloud = particles(
     world,
     8000,
@@ -123,87 +171,64 @@ export function solar(state, select) {
     0.22,
     0.52,
   );
+  if (linear) cloud.scale.setScalar(2);
   for (const { id, name } of bodies) {
-    if (id === 10) continue;
+    if (id === 10 || (id === 16 && !linear)) continue;
     const node = (nodes[id] = globe(world, id, sizes[id], true));
     node.position.set(...polar(radii[id], angles[id]));
     if (id) node.spin.material.uniforms.fill.value = 0.052;
-    if (id === 16)
-      paths.push(
-        line(
-          world,
-          Array.from({ length: 181 }, (_, i) => halleyPosition((tau * i) / 180)),
-          0x73ddff,
-          0.25,
-        ),
+    node.userData.id = id;
+    if (id === 16) {
+      paths[id] = line(
+        world,
+        Array.from({ length: 501 }, (_, i) => vec(...halleyPosition((tau * i) / 500))),
       );
-    else if (id) paths.push(orbit(world, radii[id], 0x97b2d4, 0.085));
-    label(node, name, () => select(id), [2, 4, 7, 9].includes(id) ? -23 : 23);
+      tails = group(node);
+      cometTails(tails, age, false);
+    } else if (id) paths[id] = orbit(world, radii[id]);
+    const el = label(node, name, () => select(id), [2, 4, 7, 9].includes(id) ? -23 : 23);
+    el.onpointerenter = () => (hover = id);
+    el.onpointerleave = () => (hover = undefined);
   }
   for (const [k, a, r, title] of [
     ['main', 2, 11, '主小行星带'],
     ['kuiper', 3.58, 25, '柯伊伯带'],
   ]) {
     const anchor = (anchors[k] = group(world));
-    anchor.position.set(...polar(r, a));
+    anchor.position.set(...polar(linear ? (k === 'main' ? 2.7 : 38) : r, a));
     label(anchor, title, () => select(k), -28).className = 'belt';
     onPick(nodes[k], () => select(k));
   }
   return (id) => {
+    if (id === 'perihelion' || id === 'aphelion') {
+      const near = id === 'perihelion';
+      angles[16] = near ? 0 : Math.PI;
+      state.play = false;
+      selected = 16;
+      return near
+        ? focus(nodes[0], max(2.9, 3.2 / camera.aspect), vec(0, 1, 0.3))
+        : focus(nodes[16], max(25, 25 / camera.aspect), vec(0.1, 1, 0.25));
+    }
+    selected = id;
     const n = nodes[id];
     if (id === 'oort' || id === 'edge')
       return focus(
         world,
-        state.oort || state.edge ? max(128, 128 / camera.aspect) : home(camera.aspect).length(),
+        state.oort || state.edge
+          ? max(128, 128 / camera.aspect) * (linear ? 2 : 1)
+          : home(camera.aspect).length(),
         home(camera.aspect),
       );
 
     if (!n.radius) return focus(anchors[id], id === 'main' ? 14 : 23, vec(0.08, 0.67, 1));
+    if (id === 16) n.position.set(...halleyPosition(eccentricAnomaly(angles[id])));
     focus(
       n,
-      (n.radius * (id === 6 ? 7.8 : id === 7 ? 6.6 : 4.65)) / Math.min(camera.aspect, 1),
+      (n.radius * (id === 16 ? 31 : id === 6 ? 7.8 : id === 7 ? 6.6 : 4.65)) /
+        Math.min(camera.aspect, 1),
       vec(0, id === 6 ? -0.32 : 0.11, 1).addScaledVector(n.sun, 0.46),
     );
   };
-}
-// In data.js moon order: texture or mesh, orbit radius, phase, speed, display radius.
-const satellites = {
-  3: [[10, 2.72, -0.27, 0.072, 0.354]],
-  4: [
-    ['basalt', 2.14, 3.42, 0.19, 0.115],
-    ['ice', 2.81, -0.28, 0.078, 0.078],
-  ],
-  5: [
-    ['io', 1.97, 3.31, 0.15, 0.105],
-    ['europa', 2.14, 0.32, 0.105, 0.094],
-    ['ganymede', 2.73, 2.86, 0.073, 0.146],
-    ['callisto', 3.16, -0.31, 0.052, 0.13],
-  ],
-  6: [['titan', 2.68, 3.23, 0.085, 0.148]],
-  9: [['charon', 2.61, 3.49, 0.055, 0.58]],
-  14: [
-    ['ice', 3.23, 3.53, 0.13, 0.154],
-    ['ice', 2.55, 0.28, 0.24, 0.092],
-  ],
-};
-function rock(parent, name, r, icy = false) {
-  const obj = group(parent);
-  obj.radius = r;
-  obj.spin = model(
-    obj,
-    name,
-    new T.MeshStandardMaterial({
-      color: icy
-        ? 0xb2ceec
-        : { bennu: 0x919398, eros: 0xc4afa0, basalt: 0xaaaaaf, ice: 0x8c8582 }[name],
-      roughness: 0.94,
-      map: surface('rock'),
-      normalMap: surface('rock_normal'),
-      normalScale: new T.Vector2(0.46, 0.46),
-    }),
-    r,
-  );
-  return obj;
 }
 function comet() {
   const age = { value: 0 };
@@ -234,6 +259,9 @@ function comet() {
     },
     gasMap(),
   );
+  cometTails(nucleus, age, true);
+}
+function cometTails(nucleus, age, close) {
   for (const dust of [false, true]) {
     const geo = new T.BufferGeometry();
     const seeds = [],
@@ -247,9 +275,11 @@ function comet() {
     const tail = new T.Points(geo, tailMaterial(dust, age));
     tail.frustumCulled = false;
     tail.onBeforeRender = (renderer) => {
-      tail.material.uniforms.pixels.value = renderer.domElement.height / 2;
+      tail.material.uniforms.pixels.value =
+        (renderer.domElement.height * tail.matrixWorld.getMaxScaleOnAxis()) / 2;
     };
     nucleus.add(tail);
+    if (!close) continue;
     const anchor = group(nucleus);
     anchor.position.set(4.95, dust ? -1.22 : 1.05, 0);
     label(anchor, dust ? '尘埃尾' : '离子尾', null, dust ? 40 : -36).className = dust
@@ -257,11 +287,12 @@ function comet() {
       : 'arm';
   }
 }
-export function detail(id) {
+export function detail(id, visit) {
   if (id === 16) return comet();
   let obj, feature;
-  const moons = [];
-  const span = { 3: 7.74, 4: 8.45, 5: 9.75, 6: 7.14, 7: 6.25, 9: 7.74, 14: 10.32 }[id] || 5.9;
+  let system;
+  const span =
+    { 3: 7.74, 4: 8.45, 5: 9.75, 6: 10.75, 7: 8.9, 8: 8.8, 9: 10.1, 14: 10.32 }[id] || 5.9;
   setup(
     (aspect) =>
       vec(
@@ -270,17 +301,14 @@ export function detail(id) {
         1,
       )
         .normalize()
-        .multiplyScalar(max(id === 6 ? 5.55 : id === 7 ? 6.4 : 5.78, span / aspect)),
+        .multiplyScalar(max(id === 7 || id === 9 ? 10 : id === 6 ? 7.2 : 5.98, span / aspect)),
     (dt, t) => {
       obj.spin.rotation.y += dt * (id === 14 ? 0.88 : id === 5 ? 0.026 : 0.044);
       if (feature) {
         const point = feature.getWorldPosition(vec());
         feature.visible = point.dot(camera.position.clone().sub(point)) > 0;
       }
-      for (const [moon, r, a, speed] of moons) {
-        moon.position.set(...polar(r, a - t * speed));
-        moon.spin.rotation.y = Math.PI - a + t * speed;
-      }
+      system?.tick(t);
     },
   );
   obj = globe(
@@ -304,25 +332,11 @@ export function detail(id) {
     basin.position.set(0.076, -0.87, 0.127);
     label(basin, '南极 · 雷亚希尔维亚盆地', null, 46).className = 'belt';
   }
-  if (id === 9) world.rotation.z = 1.87;
-  if ([3, 9].includes(id)) world.position.x = id === 3 ? -0.38 : 0.46;
-  if (satellites[id]) label(obj, '');
-  for (const [i, [key, r, a, speed, size]] of (satellites[id] || []).entries()) {
-    const { name } = moonData[id][i];
-    const plane = id === 3 ? world : obj.tilted;
-    const moon =
-      id === 4 || id === 14 ? rock(plane, key, size, id === 14) : globe(plane, key, size);
-    if (moon.sun) moon.sun.copy(obj.sun);
-    moons.push([moon, r, a, speed]);
-    label(
-      moon,
-      camera.aspect < 1.27 ? name.split(' ')[0] : name,
-      () => focus(moon, size * 5),
-      key === 'titan' ? 48 : a > 3 || a < 0 ? -30 : 30,
-    );
-  }
+  if (id === 3) world.position.x = -0.38;
+  if (moonData[id]) system = satelliteSystem(obj, id, visit);
   limitZoom(obj.radius * 1.1 + Math.abs(world.position.x));
   onPick(obj.spin, () => focus(obj, obj.radius * 3.75));
+  if (system) return system.toggle;
   if (id === 2)
     return (clouds) => {
       obj.air.visible = clouds;
@@ -484,6 +498,17 @@ export function outer(id) {
       ],
       glowMap(),
     );
+    const belt = particles(
+      system,
+      1750,
+      () => [...polar(1.56 + random() * 0.45, random() * tau, 0.09 * scatter()), 0xffca85],
+      0.085,
+      0.83,
+      true,
+    );
+    const marker = group(belt);
+    marker.position.set(1.88, 0, 0);
+    label(marker, '柯伊伯带', null, 32).className = 'belt';
     const edge = group(system);
     edge.position.set(3.82, 4.23, 0);
     label(edge, '奥尔特云 · 假想球壳', null, -30).className = 'arm';
@@ -555,7 +580,7 @@ export function compare(select) {
       focus(center, r * distance, vec(0, 0, 1));
     };
   });
-  reset();
+  reset(false);
   return (id, span) => {
     if (span) return centers[rows.findIndex((ids) => ids.includes(id))].refit();
     if (!nodes[id].visible) arrange(camera.aspect);
@@ -894,51 +919,12 @@ function tiltGuide(earth) {
   anchor.position.set(0.39 * r, 1.64 * r, 0);
   label(anchor, '地轴 23.5°', null, -17).className = 'belt';
 }
-function shadowCone(parent, r, length, lunar = false) {
-  const cone = group(parent);
-  // Place the guide rays in the plane facing the initial lunar eclipse view.
-  const edge = lunar ? vec(1, 0, 0.52).normalize() : vec(1, 0, 0);
-  for (const outer of [true, false]) {
-    const end = outer ? r * 2.04 : 0;
-    const material = new T.MeshBasicMaterial({
-      color: outer ? 0x9caad8 : 0x08051a,
-      transparent: true,
-      opacity: outer ? 0.078 : 0.56,
-      depthWrite: false,
-      side: T.DoubleSide,
-    });
-    const m = mesh(cone, new T.CylinderGeometry(end, r, length, 80, 1, true), material);
-    m.position.y = length / 2;
-    for (const sign of [-1, 1])
-      line(
-        cone,
-        [
-          edge.clone().multiplyScalar(r * sign),
-          edge
-            .clone()
-            .multiplyScalar(end * sign)
-            .setY(length),
-        ],
-        outer ? 0xb8cfff : 0xffc682,
-        outer ? 0.62 : 0.88,
-      );
-  }
-  const labelAt = (name, y, z, offset) => {
-    const n = group(cone);
-    n.position.set(0, y, z);
-    label(n, name, null, offset).className = 'arm';
-  };
-  const narrow = lunar && camera.aspect < 1.3;
-  labelAt('本影', 1.65, 0, narrow ? -76 : -19);
-  labelAt('半影', 1.9, 1.34 * r, narrow ? 40 : 20);
-  return cone;
-}
 export function earthSystem(state, tick, select) {
   const season = state.mode === 'season',
     phase = state.mode === 'phase',
     solar = state.mode === 'solar';
-  const orbitRadius = season ? 4.13 : 3.45;
-  let moon, shade, spot;
+  const orbitRadius = season ? 4.13 : solar ? lunarOrbit(state.annular) : 3.45;
+  let moon, shade, spot, copper;
   const update = (dt) => {
     if (state.play) tick(dt);
     const a = state.angle * rad;
@@ -962,17 +948,18 @@ export function earthSystem(state, tick, select) {
           .clone()
           .addScaledVector(ray, along - Math.sqrt(earth.radius ** 2 - offset2))
           .normalize();
-        spot.position.copy(normal).multiplyScalar(earth.radius * 1.012);
+
         spot.quaternion.setFromUnitVectors(vec(0, 0, 1), normal);
       }
     } else if (!phase) {
-      const lightFraction = T.MathUtils.smoothstep(Math.abs(moon.position.z), 0.19, 1.23);
-      moon.spin.material.uniforms.eclipse.value = 1 - lightFraction;
+      moon.spin.material.uniforms.lunarOffset.value = moon.position.z;
+      copper.material.opacity =
+        0.58 * (1 - T.MathUtils.smoothstep(Math.abs(moon.position.z), 0.42, 1.3));
     }
   };
   setup(
     (aspect) => {
-      const dir = season ? vec(0.38, 1.2, 1) : vec(solar ? -0.33 : 0, phase ? 0.94 : 0.52, 1);
+      const dir = season ? vec(0.38, 1.2, 1) : vec(solar ? -0.54 : 0, phase ? 0.94 : 0.52, 1);
       const d = season
         ? max(18.3, 19.2 / aspect)
         : solar
@@ -1008,14 +995,13 @@ export function earthSystem(state, tick, select) {
     for (const z of [-1.26, 1.26])
       world.add(new T.ArrowHelper(vec(1, 0, 0), vec(-5.2, 0, z), 1.08, 0xffdc7c, 0.26, 0.135));
     if (solar) {
-      shade = shadowCone(world, moon.radius, 4.05);
-      spot = mesh(
-        earth,
-        new T.CircleGeometry(0.27, 64),
-        new T.MeshBasicMaterial({ color: 0x0d0915 }),
-      );
+      shade = shadowCone(world, moon.radius, false, state.annular);
+      spot = solarSpot(earth, state.annular);
+      spot.renderOrder = 2;
     } else if (!phase) {
-      shade = shadowCone(world, earth.radius, 6.5, true);
+      shade = shadowCone(world, earth.radius, true, false);
+      copper = glow(moon, 0xff531c, 2.25, 0.6);
+      copper.renderOrder = 0;
       shade.rotation.z = -Math.PI / 2;
 
       // The lunar material already simulates the eclipse. Draw it over the
