@@ -1,10 +1,13 @@
+import { rocks } from './assets.js';
 import * as T from 'three';
-import { gasMap, glowMap, surface } from './textures.js';
+import { gasMap, glowMap, surface, geometry, noiseMap } from './textures.js';
 import { bodies } from './data.js';
 import {
   vec,
   group,
   mesh,
+  model,
+  compact,
   glow,
   orbit,
   line,
@@ -22,47 +25,60 @@ import {
   showLabels,
   onPick,
   zoom,
+  limitZoom,
 } from './view.js';
 const { sin, cos, random, max } = Math;
 const scatter = () => random() + random() + random() - 1.5;
 const polar = (r, a, y = 0) => [r * cos(a), y, r * sin(a)];
 const fit = (distance, width) => (aspect) =>
   vec(0, 0.58, 0.815).multiplyScalar(max(distance, width / aspect));
-function belt(r, width, count, color) {
-  const rocks = new T.InstancedMesh(
-    new T.IcosahedronGeometry(1, 0),
-    new T.MeshStandardMaterial({ roughness: 1, flatShading: true }),
-    count,
-  );
+function belt(r, width, count, color, depth = 1) {
+  const swarm = group(world);
+  const kuiper = r > 20;
+  const total = Math.ceil((count * (compact ? 0.22 : 1)) / 4);
   const rock = new T.Object3D();
-  for (let i = 0; i < count; i++) {
-    const a = random() * tau,
-      size = (0.014 + random() ** 4 * 0.057) * (r > 20 ? 1.24 : 1);
-    rock.position.set(...polar(r + random() * width, a, scatter() * (r > 20 ? 1.15 : 0.64)));
-    rock.rotation.set(random() * tau, a, random() * tau);
-    rock.scale.set(size, size * (0.5 + random() * 0.6), size * (1 + random() * 0.8));
-    rock.updateMatrix();
-    rocks.setMatrixAt(i, rock.matrix);
-    rocks.setColorAt(i, new T.Color(color).multiplyScalar(0.22 + random() * 0.94));
+  for (const name of rocks) {
+    geometry(name + '_low', (geo) => {
+      const instances = new T.InstancedMesh(
+        geo,
+        new T.MeshStandardMaterial({ roughness: 1 }),
+        total,
+      );
+      for (let i = 0; i < total; i++) {
+        const a = random() * tau;
+        const size = (0.019 + random() ** 4 * 0.08) * (kuiper ? 0.94 : 1) * (compact ? 1.48 : 1);
+        rock.position.set(
+          ...polar(r + random() * width, a, scatter() * depth * (kuiper ? 1.55 : 0.64)),
+        );
+        rock.rotation.set(random() * tau, a, random() * tau);
+        rock.scale.setScalar(size);
+        rock.updateMatrix();
+        instances.setMatrixAt(i, rock.matrix);
+        const tint = new T.Color(color);
+        if (kuiper) tint.lerp(new T.Color(0xd2ad8c), random() ** 2);
+        instances.setColorAt(i, tint.multiplyScalar(0.22 + random() ** 2 * 0.9));
+      }
+      swarm.add(instances);
+    });
   }
-  world.add(rocks);
-  return rocks;
+  return swarm;
 }
 export function solar(state, select) {
   const radii = [0, 3.9, 5.8, 7.7, 9.3, 13.5, 16.9, 19.6, 22.7, 25.3, 0, 11.1, 26.4];
-  const sizes = [2.42, 0.49, 0.74, 0.84, 0.61, 2.25, 1.82, 1.31, 1.2, 0.45, 0, 0.35, 0.43];
-  const angles = [0, 2.76, -0.74, 0.39, 3.75, 2.84, -0.32, 4.14, 0.62, 5.08, 0, 1.23, 2.44];
+  const sizes = [2.55, 0.58, 0.83, 1, 0.74, 2.68, 2.14, 1.55, 1.45, 0.52, 0, 0.42, 0.48];
+  const angles = [0, 2.76, -0.74, 0.39, 3.75, 2.66, -0.32, 4.14, 0.62, 5.08, 0, 1.23, 2.44];
   const nodes = {},
     paths = [],
     anchors = {};
   const home = (aspect) => vec(0, 0.54, 0.842).multiplyScalar(max(57, 80 / aspect));
-  let cloud, shellLabel;
+  let cloud, shellLabel, boundary, windLabel;
   setup(home, (dt) => {
     paths.forEach((l) => (l.visible = state.orbits));
     for (const k of ['main', 'kuiper']) nodes[k].visible = anchors[k].visible = state[k];
     cloud.visible = shellLabel.visible = state.oort;
+    windLabel.visible = boundary.visible = state.edge;
     showLabels(state.labels);
-    if (!state.play) return;
+    if (!state.play) dt = 0;
     nodes.main.rotation.y += dt * 0.019 * state.speed;
     nodes.kuiper.rotation.y += dt * 0.001 * state.speed;
     for (const { period, id } of bodies) {
@@ -71,14 +87,20 @@ export function solar(state, select) {
       obj.spin.rotation.y += dt * 0.075;
       if (period) angles[id] -= (dt * 0.057 * state.speed) / period;
       obj.position.set(...polar(radii[id], angles[id]));
+      if (id) obj.sun.copy(obj.position).negate().normalize();
     }
   });
   world.position.z = -5;
+  world.add(new T.PointLight(0xffeed3, 3.6, 0, 0));
+  boundary = heliopause(world, 31.2);
+  windLabel = group(world);
+  windLabel.position.set(20, 20.5, 1);
+  label(windLabel, '太阳风层顶', null, -22).className = 'arm';
   shellLabel = group(world);
   shellLabel.position.set(-23, 24, 1);
   label(shellLabel, '奥尔特云 · 假想球壳', null, -26).className = 'arm';
-  nodes.main = belt(10.05, 2.1, 4600, 0xe4c4a5);
-  nodes.kuiper = belt(23.5, 4.1, 7600, 0x8bbfea);
+  nodes.main = belt(10.05, 2.1, 4600, 0xab896c);
+  nodes.kuiper = belt(23.5, 4.1, 7600, 0x6690b0);
   cloud = particles(
     world,
     8000,
@@ -96,7 +118,8 @@ export function solar(state, select) {
     if (id === 10) continue;
     const node = (nodes[id] = globe(world, id, sizes[id], true));
     node.position.set(...polar(radii[id], angles[id]));
-    if (id) paths.push(orbit(world, radii[id], 0xa7cbfa, 0.29));
+    if (id) node.spin.material.uniforms.fill.value = 0.052;
+    if (id) paths.push(orbit(world, radii[id], 0x97b2d4, 0.085));
     label(node, name, () => select(id), [2, 4, 7, 9].includes(id) ? -23 : 23);
   }
   for (const [k, a, r, title] of [
@@ -110,85 +133,203 @@ export function solar(state, select) {
   }
   return (id) => {
     const n = nodes[id];
-    if (id === 'oort')
+    if (id === 'oort' || id === 'edge')
       return focus(
         world,
-        state.oort ? max(128, 128 / camera.aspect) : home(camera.aspect).length(),
+        state.oort || state.edge ? max(128, 128 / camera.aspect) : home(camera.aspect).length(),
         home(camera.aspect),
       );
-    if (id === 5) n.spin.rotation.y = -0.13;
+
     if (!n.radius) return focus(anchors[id], id === 'main' ? 14 : 23, vec(0.08, 0.67, 1));
     focus(
       n,
       (n.radius * (id === 6 ? 7.8 : id === 7 ? 6.6 : 4.65)) / Math.min(camera.aspect, 1),
-      vec(0, id === 6 ? 0.39 : 0.11, 1),
+      vec(0, id === 6 ? -0.32 : 0.11, 1).addScaledVector(n.sun, 0.46),
     );
   };
+}
+const satellites = {
+  3: [['月球', 10, 2.72, -0.27, 0.072, 0.354]],
+  4: [
+    ['火卫一', 'basalt', 2.14, 3.42, 0.19, 0.115],
+    ['火卫二', 'ice', 2.81, -0.28, 0.078, 0.078],
+  ],
+  5: [
+    ['木卫一 Io', 'io', 1.97, 3.31, 0.15, 0.105],
+    ['木卫二 Europa', 'europa', 2.14, 0.32, 0.105, 0.094],
+    ['木卫三 Ganymede', 'ganymede', 2.73, 2.86, 0.073, 0.146],
+    ['木卫四 Callisto', 'callisto', 3.16, -0.31, 0.052, 0.13],
+  ],
+  6: [['土卫六 Titan', 'titan', 2.68, 3.23, 0.085, 0.148]],
+  9: [['冥卫一 Charon', 'charon', 2.61, 3.49, 0.055, 0.58]],
+};
+function rock(parent, name, r, icy = false) {
+  const obj = group(parent);
+  obj.radius = r;
+  obj.spin = model(
+    obj,
+    name,
+    new T.MeshStandardMaterial({
+      color: icy
+        ? 0xb2ceec
+        : { bennu: 0x919398, eros: 0xc4afa0, basalt: 0xaaaaaf, ice: 0x8c8582 }[name],
+      roughness: 0.94,
+      map: surface('rock'),
+      normalMap: surface('rock_normal'),
+      normalScale: new T.Vector2(0.46, 0.46),
+    }),
+    r,
+  );
+  return obj;
 }
 export function detail(id) {
   let obj;
   const moons = [];
-  const span = id === 5 ? 10.6 : id === 6 ? 11.6 : id === 7 ? 8 : 6.6;
+  const span = { 3: 7.74, 4: 8.45, 5: 9.75, 6: 7.14, 7: 6.25, 9: 7.74 }[id] || 5.9;
   setup(
     (aspect) =>
-      vec(0, id === 6 ? 0.46 : id === 4 ? 0.31 : 0.19, 1)
+      vec(0, id === 6 ? -0.32 : id === 5 ? 0.24 : 0.19, 1)
         .normalize()
-        .multiplyScalar(max(6.6, span / aspect)),
+        .multiplyScalar(max(id === 6 ? 5.55 : id === 7 ? 6.4 : 5.78, span / aspect)),
     (dt, t) => {
-      obj.spin.rotation.y += dt * (id === 5 ? 0.055 : 0.115);
-      for (const [moon, r, a, speed] of moons) moon.position.set(...polar(r, a - t * speed));
+      obj.spin.rotation.y += dt * (id === 5 ? 0.026 : 0.044);
+      for (const [moon, r, a, speed] of moons) {
+        moon.position.set(...polar(r, a - t * speed));
+        moon.spin.rotation.y = Math.PI - a + t * speed;
+      }
     },
   );
-  obj = globe(world, id, id === 6 || id === 7 ? 1.01 : id === 5 ? 1.38 : 1.6);
-  if ([5, 6].includes(id)) label(obj, '').hidden = true;
-  const satellites =
-    id === 5
-      ? [
-          ['木卫一 Io', 1.87, 2.87, 0.21, 0xffb942, 0.093],
-          ['木卫二 Europa', 2.37, 0.35, 0.12, 0xfce9ca, 0.084],
-          ['木卫三 Ganymede', 2.97, 3.54, 0.08, 0xc2ac92, 0.135],
-          ['木卫四 Callisto', 3.53, -0.49, 0.055, 0xa59684, 0.122],
-        ]
-      : id === 6
-        ? [['土卫六 Titan', 3.07, 0.28, 0.09, 0xffad39, 0.144]]
-        : [];
-  for (const [name, r, a, speed, tint, size] of satellites) {
-    const moon = globe(obj.tilted, 10, size);
-    moon.spin.material.color.set(tint).multiplyScalar(1.7);
-    orbit(obj.tilted, r, 0xb3d2ff, 0.26);
+  obj = globe(world, id, id === 6 || id === 7 ? 1.05 : id === 5 ? 1.46 : id === 9 ? 1.36 : 1.57);
+  if (id === 9) world.rotation.z = 1.87;
+  if ([3, 9].includes(id)) world.position.x = id === 3 ? -0.38 : 0.46;
+  if (satellites[id]) label(obj, '');
+  for (const [name, key, r, a, speed, size] of satellites[id] || []) {
+    const plane = id === 3 ? world : obj.tilted;
+    const moon = id === 4 ? rock(plane, key, size) : globe(plane, key, size);
+    if (moon.sun) moon.sun.copy(obj.sun);
     moons.push([moon, r, a, speed]);
     label(
       moon,
       camera.aspect < 1.27 ? name.split(' ')[0] : name,
-      () => focus(moon, size * 6),
-      a > 3 || a < 0 ? -32 : 32,
+      () => focus(moon, size * 5),
+      key === 'titan' ? 48 : a > 3 || a < 0 ? -30 : 30,
     );
   }
+  limitZoom(obj.radius * 1.1 + Math.abs(world.position.x));
   onPick(obj, () => zoom(0.78));
+  if (id === 2)
+    return (clouds) => {
+      obj.air.visible = clouds;
+      obj.spin.material.uniforms.day.value = surface(clouds ? 'venus' : 'venus_surface');
+    };
+}
+function swarm(icy) {
+  const objects = [];
+  setup(
+    (aspect) => vec(0, 0.46, max(6.7, 9 / aspect)),
+    (dt) => {
+      for (const obj of objects) obj.spin.rotation.y += 0.14 * dt;
+    },
+  );
+  const names = icy ? ['ice', 'basalt', 'eros', 'bennu'] : ['bennu', 'eros', 'basalt', 'ice'];
+  const positions = [
+    [-0.82, 0.08, 0, 1.38],
+    [1.64, -0.38, 0.08, 1.12],
+    [1.18, 1, -2.1, 0.62],
+    [-2.2, -1, -3, 0.57],
+  ];
+  names.forEach((key, i) => {
+    const [x, y, z, r] = positions[i],
+      obj = rock(world, key, r, icy);
+    obj.position.set(x, y, z);
+    obj.spin.rotation.z = 0.37;
+    objects.push(obj);
+    label(obj, icy ? ['冰天体', '岩冰混合体', '', ''][i] : ['贝努', '爱神星', '', ''][i], () =>
+      focus(obj, r * 4.7),
+    );
+  });
+  const rubble = belt(8, 14, 1600, icy ? 0xb9deff : 0xebd3b4, 6);
+  rubble.rotation.z = 0.23;
+}
+// The heliopause is schematic. Compress its upwind side and extend the
+// downwind side, keeping the same boundary in the overview and wind exhibit.
+function heliopause(parent, radius) {
+  const bubble = mesh(
+    parent,
+    new T.SphereGeometry(radius, 96, 48),
+    new T.ShaderMaterial({
+      side: T.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      blending: T.AdditiveBlending,
+      vertexShader: `
+      varying float rim,wind;
+      void main(){
+        vec3 p=position;
+        p.x*=1.13-.21*normal.x;
+        vec4 v=modelViewMatrix*vec4(p,1.);
+        rim=1.-abs(dot(normalize(normalMatrix*normal),normalize(-v.xyz)));
+        wind=.68+.3*normal.x;
+        gl_Position=projectionMatrix*v;
+      }`,
+      fragmentShader: `
+      varying float rim,wind;
+      void main(){
+        gl_FragColor=vec4(.09,.47,.96,wind*(.011+.39*pow(rim,4.)));
+      }`,
+    }),
+  );
+  return bubble;
 }
 export function outer(id) {
-  let system;
-  setup(fit(25, 25), (dt) => (system.rotation.y += dt * 0.06));
-  system = group(world);
+  if (id === 'main' || id === 'kuiper') return swarm(id === 'kuiper');
   const cloud = id === 'cloud';
-  const points = particles(
-    system,
-    8500,
-    () => [
-      ...vec()
-        .randomDirection()
-        .multiplyScalar(cloud ? 3 + random() * 4 : 6 + random() * 0.2)
-        .toArray(),
-      cloud ? 0xccddff : 0x78daff,
-    ],
-    0.16,
-    0.6,
-  );
-  points.scale.x = cloud ? 1 : 1.35;
-  globe(system, 0, 0.35);
-  for (const r of [0.8, 1.25, 1.8]) orbit(system, r);
-  label(system, cloud ? '太阳风层' : '太阳', null, 20);
-  label(points, cloud ? '奥尔特云 · 假想球壳' : '太阳风层顶', null, -110);
+  let system, wind;
+  setup(fit(23.8, 26), (dt, t) => {
+    system.rotation.y += dt * 0.034;
+    if (wind) wind.material.uniforms.age.value = t;
+  });
+  system = group(world);
+  const boundary = heliopause(system, cloud ? 2.1 : 5.25);
+  const sun = globe(system, 0, cloud ? 0.33 : 0.58);
+  label(sun, '太阳', () => focus(sun, sun.radius * 6));
+  for (const r of [0.88, 1.34, 1.78]) orbit(system, r, 0xb5d7ff, 0.15);
+  const anchor = group(system);
+  anchor.position.set(cloud ? -2.54 : -6.6, 0.36, 0);
+  label(anchor, '太阳风层顶', () => focus(boundary, cloud ? 9 : 20), -26).className = 'arm';
+  if (cloud) {
+    motes(
+      system,
+      16500,
+      () => [
+        ...vec()
+          .randomDirection()
+          .multiplyScalar(3.8 + random() * 3.32)
+          .toArray(),
+        random() < 0.24 ? 0xffecd2 : 0x89c1ff,
+        0.033 + random() ** 4 * 0.13,
+        0.2 + random() * 0.51,
+      ],
+      glowMap(),
+    );
+    const edge = group(system);
+    edge.position.set(3.82, 4.23, 0);
+    label(edge, '奥尔特云 · 假想球壳', null, -30).className = 'arm';
+  } else {
+    wind = motes(
+      system,
+      4400,
+      () => [...vec().randomDirection().multiplyScalar(random()).toArray(), 0xffb966, 0.085, 0.42],
+      glowMap(),
+      true,
+      true,
+    );
+    const probe = group(system);
+    probe.position.set(5.52, 2.64, 0);
+    glow(probe, 0x98eaff, 0.64, 1.4);
+    line(system, [vec(), probe.position], 0xede9b4, 0.44);
+    label(probe, '旅行者 1 号', () => focus(probe, 8), -24).className = 'belt';
+  }
 }
 export function compare(select) {
   const nodes = {},
@@ -203,7 +344,7 @@ export function compare(select) {
     for (const n of Object.values(nodes)) n.visible = true;
     const tall = aspect < 1.44;
     const distance = tall ? max(36, 27 / aspect) : max(18.6, 29 / aspect);
-    const unit = distance * 2 * Math.tan(camera.fov * rad / 2);
+    const unit = distance * 2 * Math.tan((camera.fov * rad) / 2);
     nodes[0].position.set(tall ? 0 : -4, tall ? 0.2 * unit : 0, 0);
     rows.forEach((ids, i) => {
       const x = tall ? -0.072 * unit * aspect : 5.76,
@@ -253,57 +394,171 @@ export function compare(select) {
   };
 }
 export { stellar } from './stellar.js';
+// Unresolved starlight and extinction share the logarithmic pitch of the
+// resolved star populations. Edge-on, the thin dust layer sits in front
+// of the thicker stellar disk, cutting a narrow lane across the bulge.
+function galacticDisk(parent) {
+  const elevation = { value: 1 };
+  function layer(edge) {
+    const node = mesh(
+      edge ? world : parent,
+      new T.PlaneGeometry(20, edge ? 4 : 20),
+      new T.ShaderMaterial({
+        uniforms: { field: { value: noiseMap() }, elevation },
+        defines: edge ? { PROFILE: 1 } : {},
+        premultipliedAlpha: !edge,
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        forceSinglePass: true,
+        vertexShader: `
+          varying vec2 p;
+          void main(){
+            p=position.xy;
+            gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          }`,
+        fragmentShader: `
+          uniform float elevation;
+          uniform sampler2D field;
+          varying vec2 p;
+          float gas(vec2 q){return texture2D(field,q).r-.5;}
+          float gaussian(float d){return exp(-d*d);}
+          void main(){
+            float face=smoothstep(.025,.23,elevation);
+            #ifdef PROFILE
+              float n=gas(p*vec2(.55,1.6));
+              float d=p.y+.09*n+.035*gas(p*3.);
+              float lane=gaussian(d/(.143+.145*n));
+              float opacity=(1.-face)*(1.-smoothstep(5.,9.4,abs(p.x)));
+              gl_FragColor=vec4(vec3(.044,.017,.009),lane*.94*opacity);
+            #else
+              float r=max(.01,length(p));
+              float a=atan(p.y,p.x)-2.56*log(r*.5);
+              float warp=gas(p*.21);
+              float small=gas(p*.91+.16*warp);
+              float clump=gas(p*2.8+.16*small);
+              float phase=a+.32*warp+.19*small+.09*clump;
+              float arm=gaussian((2.22+1.56*small)*sin(2.*phase));
+              float lane=gaussian(5.1*sin(2.*(phase-.145-.09*small)));
+              float extent=(1.-smoothstep(6.4,9.6,r+.53*warp))*smoothstep(1.65,3.05,r);
+              float bar=exp(-dot(p*p,vec2(.11,1.65)));
+              float clouds=max(.1,1.+2.34*warp+2.35*small+1.92*clump);
+              vec3 c=vec3(.93,.71,.49)*(.176*exp(-r*.19))*(.69+.31*clouds);
+              c+=vec3(.36,.59,1.)*(.275*arm+.025)*clouds*extent;
+              c+=vec3(1.,.47,.105)*bar*(.36+.18*clouds);
+              float dust=clamp(lane*(.8+1.55*small+clump)*extent,0.,.96);
+              c=mix(c,vec3(.031,.009,.003),dust);
+              // Add unresolved starlight, attenuating resolved stars in the dust.
+              float light=face*(1.-smoothstep(7.6,9.91,r));
+              gl_FragColor=vec4(c*.86,.12+.79*dust)*light;
+            #endif
+          }`,
+      }),
+    );
+    node.renderOrder = edge ? 4 : 1;
+    return node;
+  }
+  layer(false).rotation.x = Math.PI / 2;
+  const lane = layer(true);
+  return (angle) => {
+    elevation.value = angle;
+    lane.visible = angle < 0.23;
+    if (lane.visible) {
+      const view = camera.getWorldDirection(vec());
+      lane.rotation.y = Math.atan2(view.x, view.z);
+    }
+  };
+}
 export function milky(state, select) {
   let galaxy;
+  const arms = [];
   const beacons = [];
   const diskLight = [];
   setup(
-    (aspect) => vec(0, 0.645, 0.764).multiplyScalar(max(24.7, 29 / aspect)),
+    (aspect) => vec(0, 0.55, 0.835).multiplyScalar(max(23.8, 29.4 / aspect)),
     (dt, t) => {
       showLabels(state.labels !== false);
       // Near edge-on, many more stars project onto each pixel. Shorten
       // the exposure of the disk without dimming the spherical halo.
       const elevation = Math.abs(camera.getWorldDirection(vec()).y);
-      const exposure = Math.min(1, 0.082 + 1.48 * elevation);
+      const exposure = Math.min(1, 0.22 + 1.36 * elevation);
+      disk(elevation);
+      for (const anchor of arms) anchor.visible = elevation > 0.16;
+      bar.visible = elevation > 0.16 && camera.aspect > 1.13;
       for (const light of diskLight) light.value = exposure;
       if (state.play) galaxy.rotation.y += dt * 0.027;
-      beacons.forEach((n, i) => n.scale.setScalar(1.46 + 0.45 * sin(3 * t + i)));
+      beacons.forEach((n, i) => n.scale.setScalar(0.94 + 0.19 * sin(3 * t + i)));
     },
   );
   galaxy = group(world);
+  const disk = galacticDisk(galaxy);
+  world.position.z = -1.13;
   // Use the same logarithmic centerlines to place stars, dust and annotations.
   const azimuth = (i, r) =>
     i === 4 ? 2.56 * Math.log(r / 2) + 0.76 : (i * tau) / 4 + 2.56 * Math.log(r / 2);
   const center = (i, r) => vec(...polar(r, azimuth(i, r)));
   const mist = glowMap(),
     gas = gasMap();
-  function arm(index, layer) {
-    const i = index % 19 === 18 ? 4 : index % 4;
-    const r = i === 4 ? 3.68 + random() * 1.69 : 2 + (i % 2 ? 0.63 : 0) + random() * 6.6;
-    const dust = layer === 2;
-    const a =
-      azimuth(i, r) + (dust ? 0.068 : 0) + 0.044 * sin(r * 5 + i) + scatter() * (dust ? 0.064 : 0.21);
-    const p = polar(r + scatter() * (dust ? 0.21 : 0.55), a, scatter() * 0.31 + (dust ? 0.17 : 0));
-    const c = random() < 0.075 ? 0xff8596 : random() < 0.55 ? 0x709aff : 0xfff1d4;
-    if (dust) return [...p, 0x100b17, 0.29 + random() * 0.47, 1];
-    if (layer === 1) return [...p, c, 0.6 + random() * 0.82, 0.05];
-    return [...p, c, 0.032 + 0.126 * random() ** 5, 0.28 + random() * 0.62];
+  // Blackbody swatches from the warm K giants through the hot OB population.
+  const blackbody = [0xffac64, 0xffd3a0, 0xffebda, 0xdee7ff, 0xb6cfff, 0x93b8ff];
+  function arm(index, cloud = false) {
+    const i = index % 24 === 23 ? 4 : index % 4;
+    const r = i === 4 ? 3.58 + random() * 1.96 : 2.05 + (i % 2 ? 0.68 : 0) + random() * 6.75;
+    const warp = 0.042 * sin(3.6 * r + i) + 0.024 * sin(9 * r + 3 * i) + 0.013 * sin(22 * r + i);
+    const a = azimuth(i, r) + warp + scatter() * 0.19;
+    const p = polar(r + scatter() * 0.42, a, scatter() * 0.31);
+    const flux =
+      (0.68 + 0.24 * sin(r * 5 + i) + 0.09 * sin(r * 26 + i)) *
+      (1 - T.MathUtils.smoothstep(r, 7.15, 9.5));
+    if (cloud)
+      return [...p, random() < 0.38 ? 0xffecd0 : 0x9fcaff, 0.35 + random() * 0.79, 0.027 * flux];
+    const c = blackbody[2 + Math.floor(random() * 4)];
+    return [...p, c, 0.025 + 0.081 * random() ** 5, flux * (0.07 + random() * 0.47)];
   }
-  motes(galaxy, 31800, (i) => arm(i, 0), mist);
-  motes(galaxy, 6100, (i) => arm(i, 1), gas);
-  const dust = motes(galaxy, 4200, (i) => arm(i, 2), gas, false);
-  dust.material.uniforms.opacity.value = 0.76;
-  dust.renderOrder = 1;
-  // Older, warmer disk stars and an elongated bar through the bulge.
+  motes(galaxy, 40500, (i) => arm(i), mist);
+  motes(galaxy, 5200, (i) => arm(i, true), gas);
+  // A sparse population of bright, diffuse H-II complexes interspersed
+  // with smaller knots, each containing several distinct condensations.
+  const knots = Array.from({ length: 182 }, (_, i) => ({
+    position: arm(i),
+    radius: 0.058 + 0.294 * random() ** 2,
+    strength: 0.049 + 0.29 * random() ** 2,
+  }));
+  const regions = motes(
+    galaxy,
+    knots.length * 8,
+    (i) => {
+      const {
+        position: [x, y, z],
+        radius,
+        strength,
+      } = knots[i % knots.length];
+      return [
+        x + scatter() * radius * 1.5,
+        y + scatter() * radius * 0.45,
+        z + scatter() * radius,
+        random() < 0.48 ? 0xff486e : 0xff98ae,
+        radius * (0.45 + random() * 1.42),
+        strength,
+      ];
+    },
+    gas,
+  );
+  regions.renderOrder = 2;
   motes(
     galaxy,
-    9500,
-    () => [...polar(1 + random() * 8, random() * tau, scatter() * 0.5), 0xffd5b0, 0.085, 0.46],
+    15500,
+    () => [
+      ...polar(0.8 + random() * 8.4, random() * tau, scatter() * 0.47),
+      blackbody[Math.floor(random() * 4)],
+      0.026 + 0.06 * random() ** 3,
+      0.09 + random() * 0.18,
+    ],
     mist,
   );
   for (const [x, y, z, count] of [
-    [3, 0.48, 0.67, 7400],
-    [1.52, 1.26, 1.32, 4900],
+    [3.84, 0.43, 0.72, 9700],
+    [1.81, 1.31, 1.4, 6800],
   ]) {
     motes(
       galaxy,
@@ -312,24 +567,21 @@ export function milky(state, select) {
         x * scatter(),
         y * scatter(),
         z * scatter(),
-        random() < 0.32 ? 0xffb360 : 0xffe6c1,
-        0.032 + random() * 0.103,
-        0.5,
+        random() < 0.56 ? 0xffb453 : 0xffe2ad,
+        0.022 + random() ** 2 * 0.076,
+        0.24,
       ],
       mist,
     );
   }
-  for (let i = -6; i <= 6; i++) {
-    const light = glow(galaxy, 0xffab69, 1.82, 0.24);
-    light.position.x = i * 0.34;
-  }
-  glow(galaxy, 0xffc074, 4.2, 0.68);
+  const bulge = glow(galaxy, 0xffb358, 5.1, 0.84);
+  bulge.scale.y = 3.48;
   for (const n of galaxy.children) {
-    if (n.isPoints && n !== dust) diskLight.push(n.material.uniforms.opacity);
+    if (n.isPoints) diskLight.push(n.material.uniforms.opacity);
   }
   const bar = group(galaxy);
   bar.position.set(-2.18, 0, 0);
-  label(bar, '中央棒', () => select(1), -36).className = 'arm';
+  label(bar, '中央棒', () => select(1), -129).className = 'arm';
   const halo = [];
   for (let i = 0; i < 17; i++) {
     const cluster = group(galaxy);
@@ -339,24 +591,26 @@ export function milky(state, select) {
         .multiplyScalar(6 + random() * 3),
     );
     if (!i) cluster.position.set(-5.2, 3.32, 1.2);
+    const size = !i ? 0.52 : 0.21 + random() * 0.43;
+    const brightness = !i ? 0.38 : 0.07 + 0.23 * random();
     motes(
       cluster,
-      360,
+      220,
       () => [
         ...vec()
           .randomDirection()
-          .multiplyScalar(0.03 + 0.39 * random() ** 2)
+          .multiplyScalar(size * random() ** 1.56)
           .toArray(),
         random() < 0.3 ? 0xffb059 : 0xfff4da,
-        0.013 + random() * 0.048,
-        0.98,
+        0.014 + random() ** 2 * 0.045,
+        brightness * (0.09 + random() ** 2),
       ],
       mist,
     );
-    glow(cluster, 0xffc686, 0.82, 0.57);
+    glow(cluster, 0xffd7a9, size * 1.65, brightness * 0.55);
     halo.push(cluster);
   }
-  const nodes = [vec(), vec(1.73, 0.22, 0), center(4, 4.58), center(0, 7.35), halo[0].position].map(
+  const nodes = [vec(), vec(2.16, 0.22, 0), center(4, 4.58), center(0, 7.35), halo[0].position].map(
     (p, i) => {
       const n = group(galaxy);
       n.position.copy(p);
@@ -365,10 +619,14 @@ export function milky(state, select) {
       if (i === 0 || i === 2) {
         const pulse = glow(n, c, 1);
         beacons.push(pulse);
+        if (!i) {
+          const nucleus = glow(n, 0xffbb66, 1.23, 0.82);
+          nucleus.material.color.multiplyScalar(2.5);
+        }
         const marker = mesh(
           n,
-          new T.SphereGeometry(0.117),
-          new T.MeshBasicMaterial({ color: i === 2 ? 0xffaa20 : 0x160f28, toneMapped: false }),
+          new T.SphereGeometry(0.103),
+          new T.MeshBasicMaterial({ color: i === 2 ? 0xffaa20 : 0xfff4d4, toneMapped: false }),
         );
         marker.material.transparent = true;
         marker.material.depthTest = false;
@@ -376,7 +634,12 @@ export function milky(state, select) {
         const circle = mesh(
           n,
           new T.RingGeometry(0.188, 0.222, 64),
-          new T.MeshBasicMaterial({ color: c, transparent: true, depthTest: false, side: T.DoubleSide }),
+          new T.MeshBasicMaterial({
+            color: c,
+            transparent: true,
+            depthTest: false,
+            side: T.DoubleSide,
+          }),
         );
         circle.onBeforeRender = () =>
           circle.quaternion.copy(galaxy.quaternion.clone().invert().multiply(camera.quaternion));
@@ -385,9 +648,9 @@ export function milky(state, select) {
       if (i !== 3)
         label(
           n,
-          ['银心 · 人马座 A*', '核球', '太阳系 · 猎户支臂', '', '球状星团'][i],
+          ['银心', '核球', '太阳系', '', '球状星团'][i],
           () => select(i),
-          [33, -38, 33, 0, -26][i],
+          [104, -111, 79, 0, -36][i],
         ).className = i === 2 ? 'belt' : 'hotspot';
       // Pickable even where the visible marker consists entirely of light.
       mesh(
@@ -401,6 +664,7 @@ export function milky(state, select) {
   );
   for (const [i, name] of ['英仙臂', '人马臂', '矩尺臂', '盾牌–半人马臂'].entries()) {
     const n = group(galaxy);
+    arms.push(n);
     n.position.copy(center(i, [7.35, 6.8, 7.4, 6.64][i]));
     label(
       n,
@@ -409,12 +673,16 @@ export function milky(state, select) {
         select(3);
         focus(n, 8);
       },
-      n.position.z > 0 ? 36 : -36,
+      n.position.z > 0 ? 58 : -58,
     ).className = 'arm';
   }
   return (i) => {
     if (i === 'top' || i === 'side')
-      return focus(world, max(27, 29 / camera.aspect), i === 'top' ? vec(0, 1, 0.001) : vec(0, 0.034, 1));
+      return focus(
+        world,
+        max(i === 'top' ? 28 : 21.5, 29 / camera.aspect),
+        i === 'top' ? vec(0, 1, 0.001) : vec(0, 0.015, 1),
+      );
     focus(nodes[i], [5.7, 9, 7, 9, 2.24][i]);
   };
 }
@@ -470,7 +738,13 @@ function shadowCone(parent, r, length, lunar = false) {
     for (const sign of [-1, 1])
       line(
         cone,
-        [edge.clone().multiplyScalar(r * sign), edge.clone().multiplyScalar(end * sign).setY(length)],
+        [
+          edge.clone().multiplyScalar(r * sign),
+          edge
+            .clone()
+            .multiplyScalar(end * sign)
+            .setY(length),
+        ],
         outer ? 0xb8cfff : 0xffc682,
         outer ? 0.62 : 0.88,
       );
@@ -497,11 +771,11 @@ export function earthSystem(state, tick, select) {
     earth.spin.rotation.y += dt * 0.21;
     if (season) {
       earth.position.set(-orbitRadius * sin(a), 0, -orbitRadius * cos(a));
-      light.position.copy(earth.position).negate();
+      earth.sun.copy(earth.position).negate().normalize();
       return;
     }
     moon.position.set(-orbitRadius * cos(a), phase ? 0.307 * cos(a) : 0, orbitRadius * sin(a));
-    moon.spin.rotation.y = a + Math.PI / 2;
+    moon.spin.rotation.y = a;
     if (solar) {
       const ray = moon.position.clone().sub(sun.position).normalize();
       shade.position.copy(moon.position);
@@ -519,8 +793,7 @@ export function earthSystem(state, tick, select) {
       }
     } else if (!phase) {
       const lightFraction = T.MathUtils.smoothstep(Math.abs(moon.position.z), 0.19, 1.23);
-      moon.spin.material.color.set(0x632009).lerp(new T.Color(0xffffff), lightFraction);
-      moon.spin.material.emissiveIntensity = 0.58 * (1 - lightFraction);
+      moon.spin.material.uniforms.eclipse.value = 1 - lightFraction;
     }
   };
   setup(
@@ -540,10 +813,8 @@ export function earthSystem(state, tick, select) {
   if (season) world.position.z = -0.76;
   const sun = globe(world, 0, season ? 1.09 : 1.14);
   sun.position.x = season ? 0 : -6.55;
-  const light = new T.DirectionalLight(0xfff8ed, 4.2);
-  light.position.set(-1, 0, 0);
-  world.add(light, light.target);
   const earth = globe(world, 3, season ? 1.54 : 1.34);
+  earth.sun.set(-1, 0, 0);
   label(sun, '太阳', () => select(0), 30);
   label(earth, '地球', () => select(3), season ? 30 : -30);
   if (season) {
@@ -558,17 +829,21 @@ export function earthSystem(state, tick, select) {
   } else {
     if (phase) orbit(world, orbitRadius).rotation.z = -5.1 * rad;
     moon = globe(world, 10, phase || solar ? 0.55 : 0.48);
+    moon.sun.set(-1, 0, 0);
     label(moon, '月球', () => select(10), phase || solar ? 31 : 64);
     for (const z of [-1.26, 1.26])
       world.add(new T.ArrowHelper(vec(1, 0, 0), vec(-5.2, 0, z), 1.08, 0xffdc7c, 0.26, 0.135));
     if (solar) {
       shade = shadowCone(world, moon.radius, 4.05);
-      spot = mesh(earth, new T.CircleGeometry(0.27, 64), new T.MeshBasicMaterial({ color: 0x0d0915 }));
+      spot = mesh(
+        earth,
+        new T.CircleGeometry(0.27, 64),
+        new T.MeshBasicMaterial({ color: 0x0d0915 }),
+      );
     } else if (!phase) {
       shade = shadowCone(world, earth.radius, 6.5, true);
       shade.rotation.z = -Math.PI / 2;
-      moon.spin.material.emissiveMap = surface(10);
-      moon.spin.material.emissive.set(0xff6d2f);
+
       // The lunar material already simulates the eclipse. Draw it over the
       // translucent diagram so the shadow is not applied a second time.
       moon.spin.material.transparent = true;

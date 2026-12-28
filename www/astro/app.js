@@ -1,3 +1,4 @@
+import { surfaces, textureFile } from './assets.js';
 import {
   bodies,
   planets,
@@ -12,7 +13,7 @@ import {
 } from './data.js';
 import { solar, detail, outer, compare, stellar, milky, earthSystem } from './models.js';
 import { reset, zoom, rad } from './view.js';
-import { surface, colors } from './textures.js';
+import { surface, colors, ready, beginScene, endFrame } from './textures.js';
 
 const $ = (q) => document.querySelector(q);
 const aside = $('aside'),
@@ -65,7 +66,16 @@ function slider(parent, id, title, min, max, value, change, step = 1) {
 const fmt = (n) => n.toLocaleString('en-US', { maximumSignificantDigits: 8 });
 const steps = ['solar', 'stars', 'galaxy', 'moon', 'quiz'];
 let tab, mode, selected, go;
-const sim = { play: true, speed: 1, main: true, oort: false, kuiper: true, orbits: true, labels: true };
+const sim = {
+  play: true,
+  speed: 1,
+  main: true,
+  edge: false,
+  oort: false,
+  kuiper: true,
+  orbits: true,
+  labels: true,
+};
 const mw = { play: true, labels: true };
 const moon = { play: false, mode: 'phase', angle: 90 };
 let massive = false,
@@ -177,6 +187,9 @@ function bodyCard(id) {
 function showRegion(data) {
   aside.innerHTML = '<h2>' + data[0] + '</h2><strong>' + data[1] + '</strong><p>' + data[2] + '</p>';
 }
+function thumbnail(id) {
+  return `<i class="planet p${id}" style="--tone:${colors[id]};--map:url('${textureFile(surfaces[id])}')"></i>`;
+}
 function solarMenu() {
   aside.innerHTML = '<h2>' + icon('list') + '结构导航</h2>';
   const items = [
@@ -193,9 +206,7 @@ function solarMenu() {
     const r = row(group);
     ids.forEach((id) => {
       const b = bodies[id];
-      const thumb = b
-        ? `<i class="planet p${id}" style="--tone:${colors[id]}"></i>`
-        : `<i class="planet ${id}"></i>`;
+      const thumb = b ? thumbnail(id) : `<i class="planet ${id}"></i>`;
       button(r, thumb + (b ? b.name : regions[id][0]), () => inspect(id), false, 'body-' + id);
     });
   }
@@ -235,6 +246,22 @@ function inspect(id) {
       go(id);
     }
     showRegion(regions[id]);
+    if (['main', 'kuiper'].includes(id)) {
+      button(
+        aside,
+        '3D 观察台 →',
+        () => {
+          outer(id);
+          stamp(regions[id][0] + ' · 3D 观察台');
+          controls.textContent =
+            id === 'main'
+              ? '贝努和爱神星是近地小行星。这里用它们的形状作比较。'
+              : '冰天体的外形、大小和间距为示意。';
+        },
+        true,
+        'detail',
+      );
+    }
   }
   button(aside, '← 结构导航', () => solarPage('overview'), false, 'back');
 }
@@ -244,15 +271,32 @@ function solarPage(page = 'overview') {
   if (mode === 'detail') {
     button(modes, '← 返回太阳系', () => solarPage(), false, 'back');
     stamp(bodies[selected].name + ' · 3D 观察台');
-    detail(selected);
+    const showClouds = detail(selected);
     bodyCard(selected);
     controls.textContent =
       (selected === 5
         ? '四颗伽利略卫星 · 点击名称跟随。卫星大小和轨道间距已调整。'
         : selected === 6
           ? '土卫六与多层冰环 · 卫星大小和轨道间距已调整。'
-          : '拖动可从两极观察。') +
+          : [3, 4, 9].includes(selected)
+            ? '点选卫星可跟随观察。卫星大小和间距已调整。'
+            : '拖动可从两极观察。') +
       (bodies[selected].tilt == null ? '' : ' 自转轴倾角约 ' + bodies[selected].tilt + '°。');
+    if (selected === 2) {
+      let clouds = true;
+      const toggle = button(
+        controls,
+        '穿过云层看地表',
+        () => {
+          clouds = !clouds;
+          showClouds(clouds);
+          toggle.textContent = clouds ? '穿过云层看地表' : '返回云顶';
+          stamp(clouds ? '金星 · 3D 观察台' : '金星 · 地表示意');
+        },
+        false,
+        'venus-surface',
+      );
+    }
     resetButton();
     return;
   }
@@ -319,6 +363,7 @@ function solarPage(page = 'overview') {
     orbits: '轨道线',
     main: '小行星带',
     kuiper: '柯伊伯带',
+    edge: '太阳风层顶',
     oort: '奥尔特云',
     labels: '名称标签',
   })) {
@@ -328,6 +373,7 @@ function solarPage(page = 'overview') {
     l.firstChild.checked = sim[k];
     l.firstChild.onchange = (e) => {
       sim[k] = e.target.checked;
+      if (k === 'edge') go(k);
       if (k === 'oort') {
         go(k);
         scaleNote.hidden = !sim.oort;
@@ -337,10 +383,17 @@ function solarPage(page = 'overview') {
   const scaleNote = row(controls, 'note');
   scaleNote.textContent = '奥尔特云是推测中的冰天体球壳，约 2,000 至 100,000 AU。图中距离大幅压缩。';
   scaleNote.hidden = !sim.oort;
-  if (sim.oort) go('oort');
+  if (sim.oort || sim.edge) go('oort');
+}
+function hideStage() {
+  layout.hidden = true;
+  beginScene();
+  requestAnimationFrame(() => {
+    if (layout.hidden) endFrame();
+  });
 }
 function ruler() {
-  layout.hidden = true;
+  hideStage();
   const card = row(extra, 'panel ruler');
   card.innerHTML =
     '<h2>距日距离标尺 (AU)</h2><p>1 天文单位（AU）约为 1.496 亿公里。对数标尺每大格扩大 10 倍。</p>';
@@ -370,8 +423,10 @@ function ruler() {
         '<small style="left:' + scale(x) + '%">' + (x >= 1e4 ? x / 1e4 + '万' : x) + '</small>';
     for (const [name, x, y] of points) {
       const r = row(plot, 'measure');
+      const body = planets.find((b) => b.name === name);
       r.innerHTML =
         '<b>' +
+        (body ? thumbnail(body.id) : '') +
         name +
         '</b><div><i style="left:' +
         scale(x) +
@@ -440,6 +495,7 @@ function starPage() {
         () => {
           ending = stage = id;
           starPage();
+          $('#frame').scrollIntoView({ block: 'nearest' });
         },
         ending === id,
         id === 10 ? 'pulsar' : 'blackhole',
@@ -450,6 +506,7 @@ function starPage() {
 }
 function galaxyPage() {
   clear();
+  layout.className = 'galaxy';
   const select = (i) => {
     showRegion(galaxy[i]);
     go(i);
@@ -500,9 +557,15 @@ let moonPixels;
 function inset(angle) {
   const c = $('#inset canvas').getContext('2d', { willReadFrequently: true }),
     img = c.createImageData(180, 180);
-  const pixels = (moonPixels ??= surface(10)
-    .image.getContext('2d', { willReadFrequently: true })
-    .getImageData(0, 0, 1024, 512).data);
+  const image = surface(10).image;
+  if (!moonPixels && image) {
+    const map = document.createElement('canvas');
+    map.width = 1024;
+    map.height = 512;
+    const ctx = map.getContext('2d');
+    ctx.drawImage(image, 0, 0, 1024, 512);
+    moonPixels = ctx.getImageData(0, 0, 1024, 512).data;
+  }
   for (let y = 0; y < 180; y++)
     for (let x = 0; x < 180; x++) {
       const u = (x - 90) / 88,
@@ -511,7 +574,12 @@ function inset(angle) {
       if (!Number.isFinite(z)) continue;
       const light = u * Math.sin(angle) - z * Math.cos(angle);
       const i = 4 * (y * 180 + x);
-      const val = pixels[4 * (Math.floor(256 + v * 180) * 1024 + Math.floor(256 + u * 180))];
+      const lon = Math.atan2(u, z),
+        lat = Math.asin(v);
+      const val =
+        moonPixels?.[
+          4 * (Math.floor(256 + (lat * 512) / Math.PI) * 1024 + Math.floor(512 + (lon * 512) / Math.PI))
+        ] ?? 174;
       const f = light > 0 ? 0.65 + 0.8 * Math.sqrt(light) : 0.12;
       img.data.set([val * f, val * f + 3, val * f + 10, 255], i);
     }
@@ -541,6 +609,15 @@ function earthPage(page = 'phase') {
   if (phase) {
     $('#inset').hidden = false;
     stamp('日光 →');
+    if (!surface(10).image) {
+      // The first slider event can precede the image on a cold connection.
+      const redraw = () => {
+        if ($('#inset').hidden) return;
+        if (surface(10).image) inset(moon.angle * rad);
+        else requestAnimationFrame(redraw);
+      };
+      requestAnimationFrame(redraw);
+    }
     range = slider(r, 'day', '农历', 1, 30, 8, (v) => {
       moon.angle = { 8: 90, 15: 180, 23: 270 }[v] ?? ((v - 1) * 360) / 29.53;
       moon.play = false;
@@ -687,7 +764,7 @@ function quizPage() {
   function next() {
     clear();
     if (index === 12) {
-      layout.hidden = true;
+      hideStage();
       const result = row(extra, 'panel result');
       result.innerHTML =
         `<svg class="medal" viewBox="0 0 160 160" aria-hidden="true">
@@ -758,5 +835,5 @@ steps.forEach((id, i) =>
 );
 $('#zoom button').onclick = () => zoom(0.76);
 $('#zoom button:last-child').onclick = () => zoom(1 / 0.76);
-window.__astro = { tab: () => tab, setTab, moonPhase };
+window.__astro = { ready, tab: () => tab, setTab, moonPhase };
 setTab('solar');

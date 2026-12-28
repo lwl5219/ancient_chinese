@@ -1,6 +1,12 @@
+import { surfaces } from './assets.js';
 import * as T from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
-import { surface, earthMap, ringMap, glowMap, colors } from './textures.js';
+import { surface, geometry, glowMap, ready, beginScene, endFrame } from './textures.js';
+import { planet, star, atmosphere, weather, rings, halo } from './materials.js';
+import { EffectComposer } from './vendor/postprocessing/EffectComposer.js';
+import { RenderPass } from './vendor/postprocessing/RenderPass.js';
+import { OutputPass } from './vendor/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from './vendor/postprocessing/UnrealBloomPass.js';
 import { bodies } from './data.js';
 
 export const tau = Math.PI * 2,
@@ -76,174 +82,139 @@ export function particles(parent, count, generate, size, opacity, additive = fal
   parent.add(points);
   return points;
 }
-// The direction of the key light in Saturn's equatorial frame. The ring
-// and globe project shadows onto each other along parallel light rays.
-function saturn(parent, r) {
-  const light = vec(-4, 5, 4)
-    .normalize()
-    .applyAxisAngle(vec(0, 0, 1), bodies[6].tilt * rad);
-  const uniforms = { bands: { value: ringMap() }, sun: { value: light }, radius: { value: r } };
-  const disk = mesh(
-    parent,
-    new T.RingGeometry(1.18 * r, 2.3 * r, 256),
-    new T.ShaderMaterial({
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-      side: T.DoubleSide,
-      vertexShader: `varying vec3 p;uniform float radius;
-    void main(){p=vec3(position.x,0.,-position.y)/radius;
-    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 p; uniform sampler2D bands; uniform vec3 sun;
-    void main(){
-     vec4 col=texture2D(bands,vec2((length(p)-1.18)/1.12,.5));
-     float shade=smoothstep(.93,1.04,length(p-sun*min(0.,dot(sun,p))));
-     gl_FragColor=vec4(col.rgb*mix(.038,1.,shade),col.a);
-     #include <tonemapping_fragment>
-     #include <colorspace_fragment>
-    }`,
-    }),
-  );
-  disk.rotation.x = -Math.PI / 2;
-  mesh(
-    parent,
-    new T.SphereGeometry(r * 1.002, 96, 64),
-    new T.ShaderMaterial({
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-      vertexShader: `varying vec3 p;void main(){p=normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 p;uniform vec3 sun;uniform sampler2D bands;
-   void main(){
-    float d=-p.y/sun.y;
-    float u=(length(p+d*sun)-1.18)/1.12;
-    if(d<0.||u<0.||u>1.)discard;
-    gl_FragColor=vec4(.03,.019,.015,texture2D(bands,vec2(u,.5)).a*.66);
-   }`,
-    }),
-  );
-}
-const surfaceVertex = `varying vec2 st;varying float facing;
- void main(){
-  st=uv;
-  vec4 p=modelViewMatrix*vec4(position,1.);
-  facing=abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));
-  gl_Position=projectionMatrix*p;
- }`;
-function photosphere(id) {
-  return new T.ShaderMaterial({
-    defines: id === 14 ? { BLUE_STAR: 1 } : {},
-    uniforms: { grain: { value: surface(id === 13 ? 13 : 0) }, time: { value: 0 } },
-    vertexShader: surfaceVertex,
-    fragmentShader: `varying vec2 st; varying float facing; uniform sampler2D grain;uniform float time;
- void main(){
-  vec2 f=texture2D(grain,st*.75+time*.004).gb;
-  vec3 col=texture2D(grain,st+.003*vec2(sin(time+f.x*8.),cos(time+f.y*8.))).rgb;
-  float heat=texture2D(grain,st*2.-time*.006).g;
-  #ifdef BLUE_STAR
-    float cells=.62*col.g+.38*heat;
-    col=mix(vec3(.07,.32,1.25),vec3(1.08,1.8,3.2),facing*facing);
-    col*=.42+1.75*cells;
-  #else
-    col=(col+vec3(.54,.09,.002)*(heat+f.x))*vec3(2.45,2.15,1.1);
-    col*=.28+.8*pow(max(facing,.0),.54);
-  #endif
-  gl_FragColor=vec4(col,1.);
-  #include <tonemapping_fragment>
-  #include <colorspace_fragment>
- }`,
+export function model(parent, name, material, size = 1) {
+  const object = mesh(parent, new T.BufferGeometry(), material);
+  object.visible = false;
+  object.scale.setScalar(size);
+  geometry(name, (geo) => {
+    object.geometry = geo;
+    object.visible = true;
   });
+  return object;
 }
-function rim(parent, r, color, strength) {
-  mesh(
-    parent,
-    new T.SphereGeometry(r * 1.016, 96, 64),
-    new T.ShaderMaterial({
-      transparent: true,
-      blending: T.AdditiveBlending,
-      depthWrite: false,
-      uniforms: { tint: { value: new T.Color(color) }, strength: { value: strength } },
-      vertexShader: surfaceVertex,
-      fragmentShader: `varying float facing;uniform vec3 tint;uniform float strength;
-  void main(){gl_FragColor=vec4(tint,strength*pow(1.-facing,3.)*smoothstep(0.,.17,facing));}`,
-    }),
-  );
+function corona(root, id, r) {
+  // Back faces give a continuous radial profile right up to the limb.
+  const extent = id === 14 ? 1.74 : 2.18;
+  const light = mesh(root.spin, new T.SphereGeometry(r * extent, 96, 64), halo(id, extent));
+  light.raycast = () => {};
+  if (id === 14) return;
+  // Bundles of plasma follow a few arched magnetic loops.
+  for (const [angle, height, depth] of [
+    [0.61, 0.13, 0.23],
+    [2.46, 0.088, 0.33],
+    [4.36, 0.06, 0.13],
+    [5.91, 0.046, -0.12],
+    [3.6, 0.11, -0.49],
+    [1.44, 0.16, -0.82],
+  ]) {
+    const axis = vec(depth, Math.sin(angle), -Math.cos(angle)).normalize();
+    const tangent = vec(0, Math.cos(angle), Math.sin(angle));
+    for (let i = 0; i < 7; i++) {
+      const points = Array.from({ length: 33 }, (_, j) => {
+        const u = (Math.PI * j) / 32;
+        const h = height * (0.68 + i * 0.055 + 0.023 * Math.sin(8 * u + i));
+        return axis
+          .clone()
+          .multiplyScalar(0.99 + h * Math.sin(u))
+          .addScaledVector(tangent, (h * 0.72 + 0.014 * Math.sin(u)) * Math.cos(u))
+          .multiplyScalar(r);
+      });
+      const arc = line(root.spin, points, 0xff661c, i === 5 ? 0.88 : 0.32);
+      arc.material.blending = T.AdditiveBlending;
+    }
+  }
 }
 export function globe(parent, id, r, preview = false) {
   const root = group(parent),
     tilted = group(root);
   root.tilted = tilted;
   tilted.rotation.z = -(bodies[id]?.tilt ?? 0) * rad;
-  const rock = [1, 4, 9, 10, 11, 12].includes(id);
-  const material =
-    [0, 13, 14].includes(id)
-      ? photosphere(id)
-      : new T.MeshPhongMaterial({
-          map: surface(id, preview),
-          shininess: 16,
-          specular: 0x090909,
-          ...(rock ? { bumpMap: surface(id, preview), bumpScale: 0.019 * r } : {}),
-          ...(id === 3 ? { specularMap: earthMap('water'), specular: 0x426584, shininess: 32 } : {}),
-        });
-  const sphere = mesh(tilted, new T.SphereGeometry(r, 112, 72), material);
-  sphere.rotation.y = id === 3 ? -1.94 : id === 5 ? -0.13 : 0;
+  const sun = (root.sun = vec(-0.84, 0.37, 0.58).normalize());
+  if (id === 3) sun.set(-1, 0.25, 0.24).normalize();
+  if (id === 6)
+    sun
+      .set(-0.85, 0.32, 0.48)
+      .applyAxisAngle(vec(0, 0, 1), tilted.rotation.z)
+      .normalize();
+  const luminous = [0, 13, 14].includes(id);
+  const material = luminous
+    ? star(id)
+    : id === 15
+      ? new T.MeshBasicMaterial({ color: 0x130d19 })
+      : planet(id, sun);
+  const globeMesh = (radius, m) =>
+    mesh(tilted, new T.SphereGeometry(radius, preview ? 72 : 144, preview ? 48 : 96), m);
+  const sphere = (root.spin = [9, 11].includes(id)
+    ? model(tilted, surfaces[id], material, r)
+    : globeMesh(r, material));
+  sphere.rotation.y = { 3: -2.55, 4: -1.62, 5: -0.85, 9: -1.6, 10: -1.57 }[id] ?? -1.57;
+  root.radius = r;
   if (id === 3) {
-    const clouds = mesh(
-      tilted,
-      new T.SphereGeometry(r * 1.008, 96, 64),
-      new T.MeshPhongMaterial({
-        map: earthMap('weather'),
-        transparent: true,
-        depthWrite: false,
-        specular: 0x111111,
-      }),
-    );
-    clouds.rotation.y = sphere.rotation.y;
-    root.clouds = clouds;
-    rim(tilted, r, 0x59afff, 1.45);
+    root.clouds = globeMesh(r * 1.005, weather(sun));
+    root.clouds.rotation.y = sphere.rotation.y;
   }
-  if (id === 6) saturn(tilted, r);
-  if (id === 6 || id === 7) root.ringRadius = r * (id === 6 ? 2.3 : 1.94);
+  if (id === 6) {
+    model(tilted, 'rings', rings(sun), r);
+    root.ringRadius = r * 2.3;
+  }
   if (id === 7) {
     tilted.rotation.order = 'YZX';
     tilted.rotation.y = -0.34;
-    for (const k of [1.51, 1.57, 1.8, 1.92, 1.94]) orbit(tilted, r * k, 0xc3f5ff, 0.58);
+    root.ringRadius = r * 1.94;
+    for (const k of [1.51, 1.57, 1.8, 1.92, 1.94]) orbit(tilted, r * k, 0xc3f5ff, 0.23);
   }
-  if ([2, 4, 5, 6, 7, 8, 15].includes(id))
-    rim(tilted, r, id === 15 ? 0x6784bc : colors[id], id === 15 ? 1 : 0.31);
-  if ([0, 13, 14].includes(id)) {
-    const tint = colors[id];
-    glow(root, tint, r * 8, 0.84);
-    glow(root, id === 14 ? 0x56adff : tint, r * 4.1, 1.12);
+  const rim = {
+    2: 0xffc277,
+    3: 0x419dff,
+    4: 0xff7534,
+    5: 0xffdeba,
+    6: 0xffdaac,
+    7: 0x74edff,
+    8: 0x327aff,
+    15: 0x6784bc,
+    titan: 0xffd994,
+  }[id];
+  if (rim) {
+    const extent = id === 3 ? 1.064 : id === 'titan' ? 1.09 : 1.02;
+    const strength = id === 3 ? 1.6 : id === 'titan' ? 0.45 : id === 15 ? 0.55 : 0.16;
+    root.air = globeMesh(r * extent, atmosphere(sun, rim, strength, extent, id === 3));
+    root.air.renderOrder = 1;
   }
-  if (preview && material.map?.image.width < 1024) {
-    root.resolveSurface = () => {
-      material.map = surface(id);
-      if (rock) material.bumpMap = material.map;
-      delete root.resolveSurface;
-    };
-  }
-  root.spin = sphere;
-  root.radius = r;
+  if (luminous) corona(root, id, r);
   return root;
 }
 
 const canvas = document.querySelector('#sky'),
   frame = canvas.parentElement;
-const ctx =
-  canvas.getContext('webgl2', { antialias: true, alpha: true }) ||
-  canvas.getContext('webgl', { antialias: true, alpha: true });
-const renderer = ctx && new T.WebGLRenderer({ canvas, context: ctx, alpha: true, antialias: true });
+const ctx = canvas.getContext('webgl2');
+const debug = ctx?.getExtension('WEBGL_debug_renderer_info');
+const forceHigh = new URLSearchParams(location.search).get('quality') === 'high';
+const software = /SwiftShader|llvmpipe|softpipe|software/i.test(
+  debug && ctx.getParameter(debug.UNMASKED_RENDERER_WEBGL),
+);
+export const compact = software && !forceHigh;
+const renderer = ctx && new T.WebGLRenderer({ canvas, context: ctx });
+export const scene = new T.Scene(),
+  camera = new T.PerspectiveCamera(40, 1, 0.005, 1500);
+let composer, bloom;
 if (renderer) {
   renderer.outputColorSpace = T.SRGBColorSpace;
   renderer.toneMapping = T.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.04;
+  const hdr = ctx.getExtension('EXT_color_buffer_float');
+  const target = new T.WebGLRenderTarget(1, 1, {
+    type: hdr ? T.HalfFloatType : T.UnsignedByteType,
+    samples: compact ? 0 : Math.min(4, ctx.getParameter(ctx.MAX_SAMPLES)),
+  });
+  composer = new EffectComposer(renderer, target);
+  composer.addPass(new RenderPass(scene, camera));
+  bloom = new UnrealBloomPass(new T.Vector2(64, 64), 0.32, 0.52, 1.115);
+  if (hdr) composer.addPass(bloom);
+  composer.addPass(new OutputPass());
 } else {
   document.querySelector('#fallback').hidden = false;
   frame.classList.add('unavailable');
 }
-export const scene = new T.Scene(),
-  camera = new T.PerspectiveCamera(40, 1, 0.005, 1500);
 const controls = new OrbitControls(camera, canvas);
 controls.touches.ONE = T.TOUCH.ROTATE;
 controls.touches.TWO = T.TOUCH.DOLLY_PAN;
@@ -253,16 +224,35 @@ controls.zoomSpeed = 1.4;
 const ambient = new T.AmbientLight(0xffffff, 1.3),
   key = new T.DirectionalLight(0xfff4e7, 2.45);
 const sky = group(scene);
+const backdrop = mesh(
+  sky,
+  new T.SphereGeometry(650, 64, 32),
+  new T.ShaderMaterial({
+    uniforms: { sky: { value: null } },
+    side: T.BackSide,
+    depthWrite: false,
+    vertexShader: `varying vec2 st;void main(){st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `varying vec2 st;uniform sampler2D sky;void main(){
+    vec3 field=textureLod(sky,st,4.15).rgb;
+    gl_FragColor=vec4(vec3(.007,.009,.014)+min(field*.14,vec3(.012)),1.);
+  }`,
+  }),
+);
+backdrop.scale.x = -1;
+backdrop.rotation.set(0.15, 1.3, 0.49);
+backdrop.renderOrder = -200;
+scene.background = new T.Color(0x070b13);
+
 for (let k = 0; k < 3; k++) {
   const stars = particles(
     sky,
-    6400 / (k + 1),
+    8500 / (k + 1),
     () => [
       ...vec().randomDirection().multiplyScalar(420).toArray(),
       Math.random() < 0.25 ? 0xffdbab : 0xdbeaff,
     ],
-    k === 0 ? 2.45 : k * 1.15 + 1.55,
-    0.75,
+    k === 0 ? 1.35 : k * 0.96 + 1.4,
+    0.49,
     k !== 0,
   );
   // Always composite distant starlight before translucent effects, including
@@ -300,12 +290,35 @@ export function label(node, text, action, offset = 0) {
 export function showLabels(on) {
   labels = on;
 }
+let resolution = 1,
+  frames = 0,
+  slow = 0;
+function sizeBuffers(w, h) {
+  const ratio = compact ? 0.66 : Math.min(2, devicePixelRatio) * resolution;
+  renderer.setPixelRatio(ratio);
+  renderer.setSize(w, h, false);
+  composer.setPixelRatio(renderer.getPixelRatio());
+  composer.setSize(w, h);
+  if (compact) bloom.setSize(Math.floor(canvas.width * 0.43), Math.floor(canvas.height * 0.43));
+}
+// Wait for assets and shader warm-up. Ignore isolated stalls and background tabs.
+// Reduce only pixel cost, without moving the camera or rebuilding the scene.
+function measureFrame(ms) {
+  if (software || forceHigh || resolution <= 0.64 || !ready() || ms > 500) return;
+  if (++frames <= 24) return;
+  if (ms > 38) slow++;
+  if (frames < 84) return;
+  if (slow >= 45) {
+    resolution = resolution === 1 ? 0.8 : 0.64;
+    sizeBuffers(frame.clientWidth, frame.clientHeight);
+  }
+  frames = slow = 0;
+}
 function resize() {
   if (!renderer || !frame.clientWidth) return;
   const w = frame.clientWidth,
     h = frame.clientHeight;
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  renderer.setSize(w, h, false);
+  sizeBuffers(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   if (home && !follow) reset();
@@ -321,6 +334,8 @@ export function setup(position, animate, solar = false) {
     });
     scene.remove(world);
   }
+  beginScene();
+  backdrop.material.uniforms.sky.value = surface('sky');
   world = group(scene);
   labels = true;
   overlay.replaceChildren();
@@ -329,10 +344,11 @@ export function setup(position, animate, solar = false) {
   follow = fly = null;
   ambient.intensity = solar ? 0.095 : 0.38;
   key.intensity = solar ? 0 : 3.65;
-  key.position.set(-4, 5, 4);
+  key.position.set(-6, 4, 1.8);
   home = position;
   update = animate;
-  clock = 0;
+  clock = frames = slow = 0;
+  resolution = 1;
   resize();
 }
 export function reset() {
@@ -341,9 +357,12 @@ export function reset() {
   controls.target.set(0, 0, 0);
   const pos = typeof home === 'function' ? home(camera.aspect) : home;
   camera.position.copy(pos);
-  controls.minDistance = 0.008;
+  controls.minDistance = world.minDistance ?? 0.008;
   controls.maxDistance = pos.length() * 6;
   controls.update();
+}
+export function limitZoom(minimum) {
+  world.minDistance = controls.minDistance = minimum;
 }
 export function zoom(factor) {
   fly = null;
@@ -351,7 +370,6 @@ export function zoom(factor) {
   controls.update();
 }
 export function focus(node, distance, direction) {
-  node.resolveSurface?.();
   controls.minDistance = (node.radius || 0.008) * 1.15;
   const dest = node.getWorldPosition(vec());
   const dir = (direction || camera.position.clone().sub(controls.target)).normalize();
@@ -377,7 +395,10 @@ canvas.addEventListener('pointerup', (e) => {
   const box = canvas.getBoundingClientRect(),
     ray = new T.Raycaster();
   ray.setFromCamera(
-    { x: ((e.clientX - box.left) / box.width) * 2 - 1, y: 1 - ((e.clientY - box.top) / box.height) * 2 },
+    {
+      x: ((e.clientX - box.left) / box.width) * 2 - 1,
+      y: 1 - ((e.clientY - box.top) / box.height) * 2,
+    },
     camera,
   );
   const candidates = targets.filter((t) => t.node.visible);
@@ -388,7 +409,7 @@ canvas.addEventListener('pointerup', (e) => {
 });
 // The apparent outline of an off-axis sphere extends farther on the side
 // away from the screen center. Include that shift and the tilted outer ring.
-function labelBounds(node, x, y, z, radius, w, h) {
+function labelBounds(node, x, y, z, radius, w, h, ringBoxes) {
   const r = node.radius;
   const extent = (delta) => {
     const shift = (Math.abs(delta) * r * r) / (z * z - r * r);
@@ -397,11 +418,31 @@ function labelBounds(node, x, y, z, radius, w, h) {
   let rx = extent(x - w / 2),
     ry = extent(y - h / 2);
   if (node.ringRadius) {
+    // In close-ups reserve the projected sectors separately. A single
+    // rectangle around the rings would hide Titan's label in empty sky.
     const edge = vec();
+    const inner = vec();
     for (let i = 0; i < 48; i++) {
       const a = (i * tau) / 48;
       edge.set(Math.cos(a), 0, Math.sin(a)).multiplyScalar(node.ringRadius);
+      if (ringBoxes)
+        inner.copy(edge).multiplyScalar(0.5).applyMatrix4(node.tilted.matrixWorld).project(camera);
       edge.applyMatrix4(node.tilted.matrixWorld).project(camera);
+      if (ringBoxes) {
+        const pad = (0.07 * radius * node.ringRadius) / r;
+        // Split the radial span to avoid reserving the corners of a
+        // long, diagonal sector's bounding box.
+        for (let j = 0; j < 3; j++) {
+          const t = (j + 0.5) / 3;
+          ringBoxes.push([
+            ((1 + T.MathUtils.lerp(inner.x, edge.x, t)) * w) / 2,
+            ((1 - T.MathUtils.lerp(inner.y, edge.y, t)) * h) / 2,
+            (Math.abs(edge.x - inner.x) * w) / 12 + pad,
+            (Math.abs(edge.y - inner.y) * h) / 12 + pad,
+          ]);
+        }
+        continue;
+      }
       rx = Math.max(rx, Math.abs(((1 + edge.x) * w) / 2 - x));
       ry = Math.max(ry, Math.abs(((1 - edge.y) * h) / 2 - y));
     }
@@ -434,15 +475,20 @@ function drawLabels() {
     const p = node.getWorldPosition(vec());
     // Leave room for the projected silhouette even in close-up views.
     const r = node.radius || 0;
-    el.hidden = !labels || !node.visible || !frustum.intersectsSphere(new T.Sphere(p, node.ringRadius || r));
+    el.hidden =
+      !labels || !node.visible || !frustum.intersectsSphere(new T.Sphere(p, node.ringRadius || r));
     if (el.hidden) continue;
     const z = -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
     const radius =
-      (r * h) / (2 * Math.sqrt(Math.max(0.000001, z * z - r * r)) * Math.tan((camera.fov * rad) / 2));
+      (r * h) /
+      (2 * Math.sqrt(Math.max(0.000001, z * z - r * r)) * Math.tan((camera.fov * rad) / 2));
     p.project(camera);
     const x = ((1 + p.x) * w) / 2,
       y = ((1 - p.y) * h) / 2;
-    const [rx, ry] = r && z > r ? labelBounds(node, x, y, z, radius, w, h) : [radius, radius];
+    const [rx, ry] =
+      r && z > r
+        ? labelBounds(node, x, y, z, radius, w, h, !el.textContent && boxes)
+        : [radius, radius];
     if (radius > 0) {
       silhouettes.push({ depth: p.z, x, y, radius });
       boxes.push([x, y, rx + 2, ry + 2]);
@@ -479,9 +525,10 @@ function drawLabels() {
       [0, dy * 2],
       [0, -dy * 2],
     ];
-    for (const n of [1, 2, 3])
+    const insetX = T.MathUtils.clamp(x, half + 6, w - half - 6) - x;
+    for (const n of [1, 2, 3, 4])
       for (const side of [-1, 1]) {
-        choices.push([0, side * (Math.abs(dy) + n * 26)]);
+        choices.push([insetX, side * (Math.abs(dy) + n * 26)]);
         for (const xSign of [-1, 1]) choices.push([xSign * (dx + n * 14), side * (16 * n)]);
       }
     const spot = choices.find(
@@ -490,7 +537,9 @@ function drawLabels() {
         x + u < w - half &&
         y + v > 16 &&
         y + v < h - 45 &&
-        !boxes.some(([a, b, r, s]) => Math.abs(a - x - u) < half + r && Math.abs(b - y - v) < 12 + s),
+        !boxes.some(
+          ([a, b, r, s]) => Math.abs(a - x - u) < half + r && Math.abs(b - y - v) < 12 + s,
+        ),
     );
     if (!spot) {
       el.hidden = true;
@@ -524,6 +573,7 @@ let last = 0;
 function render(now) {
   requestAnimationFrame(render);
   if (!renderer || document.hidden || !frame.clientWidth || !world) return;
+  measureFrame(now - last);
   const dt = Math.min(0.08, (now - last) / 1000);
   last = now;
   clock += dt;
@@ -534,7 +584,11 @@ function render(now) {
       const t = Math.min(1, Math.max(0, now - fly.time) / 810),
         k = t * t * (3 - 2 * t);
       controls.target.lerpVectors(fly.from, dest, k);
-      camera.position.lerpVectors(fly.start, dest.clone().addScaledVector(fly.dir, fly.distance), k);
+      camera.position.lerpVectors(
+        fly.start,
+        dest.clone().addScaledVector(fly.dir, fly.distance),
+        k,
+      );
       if (t === 1) fly = null;
     } else {
       const delta = dest.clone().sub(follow.last);
@@ -545,26 +599,21 @@ function render(now) {
   }
   controls.update();
   sky.position.copy(camera.position);
-  sky.children.forEach(
-    (s, i) => (s.material.opacity = i === 0 ? 0.44 : 0.78 + 0.2 * Math.sin(clock * 1.3 + i * 2)),
-  );
   world.traverse((n) => {
-    if (
-      n.visible &&
-      n.resolveSurface &&
-      camera.position.distanceTo(n.getWorldPosition(vec())) < n.radius * 14
-    )
-      n.resolveSurface();
-    if (n.clouds) n.clouds.rotation.y = n.spin.rotation.y * 1.065;
+    if (n.clouds) {
+      n.clouds.rotation.y += dt * 0.076;
+      n.spin.material.uniforms.drift.value = (n.spin.rotation.y - n.clouds.rotation.y) / tau;
+    }
     if (n.spin?.material.uniforms?.time) n.spin.material.uniforms.time.value = clock;
   });
-  renderer.render(scene, camera);
+  composer.render(dt);
   drawLabels();
+  endFrame();
 }
 if (renderer) requestAnimationFrame(render);
 
 // Screen-facing particles in world units with individual radii, hues and flux.
-export function motes(parent, count, sample, map, additive = true) {
+export function motes(parent, count, sample, map, additive = true, wind = false) {
   const xyz = [],
     rgba = [];
   for (let i = 0; i < count; i++) {
@@ -579,20 +628,35 @@ export function motes(parent, count, sample, map, additive = true) {
     transparent: true,
     depthWrite: false,
     blending: additive ? T.AdditiveBlending : T.NormalBlending,
-    uniforms: { sprite: { value: map }, pixels: { value: 1 }, opacity: { value: 1 } },
-    vertexShader: `attribute vec4 light; uniform float pixels;varying vec3 brightness;
+    defines: { ...(map === glowMap() && { POINT_STAR: 1 }), ...(wind && { SOLAR_WIND: 1 }) },
+    uniforms: {
+      age: { value: 0 },
+      sprite: { value: map },
+      pixels: { value: 1 },
+      opacity: { value: 1 },
+    },
+    vertexShader: `attribute vec4 light; uniform float age, pixels;varying vec3 brightness;
      void main(){
-       vec4 p=modelViewMatrix*vec4(position,1.);
+       vec3 point=position;
+       #ifdef SOLAR_WIND
+         point=normalize(position)*(.46+4.36*fract(length(position)+age*.146));
+       #endif
+       vec4 p=modelViewMatrix*vec4(point,1.);
        brightness=light.rgb;
        gl_Position=projectionMatrix*p;
        gl_PointSize=clamp(light.w*pixels*projectionMatrix[1][1]/(-p.z),1.3,340.);
      }`,
     fragmentShader: `varying vec3 brightness; uniform sampler2D sprite;uniform float opacity;
     void main(){
-      float a=texture2D(sprite,gl_PointCoord).a;
+      #ifdef POINT_STAR
+        vec2 p=gl_PointCoord-.5;
+        float a=exp(-dot(p,p)*23.);
+      #else
+        float a=texture2D(sprite,gl_PointCoord).a;
+      #endif
       if(a<.005) discard;
       a*=opacity;
-      float flux=clamp(max(brightness.r,max(brightness.g,brightness.b)),.001,1.);gl_FragColor=vec4(brightness/flux,a*flux);
+      gl_FragColor=vec4(brightness,a);
     }`,
   });
   const points = new T.Points(geo, mat);

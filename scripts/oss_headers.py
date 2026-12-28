@@ -113,6 +113,11 @@ def object_metadata(name: str) -> tuple[str, str]:
     types = {
         ".js": "application/javascript",
         ".json": "application/json",
+        ".glb": "model/gltf-binary",
+        ".webp": "image/webp",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".png": "image/png",
         ".ogg": "audio/ogg",
         ".mp3": "audio/mpeg",
         ".woff2": "font/woff2",

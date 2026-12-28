@@ -23,7 +23,7 @@ body {
     sans-serif;
 }
 .wrap {
-  width: min(1240px, 94%);
+  width: min(1440px, 95%);
   margin: auto;
 }
 header {
@@ -209,17 +209,33 @@ aside > button {
 .p0 {
   box-shadow: 0 0 8px #f3a825;
 }
-.p3 {
+i.planet[style] {
   background:
-    radial-gradient(ellipse at 36% 30%, #a1be6b 18%, transparent 22%),
-    radial-gradient(ellipse at 62% 64%, #75ad6c 22%, transparent 25%),
-    linear-gradient(135deg, #7bd3ff, #164396);
+    radial-gradient(circle at 36% 32%, #fff2, transparent 30%, #0d0711ab 82%),
+    var(--map) center / auto 105% var(--tone);
 }
-.p5,
-.p6 {
-  background:
-    radial-gradient(circle at 37% 24%, #fffa, transparent 41%, #52351c55),
-    repeating-linear-gradient(9deg, #ca8e65 1px, #f4dbb5 3px, #dda784 6px);
+.measure b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.measure i.planet {
+  position: relative;
+  top: 0;
+  width: 17px;
+  height: 17px;
+}
+footer details {
+  margin-top: 10px;
+  max-width: 780px;
+  letter-spacing: normal;
+}
+footer summary {
+  width: fit-content;
+  cursor: pointer;
+}
+footer a {
+  color: var(--accent);
 }
 .p6:after,
 .p7:after {
@@ -264,7 +280,7 @@ aside > button {
   background: radial-gradient(ellipse at 42% 39%, #223862, #142545 52%, #09152e);
   border: 1px solid #394965;
   border-radius: 20px;
-  height: clamp(480px, 60vh, 670px);
+  height: clamp(480px, 64vh, 740px);
   color: white;
   box-shadow: 0 6px 16px #2e25171a;
 }
@@ -324,7 +340,9 @@ aside > button {
   font-size: 14px;
   color: #e5eefc;
   letter-spacing: 1px;
-  text-shadow: 0 1px 3px #020820, 0 0 5px #020820;
+  text-shadow:
+    0 1px 3px #020820,
+    0 0 5px #020820;
 }
 #stamp i {
   height: 7px;
@@ -567,7 +585,7 @@ footer.wrap {
     order: -1;
   }
   #frame {
-    height: clamp(340px, 85vw, 490px);
+    height: clamp(360px, 103vw, 540px);
   }
   .compare #frame {
     height: clamp(390px, 106vw, 490px);
@@ -939,5 +957,19 @@ dl div {
   }
   .progress {
     margin-bottom: 10px;
+  }
+}
+.galaxy #labels button {
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  text-shadow: 0 1px 2px #020617, 0 0 5px #020617, 0 0 9px #020617;
+}
+.galaxy #labels i {
+  opacity: 0.58;
+}
+@media (max-width: 600px) {
+  .galaxy #labels button {
+    font-size: 11px;
   }
 }
