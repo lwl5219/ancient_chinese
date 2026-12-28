@@ -170,7 +170,8 @@ async function run() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-chrome-'));
   const child = spawn(chrome, ['--headless', '--disable-dev-shm-usage', '--disable-background-networking',
     '--no-first-run', '--remote-debugging-pipe', '--user-data-dir=' + profile],
-  { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
+  { detached: process.platform !== 'win32', stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
+  const closed = new Promise(resolve => child.once('close', resolve));
   let stderr = '';
   child.stderr.on('data', chunk => { stderr += chunk; });
   try {
@@ -184,11 +185,20 @@ async function run() {
     throw error;
   } finally {
     for (const server of servers) server.close();
-    if (child.exitCode === null && child.signalCode === null) {
-      child.kill();
-      await once(child, 'exit');
+    // Chrome helpers can outlive the browser and keep writing to the profile.
+    // Signal the entire detached POSIX group even if its leader already exited.
+    try {
+      if (process.platform === 'win32') child.kill('SIGKILL');
+      else if (child.pid) process.kill(-child.pid, 'SIGKILL');
+    } catch (error) {
+      if (error.code !== 'ESRCH') throw error;
     }
-    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+    await closed;
+    try {
+      await fs.promises.rm(profile, { recursive: true, force: true, maxRetries: 6, retryDelay: 200 });
+    } catch (error) {
+      console.warn('Could not remove temporary Chrome profile', profile, error.message);
+    }
   }
 }
 run().catch(error => { console.error(error); process.exitCode = 1; });
