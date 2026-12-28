@@ -26,6 +26,7 @@ SOURCE_URL = "https://github.com/google/fonts/raw/main/ofl/notoserifsc/NotoSerif
 def site_chars() -> set[str]:
     files = [p for p in (ROOT / "data").rglob("*.json") if not HASHED.search(p.name)]
     files += [ROOT / "js/app.js", ROOT / "index.html"]
+    files += list((ROOT / "js/reader").glob("*.js"))
     chars: set[str] = set()
     for path in files:
         chars |= {c for c in path.read_text(encoding="utf-8") if ord(c) >= 0x3400}

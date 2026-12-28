@@ -8,6 +8,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import bundle_reader
+import split_reader_data
 import stamp_assets
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +22,9 @@ def validate(root: Path) -> None:
     index = (root / "index.html").read_text(encoding="utf-8")
     if f'data-build="{build}"' not in index or f'window.SITE_BUILD = "{build}";' not in asset_js:
         raise ValueError("Build identifiers disagree")
+    for relative, expected in split_reader_data.files(root):
+        if relative not in urls or (root / relative).read_bytes() != expected:
+            raise ValueError(f"Missing or stale reader data: {relative}")
     for canonical, hashed in urls.items():
         original, asset = root / canonical, root / hashed
         if not asset.is_file() or asset.read_bytes() != original.read_bytes():
@@ -89,7 +94,10 @@ def stage(output: Path, previous_site: Path | None = None) -> None:
             if source.is_file():
                 shutil.copy2(source, site / name)
         for name in ("css", "js", "data", "audio"):
-            shutil.copytree(ROOT / name, site / name)
+            ignore = shutil.ignore_patterns("reader") if name == "js" else None
+            shutil.copytree(ROOT / name, site / name, ignore=ignore)
+        (site / "js/app.js").write_text(bundle_reader.bundle(ROOT / "js"), encoding="utf-8")
+        split_reader_data.generate(site)
         if stamp_assets.main([str(site)]) != 0:
             raise ValueError("Asset stamping failed")
         for rel, data in previous_assets.items():

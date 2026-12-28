@@ -8,6 +8,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import deploy_oss
 import oss_headers
+import split_reader_data
 import stage_site
 import stamp_assets
 
@@ -16,12 +17,21 @@ def fixture(root):
     files = {"index.html": '<html data-build=""><link href="favicon.svg"><link href="css/app.css"><script src="js/asset-urls.js"></script><script src="js/app.js"></script></html>',
              "favicon.svg": '<svg xmlns="http://www.w3.org/2000/svg"/>', ".nojekyll": "", "css/app.css": "body{}", "js/app.js": "void 0;", "js/asset-urls.js": "",
              "audio/manifest.json": '{"pù":"pu4"}', "audio/pu4.ogg": "fixture recording"}
+    files.update({
+        "data/poetry-notes.json": '{"authors":{},"credit":{},"pieces":{}}',
+        "data/famous.json": '{"pieces":{},"lines":[]}',
+        "data/provenance.json": '{"pieces":{}}',
+        "data/dict.json": '{"chars":{}}',
+    })
+    for name in ("tang", "songci", "ke"):
+        files[f"data/{name}.json"] = '{"title":{},"pieces":[]}'
     for name in ("catalog", "renjian", "zztj", "shiji", "daode", "lunyu"):
         files[f"data/{name}.json"] = '{"volumes":[]}'
     for rel, text in files.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text)
+    split_reader_data.generate(root)
     return root
 
 
@@ -63,6 +73,12 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             deploy_oss.publish(self.site, "oss://example", runner=calls.append)
         self.assertEqual(calls, [])
+
+    def test_stamp_alone_cannot_hide_stale_reader_data(self):
+        (self.site / "data/reader/tang/index.json").write_text('{"pieces":[]}')
+        self.assertEqual(stamp_assets.main([str(self.site)]), 0)
+        with self.assertRaisesRegex(ValueError, "stale reader data"):
+            stage_site.validate(self.site)
 
     def test_stage_does_not_modify_source_and_rejects_existing_output(self):
         source = fixture(Path(self.temp.name) / "source")

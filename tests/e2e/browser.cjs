@@ -1,0 +1,194 @@
+'use strict';
+// node tests/e2e/browser.cjs /path/to/staged/site
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const http = require('node:http');
+const os = require('node:os');
+const path = require('node:path');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const { setTimeout: delay } = require('node:timers/promises');
+
+const site = path.resolve(process.argv[2] || 'site');
+const chrome = [process.env.CHROME_BIN, process.env.CHROME_PATH, '/usr/bin/google-chrome',
+  '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/google/chrome/chrome'].find(p => p && fs.existsSync(p));
+assert(chrome, 'Chrome not found. Set CHROME_BIN to the Chrome executable.');
+assert(fs.existsSync(path.join(site, 'version.json')), 'Run scripts/stage_site.py first');
+const errors = [], servers = [], requests = [];
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.ogg': 'audio/ogg' };
+
+async function serve(root) {
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    const file = path.resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
+    if (!file.startsWith(root + path.sep) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+      errors.push('404 ' + req.url);
+      return res.writeHead(404).end();
+    }
+    const bytes = fs.readFileSync(file);
+    if (url.pathname.startsWith('/data/')) requests.push({ url: url.pathname, size: bytes.length });
+    res.writeHead(200, { 'Content-Type': (types[path.extname(file)] || 'application/octet-stream') +
+      '; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.end(bytes);
+  });
+  servers.push(server);
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  return 'http://127.0.0.1:' + server.address().port;
+}
+
+// Chrome's DevTools pipe carries NUL-delimited JSON on descriptors 3 and 4.
+function devtools(child) {
+  const pending = new Map(), urls = new Map();
+  let seq = 0, buffer = '', sessionId;
+  function send(method, params = {}) {
+    const id = ++seq;
+    return new Promise((resolve, reject) => {
+      const timeout = setTimeout(() => reject(new Error('Chrome timed out: ' + method)), 15000);
+      pending.set(id, msg => {
+        clearTimeout(timeout);
+        if (msg.error) reject(new Error(method + ': ' + msg.error.message));
+        else resolve(msg.result);
+      });
+      child.stdio[3].write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+    });
+  }
+  function receive({ id, method, params, ...rest }) {
+    if (id) {
+      pending.get(id)(rest);
+      pending.delete(id);
+      return;
+    }
+    if (method === 'Runtime.exceptionThrown') errors.push(params.exceptionDetails.exception?.description || params.exceptionDetails.text);
+    if (method === 'Runtime.consoleAPICalled' && params.type === 'error') errors.push(JSON.stringify(params.args));
+    if (method === 'Log.entryAdded' && params.entry.level === 'error') errors.push(params.entry.text);
+    if (method === 'Network.requestWillBeSent') urls.set(params.requestId, params.request.url);
+    if (method === 'Network.responseReceived' && params.response.status >= 400) errors.push(params.response.url);
+    if (method === 'Network.loadingFailed' && !params.canceled) errors.push(urls.get(params.requestId) + ' ' + params.errorText);
+    // Keep third-party statistics and account health checks entirely offline.
+    if (method === 'Fetch.requestPaused') send('Fetch.fulfillRequest', {
+      requestId: params.requestId, responseCode: 200, body: '',
+      responseHeaders: [{ name: 'Access-Control-Allow-Origin', value: '*' },
+        { name: 'Content-Type', value: 'application/javascript' }],
+    });
+  }
+  child.stdio[4].setEncoding('utf8').on('data', chunk => {
+    const messages = (buffer + chunk).split('\0');
+    buffer = messages.pop();
+    for (const message of messages) receive(JSON.parse(message));
+  });
+  return { send, async attach() {
+    const { targetId } = await send('Target.createTarget', { url: 'about:blank' });
+    ({ sessionId } = await send('Target.attachToTarget', { targetId, flatten: true }));
+    for (const domain of ['Page', 'Network', 'Runtime', 'Log']) await send(domain + '.enable');
+    await send('Fetch.enable', { patterns: [{ urlPattern: 'https://*' }] });
+  } };
+}
+
+async function exercise(send, guwen, www, mobile) {
+  const evaluate = async expression => {
+    const result = await send('Runtime.evaluate', { expression, returnByValue: true });
+    assert(!result.exceptionDetails, result.exceptionDetails?.exception?.description);
+    return result.result.value;
+  };
+  const wait = async condition => {
+    for (let i = 0; i < 150; i++) {
+      assert.deepEqual(errors, []);
+      if (await evaluate('Boolean(' + condition + ')')) return;
+      await delay(60);
+    }
+    throw new Error('Timed out waiting for ' + condition + ' at ' + await evaluate('location.href + document.body.innerText.slice(0,160)'));
+  };
+  const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
+  const navigate = url => send('Page.navigate', { url });
+  await send('Emulation.setDeviceMetricsOverride', { width: mobile ? 390 : 1366, height: 844, mobile, deviceScaleFactor: 1 });
+  await send('Storage.clearDataForOrigin', { origin: guwen, storageTypes: 'all' });
+  requests.length = 0;
+  await navigate(guwen + '/');
+  await wait('document.querySelectorAll(".book-row").length >= 9');
+  const home = requests.splice(0);
+  assert.deepEqual(home.map(r => r.url.split('.')[0]).sort(), ['/data/books', '/data/catalog']);
+  const size = files => files.reduce((sum, f) => sum + f.size, 0);
+  assert(size(home) < 40000);
+  await evaluate('location.hash = "#/tang/jingyesi"');
+  await wait('document.querySelector(".shi-reader .author-card") && document.querySelector("main h1").textContent === "静夜思"');
+  await click('.verse-bar button');
+  await wait('document.querySelector(".verse-panel").innerText.includes("月")');
+  await click('.verse-bar button:nth-child(4)');
+  await wait('document.querySelector(".verse-panel").innerText.includes("出处")');
+  const poem = requests.splice(0);
+  assert.equal(poem.length, 4);
+  for (const file of [...home, ...poem]) assert.match(file.url, /\.[a-f0-9]{12}\.json$/);
+  assert(size(poem) < 80000);
+  console.log(mobile ? 'Mobile' : 'Desktop', { homepage: size(home), jingyesi: size(poem) });
+  await evaluate('location.hash = "#/tang"');
+  await wait('document.querySelector(".famous-toggle:enabled")');
+  await click('.grade-seg button:nth-child(2)');
+  await click('.famous-toggle');
+  await wait('document.querySelector(".piece[href=\'#/tang/jingyesi\'] .grade-tag")');
+  await click('.grade-seg button:first-child');
+  await click('.famous-toggle');
+  await evaluate('location.hash = "#/gwgz"');
+  await wait('document.querySelector(".catalog-search")');
+  await evaluate('document.querySelector(".catalog-search").focus()');
+  await send('Input.insertText', { text: '郑伯克段' });
+  await wait('document.querySelectorAll("main .piece").length === 2');
+  await click('main .piece[href="#/read/v01-01"]');
+  await wait('document.querySelector(".reader .source-line") && document.querySelector("main h1").textContent === "郑伯克段于鄢"');
+  await click('.mark');
+  await wait('document.querySelector(".mark.done")');
+  await evaluate('location.hash = "#/"');
+  await wait('document.querySelector(".resume")?.innerText.includes("已读 1 /")');
+  await evaluate('window.beforeReload = true');
+  await send('Page.reload');
+  await wait('!window.beforeReload && document.readyState === "complete" && document.querySelector(".resume")?.innerText.includes("已读 1 /")');
+  await click('.resume');
+  await wait('document.querySelector(".reader .mark.done") && document.querySelector(".source-line")');
+  await evaluate('location.hash = "#/zztj/1"');
+  await wait('document.querySelector("main a[href^=\'#/read/z\']")');
+  await click('main a[href="#/read/z01-01"]');
+  await wait('document.querySelector(".reader .kicker")?.innerText.includes("1 / 690")');
+  await evaluate('location.hash = "#/"');
+  await wait('document.querySelector(".resume[href=\'#/read/z01-01\']")');
+  await evaluate('window.beforeReload = true');
+  await send('Page.reload');
+  await wait('!window.beforeReload && document.querySelector(".resume[href=\'#/read/z01-01\']")?.innerText.includes("0 / 690")');
+  for (const [route, title] of [['ci/c001', '宴山亭·北行见杏花'], ['ke/bochuan', '泊船瓜洲']]) {
+    await navigate(guwen + '/?deep=' + route + '#/' + route);
+    await wait('document.querySelector(".reader h1")?.textContent === ' + JSON.stringify(title) +
+      ' && document.querySelector(".reader .body .zi")');
+  }
+  await navigate(www + '/pinyin/reflex/index.html');
+  await wait('document.querySelector("main h1")?.textContent.includes("听音秒选")');
+  await click('[data-act=tips]');
+  await wait('document.querySelector("dialog[open] strong")');
+  assert.deepEqual(errors, []);
+}
+
+async function run() {
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-chrome-'));
+  const child = spawn(chrome, ['--headless', '--disable-dev-shm-usage', '--disable-background-networking',
+    '--no-first-run', '--remote-debugging-pipe', '--user-data-dir=' + profile],
+  { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
+  let stderr = '';
+  child.stderr.on('data', chunk => { stderr += chunk; });
+  try {
+    const guwen = await serve(site);
+    const www = await serve(path.resolve(__dirname, '../../www'));
+    const driver = devtools(child);
+    await driver.attach();
+    for (const mobile of [false, true]) await exercise(driver.send, guwen, www, mobile);
+  } catch (error) {
+    console.error(stderr.slice(-1500));
+    throw error;
+  } finally {
+    for (const server of servers) server.close();
+    if (child.exitCode === null && child.signalCode === null) {
+      child.kill();
+      await once(child, 'exit');
+    }
+    fs.rmSync(profile, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+run().catch(error => { console.error(error); process.exitCode = 1; });
