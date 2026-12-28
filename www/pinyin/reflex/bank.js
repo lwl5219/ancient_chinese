@@ -203,6 +203,70 @@
     throw Error('拼音选项不足 '+card.text);
   }
 
+  const markCore='hao3 shui3 liu4 qiu2 xue2 zhuang4 hua1 xiao3 tian2 niu2 gui4 juan3'.split(' ');
+  const markExtra='gou3 duo1 huo3 jue2 dui4 lve4 nve4 xuan3 gua1 hui2 jiu3'.split(' ');
+  function markTip(base) {
+    const letter=base[position(base)];
+    return {a:'有 a 不放过，标在 a 上。',o:'没有 a，找 o，标在 o 上。',
+      e:'没有 a、o，找 e，标在 e 上。'}[letter] || 'i、u 并列，标在后面的 '+letter+' 上。';
+  }
+
+  // 每行依次为目标和三个对照音。三拼先列丢韵母、丢介母的读法。
+  // xan、do 等不能直接拼时，改用独立韵母或相近的合法音节。
+  const focusRows={
+    medial:[
+      'hua1 hu1 ha1 hua2','tian2 ti2 tan2 tian1','xuan3 xu3 an3 xian3',
+      'gua1 gu1 ga1 gua4','zhuang1 zhu1 zhang1 zhuang4','quan1 qu1 an1 qian1',
+      'duo1 du1 o1 dou1','shuo1 shu1 o1 shou1','huo3 hu3 wo3 hou3',
+      'xiao3 xi3 ao3 xiao4','jia1 ji1 a1 jia3','zuo4 zu3 o4 zou4',
+      'nian2 ni2 nan2 nian4','liang2 li2 lang2 liang3','huan1 hu1 han1 huang1'
+    ],
+    umlaut:[
+      'nv3 nu3 nu2 lv3','lv4 lu4 lu2 nv4','yu3 wu3 nu3 lv3',
+      'nu3 nv3 lu3 lv3','lu4 lv4 nu4 nv4','zhu2 ju2 zu2 lu2',
+      'qu4 ku4 chu4 xu4','xue2 hu2 xie2 jue2','ju1 zhu1 gu1 qu1','xu1 shu1 hu1 ju1'
+    ],
+    nasal:[
+      'yin1 ying1 xin1 xing1','ming2 min2 lin2 ling2','xin1 xing1 qin1 qing1',
+      'ying1 yin1 xing1 xin1','yin2 ying2 lin2 ling2','ying2 yin2 ming2 min2',
+      'yin3 ying3 min3 ming3','ying3 yin3 ming3 min3','min2 ming2 ling2 lin2',
+      'xing1 xin1 qing1 qin1','qin1 qing1 xin1 xing1','qing1 qin1 xing1 xin1',
+      'fen1 feng1 zhen1 zheng1','feng1 fen1 zheng1 zhen1','lin2 ling2 min2 ming2','ling2 lin2 ming2 min2'
+    ]
+  };
+  function drills(pool,tasks) {
+    // Prefer the existing reading card so its box and review date stay shared.
+    const byKey=new Map(pool.map(c=>[c.audioKey,c]));
+    for (const {kind,card} of tasks)
+      if (kind==='read' && card.base.length>1) byKey.set(card.audioKey,card);
+    function lookup(key) {
+      if (!byKey.has(key)) throw Error('缺少练习录音 '+key);
+      return byKey.get(key);
+    }
+    const mark=[...markCore,...markExtra].map(key=>({
+      kind:'mark',group:'mark',card:lookup(key),priority:markCore.includes(key)
+    }));
+    const groups=Object.entries(focusRows).map(([group,rows])=>rows.map((row,i)=>{
+      const options=row.split(' ').map(lookup);
+      const card=options[0];
+      const tip=group==='medial'?'声轻介快韵母响，中间的音不能丢。':group==='umlaut'?tips.去点:
+        card.base.startsWith('f')?'en 是前鼻音，eng 是后鼻音，最后的 g 要读出来。':
+          'in 是前鼻音，ing 是后鼻音，最后的 g 要读出来。';
+      return {kind:'read',group,card,options,tip,priority:i<3};
+    }));
+    return {mark,groups};
+  }
+  function drillRound(bank,mode,attempts={}) {
+    function pick(list,n) {
+      const count=t=>attempts[t.group]?.[t.card.audioKey]||0;
+      return shuffle(list).sort((a,b)=>count(a)-count(b)||b.priority-a.priority).slice(0,n);
+    }
+    if (mode==='mark') return pick(bank.mark,10);
+    const reads=bank.groups.flatMap(group=>pick(group,3));
+    const marks=bank.mark.filter(t=>!reads.some(r=>r.card.audioKey===t.card.audioKey));
+    return shuffle([...reads,...pick(marks,3)]);
+  }
+
   function day(date=new Date(),offset=0) {
     const d=new Date(date);
     d.setDate(d.getDate()+offset);
@@ -231,5 +295,5 @@
       ...first.slice(8),...second.slice(1),...third.slice(1)].slice(0,10);
   }
   root.Reflex={names,initials,finals,endings,tips,whole:rules.WHOLE,mark,position,accent,diagnose,explain,
-    build,makeTasks,sample,shuffle,paired,choicePool,isSanpin,slowKeys,specialty,options,day,record,review};
+    build,makeTasks,sample,shuffle,paired,choicePool,isSanpin,slowKeys,specialty,options,drills,drillRound,markTip,day,record,review};
 })(typeof window==='undefined'?this:window);

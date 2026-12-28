@@ -3,7 +3,7 @@
   const B=window.Reflex, audio=window.LuccaPinyinAudio, cards=B.build(audio);
   const $=s=>document.querySelector(s), main=$('main'), modal=$('dialog');
   const key='lucca_pinyin_reflex_v21';
-  const data={stats:{},read:3,write:6};
+  const data={stats:{},attempts:{},read:3,write:6};
   function warn() { $('#storage').textContent='进度仅保存在本页 · '; }
   try {
     const saved=JSON.parse(localStorage.getItem(key));
@@ -45,7 +45,7 @@
       clip.onended=clip.onerror=null;
       clip.pause();
       if (failed && !quiet)
-        $('#notice').textContent=q?.kind==='read'?'请点「再听一遍」':'请再点一次听音。';
+        $('#notice').textContent=q?.kind!=='write'?'请点「再听一遍」':'请再点一次听音。';
       complete?.();
     };
     const cancel=cancelAudio=()=>finish(false);
@@ -59,6 +59,7 @@
     playKey(c.audioKey);
   }
   function listen() {
+    if (q.start==null && cancelAudio) return;
     stop();
     const current=q;
     playKey(current.card.audioKey,()=>{
@@ -87,7 +88,7 @@
     clearTimeout(auto);
     round=q=null;
     const count=tasks.filter(t=>stat(t)?.nextDue<=B.day()).length;
-    const first=!data.placed && !data.skipped && !Object.keys(data.stats).length;
+    const first=!data.placed && !data.skipped && !Object.keys(data.stats).length && !Object.keys(data.attempts).length;
     const test=btn('test',data.placed?'重新摸底 →':'3 分钟摸底 →',first?'primary':'');
     const review=btn('due','今日到期复习 · '+count,!first?'primary':'');
     main.innerHTML=`<section class="hero">
@@ -96,6 +97,8 @@
       <p>${first?'听音选 8 题，见字写 8 题，找出需要多练的音。':`今天练了 ${today().count} 题　·　累计点亮 ${tasks.filter(t=>stat(t)?.mastered).length} 张`}</p>
       <div class="row">${first?test+review+btn('skip','跳过','plain'):review+test}</div></section>
       <div class="specials">
+        ${btn('focus','弱项冲刺 ›<small>三拼 · ü 和 u · 前后鼻音 · 标调</small>','focus')}
+        ${btn('mark','标调专项 ›<small class="py">hao → hǎo</small>','jade')}
         ${btn('sanpin','三拼专项 ›<small class="py">x · i · ǎo → xiǎo</small>','jade')}
         ${btn('tones','声调专项 ›<small class="py">mā　má　mǎ　mà</small>','sand')}
       </div>
@@ -117,7 +120,7 @@
     function setting(kind,title,values) {
       return `<h3>${title}</h3><div class="row">${values.map(v=>btn(kind+'Time',v.toFixed(1)+' 秒',data[kind]===v?'primary':'',v)).join('')}</div>`;
     }
-    dialog('速度设置',setting('read','听音秒选',[2,3,4,5])+setting('write','见字秒写 · 点选盘',[4,6,8,10])+
+    dialog('速度设置',setting('read','听音秒选 · 标调快选',[2,3,4,5])+setting('write','见字秒写 · 点选盘',[4,6,8,10])+
       '<p>听音播完开始计时，再听不重置计时。键盘练习只记用时，答对且没用提示就算达标一次。设置从下一题起生效。</p>');
   }
   function tips() {
@@ -170,6 +173,10 @@
     list.sort((a,b)=>(stat(a)?.attempts||0)-(stat(b)?.attempts||0));
     start(list.slice(0,10),mode==='sanpin'?'三拼专项':'声调专项',false,mode);
   }
+  function drill(mode) {
+    const list=B.drillRound(B.drills(choices,tasks),mode,data.attempts);
+    start(list,mode==='mark'?'标调专项':'弱项冲刺',false,mode);
+  }
   function placement() {
     start(B.sample(tasks),'3 分钟摸底',true);
   }
@@ -182,10 +189,10 @@
     clearTimeout(auto);
     const t=round.list[round.count];
     if (!t) return finish();
-    q={...t,base:'',pos:-1,step:'initial',limit:data[t.kind]*1000};
-    if (q.kind==='read') q.choices=B.options(t.card,choices,round.mode);
+    q={...t,base:'',pos:-1,step:'initial',limit:data[t.kind==='write'?'write':'read']*1000};
+    if (q.kind==='read') q.choices=t.options?B.shuffle(t.options):B.options(t.card,choices,round.mode);
     render();
-    if (q.kind==='read') return listen();
+    if (q.kind!=='write') return listen();
     q.start=performance.now();
     tick();
   }
@@ -198,21 +205,24 @@
   }
   setInterval(tick,80);
   function render() {
-    const read=q.kind==='read', c=q.card;
-    const toggle=read?'':
+    const write=q.kind==='write', marking=q.kind==='mark', c=q.card;
+    const toggle=!write?'':
       btn('keyboard',keyboard?'切换点选盘':'键盘打字模式','switch');
     main.innerHTML=`<section class="practice">
       <div class="title">${btn('home','‹ 返回','plain')}<strong>${round.title} · ${round.count+1}/${round.list.length}</strong>${toggle}</div>
       <div class="track"><div id="meter"></div></div>
-      <div class="title"><b>${q.retry?'再练一次 · ':''}${read?'听音秒选':'见字秒写'}</b><span id="clock">${read?'听完再选':''}</span></div>
-      ${read?`<div class="row">${btn('hear','🔊 再听一遍','primary replay')}
+      <div class="title"><b>${q.retry?'再练一次 · ':''}${write?'见字秒写':marking?'标调快选':'听音秒选'}</b><span id="clock">${write?'':'听完再选'}</span></div>
+      ${!write?`<div class="row">${btn('hear','🔊 再听一遍','primary replay')}
         ${round.mode==='sanpin'?btn('slow','慢速拆读','sand slow'):''}</div>
-        <div class="choices">${q.choices.map((x,i)=>btn('choice',py(x.text),'',i)).join('')}</div>
-        <div id="split"></div>`:
+        ${marking?`<h2 class="target">${c.tone} 声 · 点要标调的字母</h2>
+          <div class="choices letters">${[...c.base].map((ch,i)=>
+            /[aeiouü]/.test(ch)?btn('letter',py(ch),'sand',i):py(ch)).join('')}</div>`:
+          `<div class="choices">${q.choices.map((x,i)=>btn('choice',py(x.text),'',i)).join('')}</div>
+        <div id="split"></div>`}`:
         `<div class="word"><strong>${c.char}</strong><div>${phrase(c)}</div>${btn('hear','听词音')}</div>`}
-      ${!read && keyboard?'<input id="typing" type="text" aria-label="输入拼音" placeholder="输入拼音，v 代表 ü" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">':''}
+      ${write && keyboard?'<input id="typing" type="text" aria-label="输入拼音" placeholder="输入拼音，v 代表 ü" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false">':''}
       <div id="controls"></div></section>`;
-    if (!read) {
+    if (write) {
       pad();
       $('#typing')?.focus();
     }
@@ -242,7 +252,7 @@
     step(0);
   }
   function hear() {
-    if (q.kind==='read') return listen();
+    if (q.kind!=='write') return listen();
     if (q.done) return play(q.card);
     q.hint=true;
     speakWord(q.card);
@@ -287,28 +297,37 @@
     q.done=true;
     $('.practice .switch')?.remove();
     const {card,kind,hint,retry}=q, old=stat(q);
-    const s=B.record(old,{ms,error,hint:hint||(retry&&round.placement),kind,
-      limit:limit(),placement:round.placement&&!retry});
-    (data.stats[card.id]??={})[kind]=s;
+    if (q.group) {
+      const counts=data.attempts[q.group]??={};
+      counts[card.audioKey]=(counts[card.audioKey]||0)+1;
+    }
+    // Only cards in the eight stages have a box and a scheduled review.
+    let s;
+    if (card.id && kind!=='mark') {
+      s=B.record(old,{ms,error,hint:hint||(retry&&round.placement),kind,
+        limit:limit(),placement:round.placement&&!retry});
+      (data.stats[card.id]??={})[kind]=s;
+    }
     const daily=today(), id=kind+card.id;
-    if (s.mastered && !old?.mastered && !daily.lit.includes(id)) daily.lit.push(id);
+    if (s?.mastered && !old?.mastered && !daily.lit.includes(id)) daily.lit.push(id);
     for (const report of [round,daily]) {
       report.count++;
       report.ms+=ms;
       if (!error) report.hits++;
-      if (s.box===1 && (error || old?.box>1) && !report.drops.includes(label(q))) report.drops.push(label(q));
+      if (s?.box===1 && (error || old?.box>1) && !report.drops.includes(label(q))) report.drops.push(label(q));
     }
     if (round.placement && !retry) (s.box===3?round.weekly:round.sprint).push({card,kind});
-    if (error && !retry) round.list.push({card,kind,retry:true});
+    if (error && !retry) round.list.push({...round.list[round.count-1],retry:true});
     save();
-    if (kind==='read') {
+    if (kind!=='write') {
+      const correct=kind==='mark'?B.position(card.base):q.choices.indexOf(card);
       for (const button of main.querySelectorAll('.choices button')) {
         button.disabled=true;
-        if (q.choices[button.dataset.val]===card) button.classList.add('correct');
+        if (+button.dataset.val===correct) button.classList.add('correct');
         else if (button.dataset.val===q.selected) button.classList.add('miss');
       }
       stop();
-      if (error || round.mode==='sanpin') split();
+      if (kind==='read' && (error || round.mode==='sanpin')) split();
     }
     if (error) play(card);
     const outcome=error|| (hint||retry?'答对了 · 巩固一次':ms>limit()?'答对了 · 再练速度':'又快又对 ✓');
@@ -316,7 +335,7 @@
     const attempt=error && typed && typed!==card.text?py(typed)+' → ':'';
     $('#typing')?.remove();
     $('#controls').innerHTML=`<div class="feedback"><strong>${outcome}</strong>
-       <div>${error?attempt:''}${py(!error && typed ? typed : card.text)}　·　${(ms/1000).toFixed(1)} 秒　·　${s.box} 号盒</div>
+       <div>${error?attempt:''}${py(!error && typed ? typed : card.text)}　·　${(ms/1000).toFixed(1)} 秒${s?'　·　'+s.box+' 号盒':''}</div>
        ${tip?`<p>${tip}</p>`:''}${btn('next','下一题 →','primary')}</div>`;
     if (!error && !hint) auto=setTimeout(next,round.mode==='sanpin'?2200:850);
   }
@@ -325,10 +344,13 @@
     const r=round;
     window.scrollTo(0,0);
     if (r.placement) {data.placed=true;save();}
+    const primary=r.mode==='focus'||r.mode==='mark'
+      ?btn(r.mode,`再来一轮${r.title} →`,'primary')
+      :r.sprint.length||weak().length?btn('sprint','开始冲刺 →','primary'):btn('map','查看总表','primary');
     main.innerHTML=`<section class="report"><small>${r.title} · ${r.count} 题</small><h2>${r.placement?'摸底分流报告':'本轮战报'}</h2>${stats(r)}
       ${r.placement?`<p>1 号盒 · 天天冲刺（${r.sprint.length}）　${r.sprint.map(label).join('、')||'无'}</p>
       <p>3 号盒 · 每周复习（${r.weekly.length}）　${r.weekly.map(label).join('、')||'无'}</p>`:''}
-      <div class="row">${btn('home','返回首页')}${r.sprint.length||weak().length?btn('sprint','开始冲刺 →','primary'):btn('map','查看总表','primary')}</div></section>`;
+      <div class="row">${btn('home','返回首页')}${primary}</div></section>`;
   }
 
   document.addEventListener('click',e=>{
@@ -339,6 +361,7 @@
       case 'home': return home();
       case 'close': return modal.close();
       case 'skip': data.skipped=true;save();return home();
+      case 'focus': case 'mark': return drill(act);
       case 'sanpin': case 'tones': return specialty(act);
       case 'slow': return slow();
       case 'test': return placement();
@@ -358,10 +381,12 @@
         if (!q.done) {keyboard=!keyboard;Object.assign(q,{base:'',step:'initial',pos:-1,split:false});render();}
         return;
       case 'hear': return hear();
-      case 'choice':
+      case 'letter': case 'choice':
         if (q.start==null || q.done) return;
         q.selected=val;
-        return answer(q.choices[val]===q.card?'':'听一听，看绿色的拼音');
+        if (act==='letter') return +val===B.position(q.card.base)?answer():
+          answer('看绿色的字母',B.markTip(q.card.base));
+        return q.choices[val]===q.card?answer():answer('听一听，看绿色的拼音',q.tip);
       case 'next': return next();
       case 'clear': reset();return $('#typing')?.focus();
       case 'initial': return reset(val,'final');
@@ -389,11 +414,11 @@
     if (!q || e.isComposing || modal.open || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;
     const k=e.key.toLowerCase();
     if (q.done) {
-      if (q.kind==='read' && k==='r') return hear();
+      if (q.kind!=='write' && k==='r') return hear();
       if (k==='enter') {e.preventDefault();next();}
       return;
     }
-    if (q.kind==='read') {
+    if (q.kind!=='write') {
       if (k==='r') return hear();
     } else if (keyboard) {
       if (k===' ' && (e.target.id==='typing' || e.target===document.body)) {
