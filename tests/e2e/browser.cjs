@@ -159,6 +159,43 @@ async function exercise(send, guwen, www, mobile) {
     await wait('document.querySelector(".reader h1")?.textContent === ' + JSON.stringify(title) +
       ' && document.querySelector(".reader .body .zi")');
   }
+  await navigate(www + '/astro/index.html');
+  await wait('window.__astro && document.querySelector("#labels button")');
+  const astroClick = key => click('[data-testid="' + key + '"]');
+  assert.ok(await evaluate('document.querySelector("#fallback").hidden'));
+  await astroClick('body-6');
+  await astroClick('detail');
+  assert.match(await evaluate('document.querySelector("aside").innerText'), /卡西尼/);
+  await astroClick('back');
+  await astroClick('compare');
+  await astroClick('ruler');
+  await astroClick('linear');
+  for (const id of ['stars', 'galaxy', 'moon', 'quiz']) {
+    await astroClick('tab-' + id);
+    assert.equal(await evaluate('window.__astro.tab()'), id);
+    if (id === 'stars') {
+      await astroClick('massive');
+      await astroClick('pulsar');
+      await astroClick('blackhole');
+    } else if (id === 'moon') {
+      for (const day of [8, 23]) {
+        const rightBright = await evaluate(`(() => {
+          const slider = document.querySelector('[data-testid=day]');
+          slider.value = ${day};
+          slider.dispatchEvent(new Event('input'));
+          const ctx = document.querySelector('#inset canvas').getContext('2d');
+          return ctx.getImageData(130,90,1,1).data[0] > ctx.getImageData(50,90,1,1).data[0];
+        })()`);
+        assert.equal(rightBright, day === 8);
+      }
+      for (const key of ['earth-solar','earth-lunar','earth-season','season-3']) await astroClick(key);
+    } else if (id === 'quiz') {
+      await astroClick('answer-0');
+      await astroClick('next');
+    }
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
+    assert.deepEqual(errors, []);
+  }
   await navigate(www + '/pinyin/reflex/index.html');
   await wait('document.querySelector("main h1")?.textContent.includes("听音秒选")');
   await click('[data-act=tips]');
@@ -168,7 +205,7 @@ async function exercise(send, guwen, www, mobile) {
 
 async function run() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-chrome-'));
-  const child = spawn(chrome, ['--headless', '--disable-dev-shm-usage', '--disable-background-networking',
+  const child = spawn(chrome, ['--headless', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage', '--disable-background-networking',
     '--no-first-run', '--remote-debugging-pipe', '--user-data-dir=' + profile],
   { detached: process.platform !== 'win32', stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
   const closed = new Promise(resolve => child.once('close', resolve));

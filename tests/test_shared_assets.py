@@ -28,11 +28,11 @@ class SharedAssetsTests(unittest.TestCase):
         self.assertIn('LuccaPinyinAudio', (ROOT / 'www/shared/pinyin-audio.js').read_text(encoding='utf-8'))
         self.assertIn('整体认读', (ROOT / 'www/shared/pinyin-rules.js').read_text(encoding='utf-8'))
 
-    def test_homepage_has_one_pinyin_entry(self):
+    def test_homepage_has_one_astro_entry(self):
         page = (ROOT / 'www/index.html').read_text(encoding='utf-8')
         self.assertEqual(re.findall(r"""href=["'](/pinyin[^"']*)["']""", page),
-                         ['/pinyin/reflex/index.html'])
-        self.assertIn('听音秒选、见字秒写', page)
+                         [])
+        self.assertEqual(page.count('/astro/index.html'), 1)
         self.assertNotIn('气球闯关', page)
 
     def test_shared_js_is_revalidated(self):

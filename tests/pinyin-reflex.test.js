@@ -239,10 +239,10 @@ test('易混音可配对',()=>{
   assert.deepEqual(B.paired(list,6).map(t=>t.card.audioKey),['xin1','xing1','shan1','shang4']);
 });
 
-test('首页保留闪练入口和读写说明',()=>{
+test('首页以天文替换闪练入口',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../www/index.html'),'utf8');
-  assert.deepEqual([...html.matchAll(/href=["'](\/pinyin[^"']*)["']/g)].map(m=>m[1]),['/pinyin/reflex/index.html']);
-  assert.match(html,/拼音闪练.*听音秒选、见字秒写/);
+  assert.deepEqual([...html.matchAll(/href=["'](\/pinyin[^"']*)["']/g)].map(m=>m[1]),[]);
+  assert.match(html,/天文.*3D 互动天文馆/);
 });
 
 test('同音合并读卡，写卡独立；摸底八阶各读写一次，避免先读后抄',()=>{
