@@ -45,7 +45,8 @@ function shader(uniforms, fragment, options = {}) {
 export function planet(id, sun) {
   const earth = id === 3;
   const tint = { 13: 0xffe1cf, 14: 0xd7edff, 15: 0xe68858, 16: 0x967e6f, proximaB: 0xffaa7d }[id];
-  const relief = reliefIds.includes(id) || !!tint;
+  const ice = { enceladus: 0xf2fcff, titania: 0xb7aaa1, miranda: 0xcbc4b8, triton: 0xffd4c2 }[id];
+  const relief = reliefIds.includes(id) || !!tint || !!ice;
   const brightness = {
     1: 1.75,
     2: 1.1,
@@ -64,13 +65,14 @@ export function planet(id, sun) {
   return shader(
     {
       sun,
-      day: surface(id === 'proximaB' ? 'rock' : id),
+      day: surface(ice ? 'eris' : id === 'proximaB' ? 'rock' : id),
       gain: brightness[id] ?? 1.28,
-      eclipse: 0,
+      lunarOffset: 10,
+      ...(id === 'titan' && { terrain: noiseMap(), haze: 1 }),
       fill: 0.008,
       variance: relief && !earth ? 0.32 : 0.11,
-      tint: new T.Color(tint ?? 0xffffff),
-      relief: relief ? surface(tint ? 'rock_normal' : surfaces[id] + '_normal') : null,
+      tint: new T.Color(ice ?? tint ?? 0xffffff),
+      relief: relief ? surface(ice || tint ? 'rock_normal' : surfaces[id] + '_normal') : null,
       bands: id === 6 ? surface('saturn_ring') : null,
       lights: earth ? surface('earth_night') : null,
       water: earth ? surface('earth_specular') : null,
@@ -80,16 +82,44 @@ export function planet(id, sun) {
     `
     uniform sampler2D day, relief, lights, water, clouds;
     uniform vec3 tint;
-    uniform float gain, eclipse, drift, variance, fill;
+    uniform float gain, lunarOffset, drift, variance, fill;
+    #ifdef TITAN
+      uniform float haze;
+      uniform sampler2D terrain;
+    #endif
     void main(){
       vec3 V=normalize(eye), N=normalize(n), L=normalize(sun);
       vec3 color=texture2D(day,st).rgb*tint;
+      #ifdef ICE
+        vec3 q=normalize(p);
+        float ridge=sin(q.x*24.+q.z*9.+3.*sin(q.y*13.+q.x*6.)+color.g*4.);
+        float iceColor=.48+.68*color.g-.15*smoothstep(.965,1.,ridge);
+        #ifdef MIRANDA
+          float oval=length(q.yz*vec2(1.,1.4)-vec2(.17,.35))+.042*sin(17.*q.y);
+          iceColor*=.76+.18*cos(144.*oval)*smoothstep(.65,.87,q.x);
+        #endif
+        #ifdef TRITON
+          float cap=smoothstep(.18,.28,-q.y+.19*sin(13.*q.z)+.08*ridge);
+          iceColor*=.61+.52*cap;
+        #endif
+        #ifdef ENCELADUS
+          float stripes=sin(51.*q.x+1.2*sin(q.z*11.));
+          iceColor-=.22*smoothstep(.87,.99,-q.y)*smoothstep(.68,.98,stripes);
+        #endif
+        color=iceColor*tint;
+      #endif
       #ifdef VESTA
         // Keep the albedo subdued so the sculpted central peak reads in relief.
         color=mix(color,vec3(.31,.25,.205),.58);
       #endif
       #ifdef TITAN
-        color=vec3(.78,.55,.295)*(.63+.37*color.g);
+        vec3 q=normalize(p);
+        float basins=texture2D(terrain,q.xz*.72).r;
+        float coast=texture2D(terrain,q.xz*3.).r;
+        float lake=smoothstep(.51,.55,basins+.34*(coast-.5)+2.*(abs(q.y)-.92));
+        vec3 land=vec3(.66,.39,.14)*(.25+basins+.36*coast);
+        vec3 ground=mix(land,vec3(.018,.046,.068),lake);
+        color=mix(ground,vec3(.78,.55,.295)*(.63+.37*color.g),haze);
       #endif
       float incidence=dot(N,L), sky=smoothstep(-.105,.16,incidence);
       float shadow=1.;
@@ -153,15 +183,21 @@ export function planet(id, sun) {
         result+=vec3(.007,.045,.145)*sky*pow(1.-min(nv,1.),2.);
       #endif
       #ifdef TITAN
-        result+=vec3(.16,.091,.039)*smoothstep(-.39,.5,incidence);
+        result+=haze*vec3(.16,.091,.039)*smoothstep(-.39,.5,incidence);
       #endif
-      gl_FragColor=vec4(mix(result,color*vec3(.56,.083,.019),eclipse),1.);
+      if(abs(lunarOffset)<3.){
+        float d=length(vec2(n.y*.48,n.z*.48+lunarOffset));
+        vec3 copper=color*vec3(1.22,.177,.052)*(.42+.76*d);
+        result=mix(copper,result,smoothstep(.82,1.52,d));
+      }
+      gl_FragColor=vec4(result,1.);
     `,
     {
       defines: {
         ...(earth && { EARTH: 1 }),
         ...(id === 13 && { VESTA: 1 }),
-        ...([14, 15].includes(id) && { FROST: 1 }),
+        ...((ice || [14, 15].includes(id)) && { FROST: 1 }),
+        ...(ice && { ICE: 1, [id.toUpperCase()]: 1 }),
         ...(relief && { RELIEF: 1 }),
         ...(id === 6 && { RINGS: 1 }),
         ...(id === 'titan' && { TITAN: 1 }),
@@ -317,13 +353,13 @@ export function halo(id, extent) {
 // envelope with much smaller grains at the same velocity.
 export function tailMaterial(dust, age) {
   return new T.ShaderMaterial({
-    uniforms: { age, pixels: { value: 1 } },
+    uniforms: { age, pixels: { value: 1 }, activity: { value: 1 } },
     defines: dust ? { DUST: 1 } : {},
     transparent: true,
     depthWrite: false,
     blending: T.AdditiveBlending,
     vertexShader: `
-      uniform float age, pixels;
+      uniform float age, pixels, activity;
       attribute float grain;
       varying float flux;
       void main(){
@@ -342,7 +378,7 @@ export function tailMaterial(dust, age) {
         gl_Position=projectionMatrix*v;
         float width=grain<.4 ? spread*2.4 : .009+.025*grain;
         gl_PointSize=clamp(width*pixels*projectionMatrix[1][1]/(-v.z),1.2,280.);
-        flux=(grain<.4 ? .042 : .48)*pow(1.-u,1.56);
+        flux=activity*(grain<.4 ? .042 : .48)*pow(1.-u,1.56);
       }`,
     fragmentShader: `
       varying float flux;

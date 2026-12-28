@@ -3,7 +3,7 @@
   --ink: #2b2822;
   --sub: #5a5348;
   --accent: #a33a2b;
-  --paper: #f6f3ec;
+  --paper: #f7f3eb;
   --card: #fffdf8;
   --line: #e6e0d3;
 }
@@ -1071,12 +1071,91 @@ nav button {
 .hole-controls:not([hidden]) {
   margin-bottom: 12px;
 }
-@media (max-width: 490px) {
-  #modes:has([data-testid='famous-alpha']) {
+#controls .layers,
+#controls .choices,
+.moon-chips {
+  gap: 6px;
+}
+#controls .layers label,
+.moon-chips button {
+  font-size: 14px;
+  border-radius: 10px;
+  padding: 5px 9px;
+  background: #f7f3eb;
+  min-height: 36px;
+  gap: 6px;
+}
+.layers input {
+  width: 16px;
+  height: 16px;
+}
+.moon-chips {
+  margin: 0 0 10px;
+}
+#controls [data-testid='constellation-depth'] {
+  padding: 4px;
+  gap: 2px;
+  background: #f6efe2;
+}
+[data-testid='constellation-depth'] span {
+  padding: 6px 11px;
+  border-radius: 9px;
+}
+[data-testid='constellation-depth'][aria-pressed='false'] span:first-child,
+[data-testid='constellation-depth'][aria-pressed='true'] span:last-child {
+  background: var(--accent);
+  color: white;
+}
+aside .choices {
+  margin-top: 12px;
+  gap: 4px;
+}
+aside .choices button {
+  font-size: 14px;
+  padding: 4px 8px;
+}
+#inset small {
+  width: auto;
+  text-align: center;
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  #controls .row.layers:has(input[type='checkbox']) {
+    display: flex;
+    gap: 4px;
+  }
+  #controls .row.layers label {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  #modes:has([data-testid='galaxy-milky']) {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  #modes [data-testid='famous-compare'] {
-    grid-column: span 2;
+  #modes:has([data-testid='galaxy-milky']) button {
+    padding: 5px;
   }
+
+  #inset canvas {
+    width: 78px;
+    margin: auto;
+  }
+  #controls .choices button {
+    padding: 5px 8px;
+  }
+  #controls [data-testid^='planet-'] {
+    min-width: 38px;
+  }
+  #controls label:has([data-testid='eclipse']) {
+    flex-basis: 100%;
+  }
+}
+#hint {
+  text-shadow:
+    0 1px 3px #000,
+    0 0 5px #000;
+}
+#controls .row.layers label:has(:checked) {
+  background: #f8efe5;
+  color: #763125;
 }

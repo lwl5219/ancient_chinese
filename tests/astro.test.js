@@ -24,6 +24,14 @@ test('天文馆的 3D 模块、样式与许可都在本地', () => {
   for (const file of [
     'index.html',
     'app.js',
+    'ui.js',
+    'gallery.js',
+    'quiz.js',
+    'moons.js',
+    'orbit.js',
+    'eclipses.js',
+    'spacecraft.js',
+    'universe.js',
     'assets.js',
     'materials.js',
     'atlas.css',
@@ -38,17 +46,8 @@ test('天文馆的 3D 模块、样式与许可都在本地', () => {
   ]) {
     const src = read('www/astro/' + file);
     assert.ok(src.length > 100);
-    const local =
-      file === 'index.html'
-        ? src
-            .replace(
-              '<a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>',
-              '',
-            )
-            .replace('<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>', '')
-        : src;
     assert.doesNotMatch(
-      local,
+      src,
       /(?:src=|href=|from\s*|import\s*\(?|url\s*\()\s*['"]?(?:https?:)?\/\//i,
     );
   }
@@ -112,7 +111,7 @@ test('行星、月相和题库数据', async () => {
     '下弦月',
     '残月',
   ]);
-  assert.ok(quiz.length >= 18);
+  assert.ok(quiz.length >= 26);
   for (const [question, options, answer, note] of quiz) {
     assert.ok(question && note && Number.isInteger(answer) && options[answer]);
     assert.equal(new Set(options).size, 3);
@@ -230,7 +229,7 @@ test('小天体、卫星、矮行星与两座带区观察台', async () => {
   assert.match(bodies[14].spin, /3\.9/);
   assert.match(bodies[15].facts.join(''), /甲烷冰/);
   const comet = bodies[16];
-  assert.deepEqual([comet.perihelion, comet.aphelion, comet.period], [0.59, 35.1, 75.5]);
+  assert.deepEqual([comet.perihelion, comet.aphelion, comet.period], [0.586, 35.1, 75.5]);
   assert.match(comet.facts.join(''), /离子尾.*尘埃尾.*2061/);
   for (const [key, inner, outer, width, ids] of [
     ['main', 2.2, 3.2, 1, [11, 13]],
@@ -249,7 +248,7 @@ test('小天体、卫星、矮行星与两座带区观察台', async () => {
   assert.match(belts.kuiper.facts.join(''), /3∶2/);
 });
 
-test('名星与星座的成员、轨道与三级等比例尺', async () => {
+test('名星与星座的成员、轨道与四级等比例尺', async () => {
   const { famousStars: stars, systems, scales } = await import('../www/astro/data.js');
   for (const obj of Object.values(stars)) {
     assert.ok(obj.radius > 0 && obj.ratio && Number.isFinite(obj.distance), obj.name);
@@ -276,6 +275,7 @@ test('名星与星座的成员、轨道与三级等比例尺', async () => {
     ['earth', 'jupiter', 'proxima', 'sun'],
     ['sun', 'siriusA', 'arcturus'],
     ['arcturus', 'betelgeuse'],
+    ['betelgeuse', 'stephenson218'],
   ]);
   for (const step of scales)
     for (const [i, k] of step.entries())
@@ -318,8 +318,30 @@ test('恒星一生、三种史瓦西视界与银河尺度一致', async () => {
 });
 
 test('进阶题的每个场景都有对应的观测对象', async () => {
-  const { quiz, systems, bodies, belts, stars } = await import('../www/astro/data.js');
+  const { quiz, systems, bodies, belts, stars, moonByKey, nebulae, constellations } = await import(
+    '../www/astro/data.js'
+  );
   const scenes = new Set(quiz.map((q) => q[4]));
+  for (const key of [
+    'ganymede',
+    'io',
+    'europa',
+    'enceladus',
+    'oort',
+    'voyager',
+    'lunar',
+    'annular',
+    'dipper',
+    'orion',
+    'stephenson218',
+    'trappist',
+    'crab',
+    'pillars',
+    'laniakea',
+    'timeline',
+    'jwst',
+  ])
+    assert.ok(scenes.has(key), key);
   for (const key of ['alpha', 'sirius', 'main', 'kuiper', 'm87', 11, 13, 14, 16])
     assert.ok(scenes.has(key));
   for (const key of scenes)
@@ -327,9 +349,307 @@ test('进阶题的每个场景都有对应的观测对象', async () => {
       bodies[key] ||
         systems[key] ||
         belts[key] ||
-        ['g', 'm87'].includes(key) ||
+        moonByKey[key] ||
+        nebulae[key] ||
+        constellations[key] ||
+        [
+          'g',
+          'm87',
+          'oort',
+          'voyager',
+          'lunar',
+          'annular',
+          'stephenson218',
+          'trappist',
+          'laniakea',
+          'timeline',
+          'jwst',
+        ].includes(key) ||
         (/^s\d+$/.test(key) && stars[key.slice(1)]),
       String(key),
     );
   assert.equal(new Set(quiz.map((q) => q[0])).size, quiz.length);
+});
+
+test('离线策略允许本地模块和指定的 import map', () => {
+  const html = read('www/astro/index.html');
+  const hash = require('node:crypto')
+    .createHash('sha256')
+    .update(html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1])
+    .digest('base64');
+  assert.ok(html.includes("script-src 'self' 'sha256-" + hash + "'"));
+  assert.match(html, /default-src 'self'/);
+  assert.match(html, /object-src 'none'/);
+  for (const f of fs.readdirSync(path.join(__dirname, '../www/astro'))) {
+    if (/\.(html|css|js)$/.test(f)) assert.doesNotMatch(read('www/astro/' + f), /https?:\/\//, f);
+  }
+});
+test('八个卫星系的平均半径、轨道和地貌', async () => {
+  const { moons, bodies, moonByKey } = await import('../www/astro/data.js');
+  const { models, maps } = await import('../www/astro/assets.js');
+  assert.ok(models.includes('phobos'));
+  for (const name of [
+    'io',
+    'europa',
+    'ganymede',
+    'callisto',
+    'moon',
+    'moon_normal',
+    'charon',
+    'titan',
+  ])
+    assert.ok(maps.includes(name));
+  const systems = {
+    3: { moon: 1737.5 },
+    4: { phobos: 11.1, deimos: 6.2 },
+    5: { io: 1821.6, europa: 1560.8, ganymede: 2634.1, callisto: 2410.3 },
+    6: { titan: 2574.7, enceladus: 252.1 },
+    7: { titania: 788.4, miranda: 235.8 },
+    8: { triton: 1353.4 },
+    9: { charon: 606 },
+    14: { hiiaka: 160, namaka: 85 },
+  };
+  assert.equal(Object.keys(moonByKey).length, 15);
+  for (const [host, list] of Object.entries(systems)) {
+    assert.deepEqual(Object.fromEntries(moons[host].map((m) => [m.key, m.radius])), list);
+    for (const m of moons[host]) {
+      assert.equal(m.host, +host);
+      assert.equal(moonByKey[m.key], m);
+      assert.equal(m.diameter, 2 * m.radius);
+      assert.ok(
+        m.period > 0 && m.distance > bodies[host].radius + m.radius && m.facts[0].length > 15,
+      );
+    }
+  }
+  for (const [key, fact] of Object.entries({
+    phobos: '斯蒂克尼',
+    io: '潮汐',
+    europa: '咸水',
+    ganymede: '磁场',
+    titan: '甲烷',
+    enceladus: '水冰',
+    miranda: '断崖',
+    triton: '逆行',
+    charon: '共同质心',
+  }))
+    assert.ok(moonByKey[key].facts.join('').includes(fact));
+});
+
+test('哈雷彗星轨道的焦点、轨道面、逆行与开普勒方程', async () => {
+  const { halleyPosition, eccentricAnomaly } = await import('../www/astro/orbit.js');
+  const { bodies } = await import('../www/astro/data.js');
+  const { perihelion: q, aphelion: Q, inclination } = bodies[16];
+  const e = (Q - q) / (Q + q);
+  assert.equal(+e.toFixed(3), 0.967);
+  assert.ok(q < bodies[2].au && Q > bodies[8].au);
+  const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, a + ' ≠ ' + b);
+  close(halleyPosition(0)[0], q);
+  close(halleyPosition(Math.PI)[0], -Q);
+  for (let i = -100; i <= 100; i++) {
+    const M = (i * Math.PI) / 100,
+      E = eccentricAnomaly(M);
+    close(E - e * Math.sin(E), M);
+    const [x, y, z] = halleyPosition(E);
+    close(Math.hypot(x, y, z) + Math.hypot(x + Q - q, y, z), Q + q);
+    close(
+      y * Math.cos((inclination * Math.PI) / 180) + z * Math.sin((inclination * Math.PI) / 180),
+      0,
+    );
+  }
+  assert.ok(halleyPosition(0.001)[2] > 0);
+});
+
+test('边界、星座、深空与宇宙演化的尺度', async () => {
+  const { oort, voyager, constellations, famousStars, nebulae, ladder, timeline, observatories } =
+    await import('../www/astro/data.js');
+  assert.deepEqual([oort.inner, oort.outer, oort.diameter], [2000, 100000, 200000]);
+  assert.equal(+(oort.diameter / 63241).toFixed(2), 3.16);
+  assert.deepEqual(
+    [voyager.boom, voyager.dish, voyager.heliopause, voyager.minimumAU],
+    [13, 3.7, 121, 166],
+  );
+  const { dipper, orion, summer } = constellations;
+  const [dubhe, merak] = dipper.stars,
+    polaris = dipper.stars[7];
+  assert.equal(polaris.distance, 433);
+  for (const axis of ['x', 'y'])
+    assert.ok(Math.abs(polaris[axis] - dubhe[axis] - 5 * (dubhe[axis] - merak[axis])) < 1e-8);
+  assert.deepEqual(
+    summer.stars.map((s) => s.distance),
+    [25, 16.7, 2600],
+  );
+  assert.equal(orion.stars.find((s) => s.name === 'M42').diameter, 24);
+  for (const chart of Object.values(constellations)) {
+    for (const index of chart.paths.flat()) assert.ok(chart.stars[index]);
+    for (const s of chart.stars)
+      assert.ok(s.distance > 0 && s.radius > 0 && s.radius * 2 === s.diameter);
+  }
+  assert.equal(famousStars.stephenson218.diameter, 3e9);
+  assert.equal(nebulae.crab.diameter, 11);
+  assert.match(nebulae.crab.note, /1054.*北宋.*30/);
+  assert.match(nebulae.pillars.height, /4–5/);
+  assert.deepEqual(
+    ladder.slice(-4).map((r) => r.au / 63241),
+    [1e7, 5.2e8, 2e9, 93e9],
+  );
+  assert.deepEqual(
+    timeline.map((e) => e.time),
+    ['0', '38 万年', '2 亿年', '约 130 亿年前', '约 46 亿年前', '138 亿年'],
+  );
+  assert.equal(observatories.jwst.distance, 1500000);
+  assert.deepEqual(observatories.stations.craft, [
+    ['天宫', 37, 55],
+    ['国际空间站', 73, 109],
+  ]);
+});
+test('TRAPPIST-1 的七颗类地行星按距离排列，半径与地球倍数相符', async () => {
+  const { trappist, bodies } = await import('../www/astro/data.js');
+  assert.equal(trappist.radius, 84180);
+  assert.equal(trappist.diameter, 168360);
+  assert.equal(trappist.planets.map((p) => p.key).join(''), 'bcdefgh');
+  assert.equal(
+    trappist.planets
+      .filter((p) => p.habitable)
+      .map((p) => p.key)
+      .join(''),
+    'efg',
+  );
+  for (const [i, p] of trappist.planets.entries()) {
+    assert.equal(Math.round(bodies[3].radius * p.ratio), p.radius);
+    assert.equal(p.diameter, 2 * p.radius);
+    if (i)
+      assert.ok(p.period > trappist.planets[i - 1].period && p.au > trappist.planets[i - 1].au);
+  }
+});
+
+// Exercise the actual Three scene builders without a GPU. Only the browser
+// canvas and image decoding are replaced. GLBs still go through GLTFLoader.
+test('逐题创建 Three 场景，核对韦布分段镜、本影锥、火卫一网格与黑洞程序', async (t) => {
+  const { registerHooks } = require('node:module');
+  const { pathToFileURL } = require('node:url');
+  const base = path.join(__dirname, '../www/astro');
+  const three = pathToFileURL(path.join(base, '../shared/three/three.module.js')).href;
+  const hooks = registerHooks({
+    resolve(spec, context, next) {
+      return spec === 'three' ? { url: three, shortCircuit: true } : next(spec, context);
+    },
+  });
+  const ctx = {
+    createRadialGradient: () => ({ addColorStop() {} }),
+    fillRect() {},
+    putImageData() {},
+    createImageData: (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) }),
+  };
+  const el = {
+    style: {},
+    classList: { add() {} },
+    addEventListener() {},
+    append() {},
+    replaceChildren() {},
+    getContext: (id) => (id === '2d' ? ctx : null),
+  };
+  el.parentElement = el;
+  const globals = {
+    document: { querySelector: () => el, createElement: () => ({ ...el }) },
+    location: { search: '' },
+    ResizeObserver: class {
+      observe() {}
+    },
+    matchMedia: () => ({ matches: true }),
+  };
+  for (const [key, value] of Object.entries(globals)) globalThis[key] = value;
+  t.after(() => {
+    hooks.deregister();
+    for (const k of Object.keys(globals)) delete globalThis[k];
+  });
+  const T = await import(three);
+  t.mock.method(T.TextureLoader.prototype, 'load', function (file, done) {
+    const texture = new T.Texture();
+    texture.image = {};
+    done(texture);
+    return texture;
+  });
+  const { GLTFLoader } = await import('../www/astro/vendor/loaders/GLTFLoader.js');
+  t.mock.method(GLTFLoader.prototype, 'loadAsync', function (file) {
+    const bytes = fs.readFileSync(path.join(base, file));
+    return this.parseAsync(Uint8Array.from(bytes).buffer, '');
+  });
+  const view = await import('../www/astro/view.js');
+  const { quizScene } = await import('../www/astro/quiz.js');
+  const { quiz, moonByKey, moons } = await import('../www/astro/data.js');
+  const { detail, earthSystem } = await import('../www/astro/models.js');
+  const { moonCloseup } = await import('../www/astro/moons.js');
+  const { solarPreview } = await import('../www/astro/eclipses.js');
+  const objects = () => {
+    const all = [];
+    view.world.traverse((o) => all.push(o));
+    return all;
+  };
+  const settle = async () => {
+    await new Promise((resolve) => setImmediate(resolve));
+  };
+  for (const scene of new Set(quiz.map((q) => q[4]))) {
+    const previous = view.world;
+    quizScene(scene);
+    await settle();
+    assert.notEqual(view.world, previous, scene);
+    assert.ok(
+      objects().some((o) => o.geometry?.attributes.position?.count > 0),
+      String(scene),
+    );
+    if (scene === 'jwst') {
+      assert.equal(
+        objects().filter(
+          (o) => o.name === 'primary-segment' && o.geometry.parameters.radialSegments === 6,
+        ).length,
+        18,
+      );
+      assert.equal(objects().filter((o) => o.name === 'sunshield-layer').length, 5);
+    }
+    if (scene === 'm87') {
+      const fragment = objects().find((o) => o.material?.uniforms?.plasma).material.fragmentShader;
+      assert.match(fragment, /acceleration\(u\)/);
+      assert.match(fragment, /skyLight\(cos\(angle\)/);
+      assert.doesNotMatch(fragment, /abs\(impact-critical\)/);
+    }
+  }
+  for (const host of Object.keys(moons)) {
+    const toggle = detail(+host);
+    await settle();
+    assert.ok(objects().filter((o) => o.isLine).length >= moons[host].length);
+    toggle(false);
+    toggle(true);
+  }
+  for (const m of Object.values(moonByKey)) {
+    moonCloseup(m);
+    await settle();
+    assert.ok(
+      objects().some((o) => o.isMesh && o.geometry.attributes.position?.count > 1000),
+      m.key,
+    );
+  }
+  const preview = {
+    ...ctx,
+    translate() {},
+    save() {},
+    restore() {},
+    beginPath() {},
+    arc() {},
+    stroke() {},
+    moveTo() {},
+    lineTo() {},
+    rotate() {},
+    clearRect() {},
+    fill() {},
+  };
+  for (const annular of [false, true]) {
+    earthSystem({ mode: 'solar', angle: 0, annular }, null, () => {});
+    const cones = objects().filter(
+      (o) => o.geometry?.type === 'CylinderGeometry' && o.material.isShaderMaterial,
+    );
+    assert.equal(cones.length, annular ? 3 : 2);
+    assert.ok(cones.every((c) => c.material.transparent));
+    assert.match(solarPreview(preview, 0, annular), annular ? /金环/ : /日冕/);
+    assert.equal(solarPreview(preview, 30, annular), '太阳');
+  }
 });

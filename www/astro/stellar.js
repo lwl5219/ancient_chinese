@@ -51,7 +51,7 @@ function blackHole(state) {
       transparent: true,
       depthWrite: false,
       uniforms,
-      defines: { STEPS: compact ? 41 : 108 },
+      defines: { STEPS: compact ? 84 : 156 },
       vertexShader: `
       varying vec3 ray;
       void main(){
@@ -66,20 +66,37 @@ function blackHole(state) {
       const float PI=3.14159265, critical=2.598076;
       const vec3 axis=vec3(.099504,.995037,0.);
       vec3 disk(float r,vec3 pos,float spin){
-        float x=(r-2.94)/9.6;
-        float v=log(r/3.)*.64;
-        float omega=pow(3./r,1.5);
+        float x=(r-3.)/10.;
+        float v=log(r/3.)*.63;
         float a=atan(pos.z,pos.x)/6.283185;
-        // Separate angular velocities keep the shear bounded over long runs.
-        vec3 eddy=textureLod(plasma,vec2(a+.018*time-.29*v,v),.85).rgb;
-        vec3 flow=textureLod(plasma,vec2(2.*a+.059*time-.54*v,v+.034*eddy.r),.8).rgb;
-        float density=.51+.32*eddy.b+.43*eddy.r+.31*flow.r+.56*flow.g;
-        float heat=smoothstep(0.,.046,x)*(1.-smoothstep(.18,1.,x))*omega*exp(-1.5*x);
-        float doppler=1./(1.-.44*spin*sqrt(3./r));
-        float temperature=clamp(.71+.49*spin-1.45*x+.09*eddy.r,0.,1.);
-        vec3 tint=mix(vec3(1.,.132,.018),vec3(1.,.69,.37),temperature);
-        return tint*heat*density*density*pow(doppler,2.35)*1.86*
-          mix(vec3(1.),vec3(1.28,.84,.67),warmth);
+        // Integer winding counts keep the azimuth periodic. Differential
+        // motion between octaves avoids unbounded winding of the map.
+        vec3 eddy=textureLod(plasma,vec2(a-.024*time-.54*v,v),.45).rgb;
+        vec3 flow=textureLod(plasma,vec2(3.*a-.11*time-.86*v,v+.025*eddy.r),.45).rgb;
+        float strands=sin(318.*v+6.*flow.b+5.*eddy.r);
+        float density=.57+.68*eddy.b+.82*eddy.r+.39*flow.r+.66*flow.g+.12*strands;
+        float heat=smoothstep(-.075,.038,x)*(1.-smoothstep(.23,1.,x))*pow(3./r,2.18);
+        // Frequency shift for circular Schwarzschild emitters, rs=1.
+        // spin = Lz/E. Specific intensity transforms with the cube of g.
+        float g=sqrt(1.-1.5/r)/(1.-spin/sqrt(2.*r*r*r));
+        float temperature=clamp(.47+1.18*(g-.79)-1.62*x+.21*eddy.r,0.,1.);
+        vec3 tint=mix(vec3(1.,.087,.012),vec3(1.,.62,.245),temperature);
+        tint=mix(tint,vec3(.81,.92,1.),smoothstep(.76,1.,temperature));
+        return tint*heat*density*density*g*g*g*1.87*
+          mix(vec3(1.),vec3(1.28,.76,.56),warmth);
+      }
+      // Sample the celestial sphere only along escaped, deflected rays.
+      // A 3D grid gives the fine stars no equirectangular pole or UV seam.
+      vec3 skyLight(vec3 d){
+        vec2 uv=vec2(atan(d.z,d.x)/6.283185+.5,asin(clamp(d.y,-1.,1.))/PI+.5);
+        vec3 field=textureLod(sky,uv,1.).rgb;
+        vec3 p=d*98.,cell=floor(p);
+        vec3 hash=fract(cell*.1031);
+        hash+=dot(hash,hash.yzx+33.33);
+        float seed=fract((hash.x+hash.y)*hash.z);
+        vec3 delta=fract(p)-.5;
+        float star=smoothstep(.9,1.,seed)*exp(-dot(delta,delta)*60.);
+        return vec3(.004,.006,.012)+field*.065+.53*star*mix(vec3(1.,.74,.54),vec3(.6,.81,1.),fract(seed*72.));
       }
       // Approximate optically thin outflow outside the shadow. Project the
       // sightline onto the jet axis to find its closest approach to the spine.
@@ -89,11 +106,11 @@ function blackHole(state) {
         float along=dot(z*axis-origin,d);
         float h=abs(z);
         if(along<0. || h>14.)return vec3(0.);
-        float w=.11+.052*h;
+        float w=.14+.071*h;
         float r=length(origin+along*d-z*axis)/w;
         float flow=textureLod(plasma,vec2(r*.17,h*.16-time*.79),1.).g;
         float knot=pow(.5+.5*sin(4.2*h-time*11.+flow*2.),6.);
-        float beam=exp(-r*r*4.)*(1.+knot+flow)+.39*exp(-r*r*.48)*flow;
+        float beam=exp(-r*r*5.)*(1.4+knot+flow)+.66*exp(-r*r*.48)*(.24+flow+knot*.4);
         float fade=smoothstep(1.7,3.5,h)*(1.-smoothstep(6.,14.,h));
         float boost=1./(1.+.58*c*sign(z));
         return mix(vec3(.64,1.5,2.9),vec3(.08,.39,1.9),smoothstep(2.,8.,h))
@@ -111,47 +128,47 @@ function blackHole(state) {
         float hit=mod(atan(-dot(er,axis),dot(et,axis)),PI);
         vec3 node=er*cos(hit)+et*sin(hit);
         float spin=dot(cross(er,et),axis)*impact;
-        float h=8.7/float(STEPS);
-        float phi=0.,visibility=1.,ringVisibility=1.;
+        float h=12.6/float(STEPS);
+        float phi=0.,visibility=1.;
         vec3 col=vec3(0.);
         for(int i=0;i<STEPS;i++){
-          // Velocity Verlet integration of u'' + u = 3u²/2.
+          // Fourth-order integration of u'' + u = 3u²/2. Small
+          // phase error is important near the unstable photon orbit.
           float prev=u;
-          du+=.5*h*acceleration(u);
-          u+=h*du;
-          du+=.5*h*acceleration(u);
+          float k1=acceleration(u);
+          float k2=acceleration(u+.5*h*du);
+          float k3=acceleration(u+.5*h*du+.25*h*h*k1);
+          float k4=acceleration(u+h*du+.5*h*h*k2);
+          u+=h*du+h*h*(k1+k2+k3)/6.;
+          du+=h*(k1+2.*k2+2.*k3+k4)/6.;
           phi+=h;
+          // Optically thin hot plasma near r=1.5. Long grazing paths
+          // accumulate light over successive turns, even behind the disk.
+          float residence=abs(.5*(prev+u)-2./3.);
+          float emission=(1.-smoothstep(.016,.1,residence))*(1.-smoothstep(.016,.083,abs(du)));
+          float shift=clamp(.5+.19*spin,0.,1.);
+          vec3 color=mix(vec3(.82,.25,.06),vec3(1.32,.98,.6),shift);
+          col+=visibility*color*emission*h*(.34+.89*shift);
           if(phi>=hit){
             float inv=mix(u,prev,(phi-hit)/h);
-            if(inv>.0798 && inv<.34){
-              col+=visibility*disk(1./inv,node,clamp(spin*inv,-1.,1.));
+            if(inv>1./13. && inv<.445){
+              col+=visibility*disk(1./inv,node,spin);
               // Fade the optical depth with the emissivity. A hard cutoff
               // in the front disk would slice through its secondary image.
-              float column=smoothstep(.0798,.116,inv)*(1.-smoothstep(.307,.34,inv));
+              float column=smoothstep(1./13.,.131,inv)*(1.-smoothstep(.31,.445,inv))*.87;
               visibility*=1.-column;
-              // Only crossings on the inward leg are in front of the
-              // photon orbit. Secondary images lie behind its thin rim.
-              if(du>0.) ringVisibility=visibility;
             }
             hit+=PI;
             node=-node;
           }
           if(u>=1. || u<=0.)break;
         }
-        float edge=abs(impact-critical);
-        float beam=clamp(.95+.15*spin,.5,1.45);
-        col+=vec3(1.,.61,.29)*ringVisibility*beam*(2.9*exp(-edge/min(.038,.009+.39*pixel))+.27*exp(-edge*12.));
         if(u<=0.){
           float angle=phi-u/du;
-          vec3 farRay=cos(angle)*er+sin(angle)*et;
-          vec2 uv=vec2(atan(farRay.z,farRay.x)/6.283185+.5,asin(clamp(farRay.y,-1.,1.))/PI+.5);
-          col+=textureLod(sky,uv,2.).rgb*.17*visibility;
+          col+=skyLight(cos(angle)*er+sin(angle)*et)*visibility;
         }
-        float alpha=u>0.?1.:max(1.-visibility,max(1.-smoothstep(0.,1.3,edge),min(1.,col.r*4.)));
         if(jet>.001){
-          vec3 light=outflow(d,er*R)*jet*smoothstep(critical,critical+.45,impact);
-          col+=light;
-          alpha=max(alpha,clamp(light.b*3.,0.,1.));
+          col+=outflow(d,er*R)*jet*smoothstep(critical,critical+.45,impact);
         }
         // A face-on ruler, independent of the lensed photon ring.
         if(guide>.001){
@@ -161,13 +178,13 @@ function blackHole(state) {
           float orbit=1.-smoothstep(.2*width,1.45*width,abs(r-30./128.));
           col+=guide*(horizon*vec3(1.,.57,.18)+orbit*vec3(.15,.84,1.));
         }
-        gl_FragColor=vec4(col,alpha);
+        gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
     }),
   );
-  limitZoom(1.25);
+  limitZoom(1.8);
   return (t, dt) => {
     const blend = (key, value) => {
       const u = uniforms[key];
@@ -490,7 +507,7 @@ export function stellar(id, inspect, state = {}) {
   let animate;
   setup(
     (aspect) =>
-      vec(0, id === 1 ? 0.44 : id === 11 ? 0.094 : 0.07, 1)
+      vec(0, id === 1 ? 0.44 : id === 11 ? 0.138 : 0.07, 1)
         .normalize()
         .multiplyScalar(
           id === 5
