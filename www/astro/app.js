@@ -1,0 +1,762 @@
+import {
+  bodies,
+  planets,
+  regions,
+  stars,
+  tracks,
+  galaxy,
+  ladder,
+  quiz,
+  lunarDays,
+  moonPhase,
+} from './data.js';
+import { solar, detail, outer, compare, stellar, milky, earthSystem } from './models.js';
+import { reset, zoom, rad } from './view.js';
+import { surface, colors } from './textures.js';
+
+const $ = (q) => document.querySelector(q);
+const aside = $('aside'),
+  extra = $('#extra'),
+  controls = $('#controls'),
+  modes = $('#modes'),
+  layout = $('#layout');
+const icons = {
+  solar:
+    '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="11" ry="4" transform="rotate(-35 12 12)"/>',
+  stars:
+    '<path d="M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3ZM19 2V8M16 5H22M19 17V21M17 19H21"/>',
+  galaxy:
+    '<path d="M3 17C-2 5 20 0 19 10C18 17 5 18 8 12C10 7 24 7 21 15Q18 23 7 21"/><circle cx="12" cy="12" r="1"/>',
+  moon: '<path d="M19 16A10 10 0 0 1 8 3A10 10 0 1 0 19 16ZM17 3V11M13 7H21"/>',
+  quiz: '<path d="M6 3H18V8A6 6 0 0 1 6 8ZM6 5H2Q2 12 7 12M18 5H22Q22 12 17 12M12 14V20M7 21H17"/>',
+  list: '<path d="M8 5H22M8 12H22M8 19H22M2 5H3M2 12H3M2 19H3"/>',
+  reset: '<path d="M3 4V10H9M3 10A9 9 0 1 1 5 18"/>',
+  size: '<circle cx="7" cy="12" r="5"/><circle cx="18" cy="14" r="3"/>',
+  ruler: '<path d="M2 6H22V18H2ZM7 6V12M12 6V10M17 6V12"/>',
+  play: '<path fill="currentColor" d="M6 4L19 12L6 20Z"/>',
+  pause: '<path stroke-width="4" d="M8 5V19M16 5V19"/>',
+};
+const icon = (id) =>
+  `<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true">${icons[id]}</svg>`;
+function button(parent, title, click, active = false, id = '') {
+  const el = document.createElement('button');
+  el.innerHTML = title;
+  el.onclick = click;
+  el.classList.toggle('active', active);
+  if (id) el.dataset.testid = id;
+  parent.append(el);
+  return el;
+}
+function row(parent, cls = 'row') {
+  const el = document.createElement('div');
+  el.className = cls;
+  parent.append(el);
+  return el;
+}
+function slider(parent, id, title, min, max, value, change, step = 1) {
+  const el = document.createElement('label');
+  el.innerHTML =
+    title +
+    `<input data-testid="${id}" aria-label="${title}" type="range" min="${min}" max="${max}" step="${step}" value="${value}">`;
+  parent.append(el);
+  el.lastChild.oninput = (e) => change(+e.target.value);
+  return el.lastChild;
+}
+const fmt = (n) => n.toLocaleString('en-US', { maximumSignificantDigits: 8 });
+const steps = ['solar', 'stars', 'galaxy', 'moon', 'quiz'];
+let tab, mode, selected, go;
+const sim = { play: true, speed: 1, main: true, oort: false, kuiper: true, orbits: true, labels: true };
+const mw = { play: true, labels: true };
+const moon = { play: false, mode: 'phase', angle: 90 };
+let massive = false,
+  stage = 2,
+  ending = 10;
+function clear() {
+  for (const el of [aside, modes, extra, controls]) el.replaceChildren();
+  layout.hidden = false;
+  layout.className = '';
+  $('#inset').hidden = true;
+  $('#stamp').innerHTML = '';
+}
+function stamp(text) {
+  $('#stamp').innerHTML = '<i></i>' + text;
+}
+function resetButton() {
+  button(modes, icon('reset') + '重置视角', reset, false, 'reset').className = 'reset';
+}
+function player(parent, state, yes = '暂停', no = '播放') {
+  const b = button(
+    parent,
+    '',
+    () => {
+      state.play = !state.play;
+      paint();
+    },
+    false,
+    'play',
+  );
+  function paint() {
+    b.innerHTML = state.play ? icon('pause') + yes : icon('play') + no;
+  }
+  b.className = 'primary';
+  paint();
+  return paint;
+}
+function dataCard(parent, heading, pairs, notes) {
+  parent.innerHTML =
+    '<h2>' +
+    heading +
+    '</h2><dl>' +
+    pairs.map(([k, v]) => '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>').join('') +
+    '</dl>' +
+    notes.map((t) => '<p>' + t + '</p>').join('');
+}
+function structure(id) {
+  const layers = !id
+    ? ['光球', '对流区', '辐射区', '核心']
+    : [5, 6].includes(id)
+      ? ['云层与大气', '分子氢和氦', '金属氢层', '岩冰混合核']
+      : [7, 8].includes(id)
+        ? ['氢氦大气', '富水、氨和甲烷的深层', '岩质核']
+        : [9, 11, 12].includes(id)
+          ? ['冰与岩石外壳', '富冰层', '岩质内核']
+          : id === 3
+            ? ['地壳', '地幔', '液态外核', '固态内核']
+            : ['岩石外壳', '地幔', '金属核'];
+  const palette = [7, 8, 9, 11, 12].includes(id)
+    ? ['#417c92', '#83beca', '#895942']
+    : [colors[id], '#b2623d', '#ed9e4c', '#ffe198'];
+  return `<section class="structure"><h3>内部结构 <small>由外向内 · 示意</small></h3>
+    <div><svg viewBox="0 0 110 110" aria-hidden="true">
+    <defs><radialGradient id="shade" cx=".35" cy=".24" r=".8"><stop stop-color="white" stop-opacity=".42"/><stop offset=".55" stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="#311a12" stop-opacity=".56"/></radialGradient></defs>
+    ${layers.map((_, i) => `<circle cx="55" cy="55" r="${[52, 44, 27, 13][i]}" fill="${palette[i]}" stroke="#fff7e6" stroke-width=".8"/>`).join('')}
+    <path d="M55 3A52 52 0 1 0 107 55H55Z" fill="${colors[id]}"/>
+    <circle cx="55" cy="55" r="52" fill="url(#shade)"/></svg>
+    <ol>${layers.map((name, i) => `<li style="--tone:${palette[i]}">${name}</li>`).join('')}</ol></div></section>`;
+}
+function bodyCard(id) {
+  const b = bodies[id],
+    t = Math.round(b.au * 499);
+  const time =
+    (t >= 3600 ? Math.floor(t / 3600) + ' 小时 ' : '') +
+    Math.floor((t % 3600) / 60) +
+    ' 分 ' +
+    (t % 60) +
+    ' 秒';
+  const [mass, power] = b.mass.toExponential().split('e');
+  const pairs = [
+    ['赤道直径', fmt(b.equator) + ' km · 地球的 ' + +(b.equator / 12756).toPrecision(3) + ' 倍'],
+    ['平均直径', fmt(b.diameter) + ' km'],
+    ['质量', mass + ' × 10<sup>' + (+power + 24) + '</sup> kg'],
+    ['平均密度', b.density.toFixed(3) + ' g/cm³'],
+  ];
+  if (id)
+    pairs.push(
+      ['平均距日', b.au + ' AU · ' + +(b.au * 1.496).toPrecision(4) + ' 亿公里'],
+      ['光行时间', time],
+      [
+        id === 10 ? '绕地周期' : '绕日周期',
+        id === 10 ? '27.3 天' : b.period < 1 ? Math.round(b.period * 365.25) + ' 天' : b.period + ' 年',
+      ],
+    );
+  else pairs.push(['平均距日', '0 AU · 光的起点'], ['绕银心周期', '约 2.3 亿年']);
+  if (id)
+    pairs.push(
+      [id === 10 ? '绕地偏心率' : '轨道偏心率', b.eccentricity.toFixed(id === 11 ? 4 : 3)],
+      ['轨道倾角', b.inclination + '°'],
+    );
+  pairs.push(
+    ['自转周期', b.spin],
+    ['轴倾角', b.tilt == null ? '尚未确定' : b.tilt + '°'],
+    [id ? '已知卫星' : '行星', id ? b.moons + (id === 6 ? '' : ' 颗') : b.moons],
+    ['温度', b.temp + ' ℃'],
+  );
+  dataCard(aside, b.name + ([9, 11, 12].includes(id) ? ' · 矮行星' : ''), pairs, b.facts);
+  aside.querySelector('dl').insertAdjacentHTML('beforebegin', structure(id));
+}
+function showRegion(data) {
+  aside.innerHTML = '<h2>' + data[0] + '</h2><strong>' + data[1] + '</strong><p>' + data[2] + '</p>';
+}
+function solarMenu() {
+  aside.innerHTML = '<h2>' + icon('list') + '结构导航</h2>';
+  const items = [
+    ['中心恒星', 0],
+    ['内太阳系 · 岩质行星', 1, 2, 3, 4],
+    ['主小行星带', 'main', 11],
+    ['外太阳系 · 巨行星', 5, 6, 7, 8],
+    ['柯伊伯带与矮行星', 'kuiper', 9, 12],
+    ['太阳系边界', 'edge', 'cloud'],
+  ];
+  for (const [heading, ...ids] of items) {
+    const group = row(aside, 'navgroup');
+    group.innerHTML = '<h3>' + heading + '</h3>';
+    const r = row(group);
+    ids.forEach((id) => {
+      const b = bodies[id];
+      const thumb = b
+        ? `<i class="planet p${id}" style="--tone:${colors[id]}"></i>`
+        : `<i class="planet ${id}"></i>`;
+      button(r, thumb + (b ? b.name : regions[id][0]), () => inspect(id), false, 'body-' + id);
+    });
+  }
+}
+function inspect(id) {
+  if (innerWidth <= 800) layout.scrollIntoView({ block: 'start' });
+  selected = id;
+  if (mode === 'compare') {
+    go(id);
+    bodyCard(id);
+    button(aside, '← 全部天体', () => solarPage('compare'));
+    return;
+  }
+  if (typeof id === 'number') {
+    go(id);
+    bodyCard(id);
+    aside.querySelector('h2').after(
+      button(
+        aside,
+        '3D 观察台 →',
+        () => {
+          solarPage('detail');
+          modes.scrollIntoView({ block: 'nearest' });
+        },
+        true,
+        'detail',
+      ),
+    );
+  } else {
+    if (['edge', 'cloud'].includes(id)) {
+      outer(id);
+      stamp(regions[id][0] + ' · 概念图');
+      controls.textContent = '边界位置和厚度为示意。拖动观察三维形状。';
+    } else {
+      sim[id] = true;
+      controls.querySelector('[data-testid=' + id + ']').checked = true;
+      go(id);
+    }
+    showRegion(regions[id]);
+  }
+  button(aside, '← 结构导航', () => solarPage('overview'), false, 'back');
+}
+function solarPage(page = 'overview') {
+  clear();
+  mode = page;
+  if (mode === 'detail') {
+    button(modes, '← 返回太阳系', () => solarPage(), false, 'back');
+    stamp(bodies[selected].name + ' · 3D 观察台');
+    detail(selected);
+    bodyCard(selected);
+    controls.textContent =
+      (selected === 5
+        ? '四颗伽利略卫星 · 点击名称跟随。卫星大小和轨道间距已调整。'
+        : selected === 6
+          ? '土卫六与多层冰环 · 卫星大小和轨道间距已调整。'
+          : '拖动可从两极观察。') +
+      (bodies[selected].tilt == null ? '' : ' 自转轴倾角约 ' + bodies[selected].tilt + '°。');
+    resetButton();
+    return;
+  }
+  for (const [key, title, svg] of [
+    ['overview', '太阳系全景', 'solar'],
+    ['compare', '3D 大小比一比', 'size'],
+    ['ruler', '距日距离标尺', 'ruler'],
+  ])
+    button(modes, icon(svg) + title, () => solarPage(key), page === key, key);
+  if (page === 'ruler') {
+    ruler();
+    return;
+  }
+  resetButton();
+  if (page === 'compare') {
+    layout.className = 'compare';
+    stamp('平均直径 · 等比例');
+    go = compare(inspect);
+    const list = () => {
+      aside.innerHTML = '<h2>平均直径 <small>km</small></h2>';
+      for (const { id, name, diameter } of [...bodies].sort((a, b) => b.diameter - a.diameter))
+        button(
+          aside,
+          `<i class="planet p${id}" style="--tone:${colors[id]}"></i>${name}<small>${diameter.toLocaleString('en-US')}</small>`,
+          () => inspect(id),
+        ).className = 'diameter';
+    };
+    list();
+    const presets = row(controls);
+    button(presets, '全部天体', () => {
+      reset();
+      list();
+    });
+    button(presets, '四颗巨行星', () => go(6, true), false, 'giants');
+    button(presets, '四颗岩质行星', () => go(2, true), false, 'rocky');
+    button(presets, '月球与矮行星', () => go(10, true), false, 'dwarfs');
+    row(controls, 'note').textContent =
+      '球体按真实直径排列，间隔已拉开，小圆圈标记过小的天体。点选名称放大。太阳直径约为地球的 109 倍。';
+    return;
+  }
+  solarMenu();
+  stamp('距离与大小不成比例');
+  go = solar(sim, inspect);
+  const r = row(controls);
+  player(r, sim);
+  const speed = slider(
+    r,
+    'speed',
+    '速度',
+    0.25,
+    8,
+    sim.speed,
+    (v) => {
+      sim.speed = v;
+      out.textContent = v + '×';
+    },
+    0.25,
+  );
+  const out = document.createElement('output');
+  speed.after(out);
+  out.textContent = sim.speed + '×';
+  const checks = row(controls);
+  for (const [k, title] of Object.entries({
+    orbits: '轨道线',
+    main: '小行星带',
+    kuiper: '柯伊伯带',
+    oort: '奥尔特云',
+    labels: '名称标签',
+  })) {
+    const l = document.createElement('label');
+    l.innerHTML = '<input type="checkbox" data-testid="' + k + '">' + title;
+    checks.append(l);
+    l.firstChild.checked = sim[k];
+    l.firstChild.onchange = (e) => {
+      sim[k] = e.target.checked;
+      if (k === 'oort') {
+        go(k);
+        scaleNote.hidden = !sim.oort;
+      }
+    };
+  }
+  const scaleNote = row(controls, 'note');
+  scaleNote.textContent = '奥尔特云是推测中的冰天体球壳，约 2,000 至 100,000 AU。图中距离大幅压缩。';
+  scaleNote.hidden = !sim.oort;
+  if (sim.oort) go('oort');
+}
+function ruler() {
+  layout.hidden = true;
+  const card = row(extra, 'panel ruler');
+  card.innerHTML =
+    '<h2>距日距离标尺 (AU)</h2><p>1 天文单位（AU）约为 1.496 亿公里。对数标尺每大格扩大 10 倍。</p>';
+  const switches = row(card),
+    plot = row(card, 'plot');
+  const points = [
+    ...planets.map((b) => [b.name, b.au]),
+    ['主小行星带', 2.1, 3.3],
+    ['柯伊伯带', 30, 50],
+    ['太阳风层顶', 120],
+    ['奥尔特云', 2000, 100000],
+    ['比邻星', 268000],
+  ].sort((a, b) => a[1] - b[1]);
+  function draw(log) {
+    switches.replaceChildren();
+    plot.replaceChildren();
+    for (const [v, t] of [
+      [true, '对数'],
+      [false, '线性'],
+    ])
+      button(switches, t, () => draw(v), v === log, v ? 'log' : 'linear');
+    const scale = (x) => (log ? ((Math.log10(x) + 1) / 7) * 100 : x / 3000);
+    const ticks = log ? [0.1, 1, 10, 100, 1000, 10000, 100000, 1e6] : [0, 1e5, 2e5, 3e5];
+    const axis = row(plot, 'axis');
+    for (const x of ticks)
+      axis.innerHTML +=
+        '<small style="left:' + scale(x) + '%">' + (x >= 1e4 ? x / 1e4 + '万' : x) + '</small>';
+    for (const [name, x, y] of points) {
+      const r = row(plot, 'measure');
+      r.innerHTML =
+        '<b>' +
+        name +
+        '</b><div><i style="left:' +
+        scale(x) +
+        '%;width:' +
+        (y ? scale(y) - scale(x) : 0) +
+        '%"></i></div><span>' +
+        x +
+        (y ? '–' + y : '') +
+        ' AU</span>';
+    }
+  }
+  draw(true);
+  row(card, 'note').textContent =
+    '比邻星距太阳约 4.24 光年。试试线性标尺，看看八大行星挤在多小的范围内。';
+}
+function starPage() {
+  clear();
+  for (const [flag, t] of [
+    [false, '太阳质量级恒星'],
+    [true, '大质量恒星 · 约 8 倍太阳质量以上'],
+  ])
+    button(
+      modes,
+      t,
+      () => {
+        massive = flag;
+        stage = flag ? 7 : 2;
+        starPage();
+      },
+      massive === flag,
+      flag ? 'massive' : 'sun-track',
+    );
+  resetButton();
+  const ids = massive ? [...tracks[1].slice(0, -1), ending] : tracks[0];
+  const chips = row(controls);
+  const show = (id) => {
+    stage = id;
+    const [name, mass, size, temp, time, density, note] = stars[id];
+    dataCard(
+      aside,
+      name,
+      [
+        ['质量', mass + ' M☉'],
+        ['尺度', size],
+        ['温度', temp + ' K'],
+        ['持续时间', time],
+      ],
+      [density, note],
+    );
+    stamp(name);
+    stellar(id, () => aside.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
+    timebar.value = ids.indexOf(id);
+    chips.replaceChildren();
+    ids.forEach((i) =>
+      button(chips, stars[i][0].split(' ·')[0], () => show(i), stage === i, 'star-' + i),
+    );
+  };
+  const timebar = slider(controls, 'timeline', '演化顺序', 0, ids.length - 1, 0, (n) => show(ids[n]));
+  if (massive) {
+    const r = row(controls);
+    r.textContent = '选择结局';
+    for (const id of [10, 11])
+      button(
+        r,
+        id === 10 ? '中子星' : '黑洞',
+        () => {
+          ending = stage = id;
+          starPage();
+        },
+        ending === id,
+        id === 10 ? 'pulsar' : 'blackhole',
+      );
+  }
+  show(stage);
+  row(extra, 'note').textContent = 'M☉ 表示太阳质量。K 是开尔文。各阶段用典型数值，大小与时间分别缩放。';
+}
+function galaxyPage() {
+  clear();
+  const select = (i) => {
+    showRegion(galaxy[i]);
+    go(i);
+    Array.from(chips.children).forEach((b, k) => b.classList.toggle('active', k === i));
+  };
+  player(modes, mw, '暂停慢转', '开始慢转');
+  button(modes, '俯视（正面）', () => go('top'), false, 'galaxy-top');
+  button(modes, '侧视（侧面）', () => go('side'), false, 'galaxy-side');
+  const toggle = document.createElement('label');
+  toggle.innerHTML = '<input type="checkbox" data-testid="galaxy-labels">名称标签';
+  toggle.firstChild.checked = mw.labels;
+  toggle.firstChild.onchange = (e) => (mw.labels = e.target.checked);
+  modes.append(toggle);
+  resetButton();
+  const chips = row(controls);
+  galaxy.forEach(([name], i) =>
+    button(chips, name.split(' ·')[0], () => select(i), i === 2, 'spot-' + i),
+  );
+  go = milky(mw, select);
+  showRegion(galaxy[2]);
+  stamp('银河系 · 棒旋星系');
+  const card = row(extra, 'panel');
+  card.innerHTML = '<h2>宇宙尺度阶梯</h2><small>对数标尺 · 每格增大 10 倍，点击各行查看换算。</small>';
+  const r = row(card, 'ladder'),
+    info = row(card, 'note');
+  const set = (i) => {
+    const [name, size, au] = ladder[i];
+    info.textContent =
+      name +
+      '　' +
+      size +
+      ' ≈ ' +
+      fmt(au) +
+      ' AU ≈ ' +
+      (au > 1e5 ? (au * 149600000).toExponential(3).replace('e+', ' × 10^') : fmt(au * 149600000)) +
+      ' 公里';
+    Array.from(r.children).forEach((b, k) => b.classList.toggle('active', k === i));
+  };
+  ladder.forEach(([name, , au], i) => {
+    const step = button(r, '<span>' + name + '</span><i></i>', () => set(i));
+    step.style.setProperty('--distance', ((Math.log10(au) + 5) * 100) / 21 + '%');
+  });
+  set(5);
+}
+
+// Orthographic projection of a lit sphere as seen looking up from Earth.
+let moonPixels;
+function inset(angle) {
+  const c = $('#inset canvas').getContext('2d', { willReadFrequently: true }),
+    img = c.createImageData(180, 180);
+  const pixels = (moonPixels ??= surface(10)
+    .image.getContext('2d', { willReadFrequently: true })
+    .getImageData(0, 0, 1024, 512).data);
+  for (let y = 0; y < 180; y++)
+    for (let x = 0; x < 180; x++) {
+      const u = (x - 90) / 88,
+        v = (y - 90) / 88,
+        z = Math.sqrt(1 - u * u - v * v);
+      if (!Number.isFinite(z)) continue;
+      const light = u * Math.sin(angle) - z * Math.cos(angle);
+      const i = 4 * (y * 180 + x);
+      const val = pixels[4 * (Math.floor(256 + v * 180) * 1024 + Math.floor(256 + u * 180))];
+      const f = light > 0 ? 0.65 + 0.8 * Math.sqrt(light) : 0.12;
+      img.data.set([val * f, val * f + 3, val * f + 10, 255], i);
+    }
+  c.putImageData(img, 0, 0);
+}
+function earthPage(page = 'phase') {
+  clear();
+  moon.mode = page;
+  moon.play = false;
+  const season = page === 'season',
+    phase = page === 'phase';
+  moon.angle = phase ? 90 : page === 'lunar' ? 180 : season ? 90 : 0;
+  for (const [key, t] of [
+    ['phase', '月相'],
+    ['solar', '日食'],
+    ['lunar', '月食'],
+    ['season', '四季'],
+  ])
+    button(modes, t, () => earthPage(key), page === key, 'earth-' + key);
+  resetButton();
+  const r = row(controls);
+  const paint = player(r, moon);
+  const names = ['春分', '夏至', '秋分', '冬至'];
+  let range,
+    readout,
+    last = -1;
+  if (phase) {
+    $('#inset').hidden = false;
+    stamp('日光 →');
+    range = slider(r, 'day', '农历', 1, 30, 8, (v) => {
+      moon.angle = { 8: 90, 15: 180, 23: 270 }[v] ?? ((v - 1) * 360) / 29.53;
+      moon.play = false;
+      paint();
+      tick(0);
+    });
+    readout = row(r, 'reading');
+    aside.innerHTML =
+      '<h2>月相</h2><strong></strong><p>太阳总能照亮半个月球。月球绕地球转，我们能看到的亮面有时大，有时小。</p><p>从新月到满月，亮面从右边变大。满月以后，亮面留在左边。</p><p>朔望月约 29.53 天。农历日期是近似值。</p>';
+  } else if (season) {
+    stamp('北半球 · 地轴倾斜 23.5°');
+    aside.innerHTML =
+      '<h2>北纬 40°</h2><strong></strong><div class="daylight"><i></i></div><p id="seasonText"></p><p>地轴始终指向同一方向。太阳直射点随公转南北移动，形成四季。</p><p>昼夜来自地球自转。亮暗交界线叫晨昏线。</p><div class="key">金色为赤道，白色为南北回归线，蓝色为南北极圈。虚线垂直于公转轨道面。</div>';
+    names.forEach((s, i) =>
+      button(
+        r,
+        s,
+        () => {
+          moon.angle = i * 90;
+          moon.play = false;
+          paint();
+          tick(0);
+        },
+        i === 1,
+        'season-' + i,
+      ),
+    );
+  } else {
+    stamp('食象小剧场 · 日光 →');
+    const solar = page === 'solar';
+    showRegion(
+      solar
+        ? [
+            '日食 · 新月',
+            '太阳 → 月球 → 地球',
+            '月球挡住阳光，影子落在地球上。站在月影里，可以看见日食。',
+          ]
+        : ['月食 · 满月', '太阳 → 地球 → 月球', '月球走进地球的影子。地球大气折射的红光能照到月面。'],
+    );
+    range = slider(
+      r,
+      'eclipse',
+      '食象进度',
+      -30,
+      30,
+      0,
+      (v) => {
+        moon.angle = (solar ? 0 : 180) + v;
+        moon.play = false;
+        paint();
+      },
+      0.1,
+    );
+    row(controls, 'note').textContent =
+      '大小和距离为示意。为什么每月没有食？月球轨道与地球公转轨道约有 5.1° 夹角。只有新月或满月靠近两个轨道面的交线时，三者才可能排齐。';
+  }
+  function tick(dt) {
+    if (!season && !phase) {
+      const center = page === 'solar' ? 0 : 180;
+      moon.angle += dt * 7;
+      if (moon.angle > center + 30) moon.angle = center - 30;
+      range.value = moon.angle - center;
+      return;
+    }
+    moon.angle = (moon.angle + dt * (season ? 14 : 18)) % 360;
+    const a = moon.angle * rad;
+    if (phase) {
+      const day = dt ? Math.min(30, Math.round((moon.angle / 360) * 29.53) + 1) : +range.value;
+      if (last === Math.round(moon.angle) && dt) return;
+      last = Math.round(moon.angle);
+      range.value = day;
+      readout.textContent = lunarDays[day - 1];
+      $('#inset b').textContent = lunarDays[day - 1] + ' · ' + moonPhase(day);
+      $('aside strong').textContent =
+        moonPhase(day) + ' · 亮面约 ' + Math.round(50 * (1 - Math.cos(a))) + '%';
+      inset(a);
+    } else if (season) {
+      const dec = Math.asin(Math.sin(23.5 * rad) * Math.sin(a));
+      const hours = (24 / Math.PI) * Math.acos(-Math.tan(40 * rad) * Math.tan(dec));
+      $('.daylight i').style.width = (hours / 24) * 100 + '%';
+      const idx = Math.round(moon.angle / 90) % 4;
+      const exact = Math.abs(moon.angle - Math.round(moon.angle / 90) * 90) < 0.1;
+      Array.from(r.children)
+        .slice(1)
+        .forEach((b, i) => b.classList.toggle('active', exact && i === idx));
+      $('aside strong').innerHTML =
+        '正午太阳高度 ' + (50 + dec / rad).toFixed(1) + '°<br>白天约 ' + hours.toFixed(1) + ' 小时';
+      $('#seasonText').textContent = exact
+        ? [
+            '春分，太阳直射赤道。昼夜大致等长。',
+            '夏至，太阳直射北回归线。北半球太阳高，白天长。',
+            '秋分，太阳直射赤道。昼夜大致等长。',
+            '冬至，太阳直射南回归线。北半球太阳低，白天短。',
+          ][idx]
+        : '此时太阳直射' + (dec >= 0 ? '北纬' : '南纬') + Math.abs(dec / rad).toFixed(1) + '°。';
+    }
+  }
+  tick(0);
+  earthSystem(moon, tick, (id) => {
+    extra.replaceChildren();
+    dataCard(
+      row(extra, 'panel'),
+      bodies[id].name,
+      [['平均直径', fmt(bodies[id].diameter) + ' km']],
+      bodies[id].facts,
+    );
+  });
+}
+
+// A small engraved diagram accompanies the interactive model in each question.
+function quizPlate(image) {
+  const galaxy =
+    '<path d="M18 27C16 3 66 1 50 23C39 35 24 20 41 16C61 13 62 41 23 36"/><ellipse cx="38" cy="21" rx="8" ry="3" fill="#d1a05a"/>';
+  const orbit =
+    '<circle cx="37" cy="20" r="10" fill="#f3d29c"/><ellipse cx="37" cy="20" rx="32" ry="9" transform="rotate(-20 37 20)"/><circle cx="57" cy="7" r="4" fill="#b26447"/>';
+  const earth =
+    '<circle cx="37" cy="20" r="15" fill="#d8e2d4"/><g transform="rotate(23.5 37 20)"><path d="M37 0V40"/><ellipse cx="37" cy="20" rx="15" ry="5"/><ellipse cx="37" cy="20" rx="7" ry="15"/></g>';
+  const moon =
+    '<circle cx="37" cy="20" r="12" fill="#dbd3c2"/><path d="M37 8A12 12 0 0 0 37 32Z" fill="#71675a"/><circle cx="12" cy="20" r="5"/><circle cx="62" cy="20" r="5"/>';
+  const star =
+    '<path fill="#efc273" d="M37 1Q39 18 56 20Q39 22 37 39Q35 22 18 20Q35 18 37 1Z"/><circle cx="59" cy="8" r="3"/><circle cx="14" cy="32" r="2"/>';
+  const [title, shape] =
+    image === 'g'
+      ? ['银河结构', galaxy]
+      : image === 3
+        ? ['地球观测', earth]
+        : image === 10
+          ? ['月相观测', moon]
+          : typeof image === 'string'
+            ? ['恒星演化', star]
+            : ['太阳系巡游', orbit];
+  return `<div class="plate"><svg viewBox="0 0 74 40" width="74" height="40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4">${shape}</svg>${title}</div>`;
+}
+function quizPage() {
+  clear();
+  let total = 0,
+    index = 0,
+    answered = false;
+  const bank = quiz.slice();
+  for (let i = bank.length - 1; i > 0; i--) {
+    const k = Math.floor(Math.random() * (i + 1));
+    [bank[i], bank[k]] = [bank[k], bank[i]];
+  }
+  function next() {
+    clear();
+    if (index === 12) {
+      layout.hidden = true;
+      const result = row(extra, 'panel result');
+      result.innerHTML =
+        `<svg class="medal" viewBox="0 0 160 160" aria-hidden="true">
+        <path d="M42 91L17 151L42 139L55 159L81 103L106 159L119 139L144 151L118 91" fill="#973725"/>
+        <circle cx="80" cy="71" r="66" fill="#d2a055"/><circle cx="80" cy="71" r="60" fill="#fff5d6" stroke="#b87830" stroke-width="2"/>
+        <circle cx="80" cy="71" r="53" fill="none" stroke="#bb853e" stroke-width="3" stroke-dasharray="1 5"/>
+        <circle cx="80" cy="61" r="24" fill="#cb8341"/>
+        <ellipse cx="80" cy="61" rx="40" ry="9" transform="rotate(-24 80 61)" fill="none" stroke="#fff5d6" stroke-width="7"/>
+        <ellipse cx="80" cy="61" rx="40" ry="9" transform="rotate(-24 80 61)" fill="none" stroke="#9f3827" stroke-width="3"/>
+        <text x="80" y="105" text-anchor="middle" font-size="20" fill="#a33a2b">${total >= 10 ? '★★★' : total >= 7 ? '★★' : '★'}</text></svg><h2>` +
+        total +
+        ' / 12 · ' +
+        (total >= 10 ? '天文研究员' : total >= 7 ? '星空观测员' : '星图探索者') +
+        '</h2>';
+      button(result, '再来一轮', quizPage, true, 'restart');
+      return;
+    }
+    answered = false;
+    const [question, options, correct, note, image] = bank[index];
+    layout.className = 'quiz';
+    stamp('天文进阶闯关 · ' + (index + 1) + ' / 12');
+    modes.textContent = '已答对 ' + total + ' 题';
+    if (typeof image === 'number') detail(image);
+    else if (image === 'g') go = milky({ play: true, labels: false }, (i) => go(i));
+    else stellar(+image.slice(1));
+    resetButton();
+    aside.innerHTML = `<div class="progress" aria-label="第 ${index + 1} 题">${bank.map((_, k) => '<i class="' + (k === index ? 'now' : k < index ? 'done' : '') + '"></i>').join('')}</div>${quizPlate(image)}<h2>${question}</h2>`;
+    const answer = row(aside, 'answers');
+    options.forEach((option, i) =>
+      button(
+        answer,
+        'ABC'[i] + '　' + option,
+        () => {
+          if (answered) return;
+          answered = true;
+          if (i === correct) total++;
+          modes.firstChild.textContent = '已答对 ' + total + ' 题';
+          answer.children[correct].className = 'right';
+          if (i !== correct) answer.children[i].className = 'wrong';
+          const p = row(aside, 'feedback');
+          p.role = 'status';
+          p.textContent =
+            (i === correct ? '答对了！' : '再看一下，正确答案是 ' + options[correct] + '。') + note;
+          index++;
+          button(aside, index === 12 ? '查看星级' : '下一题 →', next, true, 'next');
+        },
+        false,
+        'answer-' + i,
+      ),
+    );
+    controls.textContent = '点选模型放大，拖动旋转。每题只有一个正确答案。';
+  }
+  next();
+}
+function setTab(id) {
+  tab = id;
+  Array.from($('nav').children).forEach((b, i) => b.setAttribute('aria-pressed', steps[i] === id));
+  ({ solar: solarPage, stars: starPage, galaxy: galaxyPage, moon: earthPage, quiz: quizPage })[id]();
+}
+steps.forEach((id, i) =>
+  button(
+    $('nav'),
+    icon(id) + ['太阳系', '恒星一生', '银河系', '地月与四季', '进阶闯关'][i],
+    () => setTab(id),
+    false,
+    'tab-' + id,
+  ),
+);
+$('#zoom button').onclick = () => zoom(0.76);
+$('#zoom button:last-child').onclick = () => zoom(1 / 0.76);
+window.__astro = { tab: () => tab, setTab, moonPhase };
+setTab('solar');

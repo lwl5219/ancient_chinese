@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import quote
 import hashlib
 import sys
 import urllib.request
@@ -16,13 +17,13 @@ FLUENCY_PAGE = 'pinyin-fluency/index.html'
 FILES = ('robots.txt', 'sitemap.xml', 'favicon.ico', 'og.png', FLUENCY_PAGE, 'index.html')  # Homepage last.
 ORIGIN = 'https://lucca-www.oss-cn-hongkong.aliyuncs.com/'
 MODULE_URLS = {'https://guwen.lucca.top/', 'https://en.lucca.top/', 'https://ai.lucca.top/',
-               '/pinyin/reflex/index.html'}
+               '/astro/index.html'}
 
 
 class Links(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.modules = set()
+        self.modules = []
         self.hrefs = []
         self.canonical = None
 
@@ -31,19 +32,23 @@ class Links(HTMLParser):
         if tag == 'a':
             self.hrefs.append(attrs.get('href'))
         if tag == 'a' and 'card' in attrs.get('class', '').split():
-            self.modules.add(attrs.get('href'))
+            self.modules.append(attrs.get('href'))
         if tag == 'link' and attrs.get('rel') == 'canonical':
             self.canonical = attrs.get('href')
 
 
 def validate(root: Path):
-    bodies = {name: (root / name).read_bytes() for name in FILES}
+    assets = sorted(p.relative_to(root).as_posix() for p in (root / 'astro').rglob('*')
+                    if p.is_file() and p != root / 'astro/index.html')
+    order = (*FILES[:-1], *assets, 'astro/index.html', 'index.html')
+    bodies = {name: (root / name).read_bytes() for name in order}
     links = Links()
     links.feed(bodies['index.html'].decode('utf-8'))
-    if not MODULE_URLS.issubset(links.modules):
+    if len(links.modules) != len(MODULE_URLS) or set(links.modules) != MODULE_URLS:
         raise ValueError('Homepage must contain real navigation links for all live modules')
-    if links.hrefs.count('/pinyin/reflex/index.html') != 1 or {'/pinyin/index.html', '/' + FLUENCY_PAGE}.intersection(links.hrefs):
-        raise ValueError('Homepage must link only to the single pinyin reflex entry')
+    if links.hrefs.count('/astro/index.html') != 1 or any(
+            (href or '').startswith('/pinyin') for href in links.hrefs):
+        raise ValueError('Homepage must link to astronomy once and omit pinyin')
     if links.canonical != 'https://www.lucca.top/':
         raise ValueError('Homepage canonical URL is incorrect')
     if 'Sitemap: https://www.lucca.top/sitemap.xml' not in bodies['robots.txt'].decode('utf-8').splitlines():
@@ -68,7 +73,7 @@ def publish(root: Path, uploader=put_object, opener=urllib.request.urlopen):
     def verify(name):
         expected = bodies[name]
         digest = hashlib.sha256(expected).hexdigest()
-        request = urllib.request.Request(ORIGIN + name + '?release=' + digest,
+        request = urllib.request.Request(ORIGIN + quote(name) + '?release=' + digest,
                                          headers={'Cache-Control': 'no-cache'})
         with opener(request, timeout=60) as response:
             actual = response.read()
@@ -76,13 +81,9 @@ def publish(root: Path, uploader=put_object, opener=urllib.request.urlopen):
             raise RuntimeError('Homepage public bytes differ from published file: ' + name)
         print('Verified homepage ' + name)
 
-    for name in FILES:
+    for name in bodies:
         uploader(root / name, 'oss://lucca-www/' + name)
-        if name == FLUENCY_PAGE:
-            verify(name)  # Do not expose a new navigation link until its destination is public.
-    for name in FILES:
-        if name != FLUENCY_PAGE:
-            verify(name)
+        verify(name)  # Each dependency must be public before uploading its entry page.
 
 
 def main():

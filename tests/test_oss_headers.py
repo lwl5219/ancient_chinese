@@ -64,6 +64,7 @@ class PersistentHeaderTests(unittest.TestCase):
         active = headers(oss_headers.WWW_BUCKET, key)
         homepage = headers(oss_headers.WWW_BUCKET, "index.html")
         self.assertEqual(homepage, headers(oss_headers.WWW_BUCKET, "pinyin/index.html"))
+        self.assertEqual(homepage, headers(oss_headers.WWW_BUCKET, "astro/index.html"))
         self.assertEqual(active["permissions-policy"], homepage["permissions-policy"])
         policy = dict(part.strip().split(" ", 1) for part in active["content-security-policy"].split(";"))
         self.assertNotIn("cdn.jsdelivr.net", active["content-security-policy"])

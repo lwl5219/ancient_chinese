@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Lucca 3D 天文馆 · 互动天文图集</title>
+    <meta name="description" content="旋转太阳系，跟随恒星的一生，探索银河系、月相与四季。" />
+    <link rel="icon" href="../favicon.ico" />
+    <link rel="stylesheet" href="./atlas.css" />
+    <script type="importmap">
+      { "imports": { "three": "/shared/three/three.module.js" } }
+    </script>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 52 52" width="50" height="50" aria-hidden="true">
+            <circle cx="25" cy="27" r="16" fill="currentColor" />
+            <g transform="rotate(-29 25 27)" fill="none">
+              <path d="M9 22a26 7 0 1 0 32 0" stroke="#f6f3ec" stroke-width="5" />
+              <path d="M9 22a26 7 0 1 0 32 0" stroke="currentColor" stroke-width="2" />
+            </g>
+            <path fill="currentColor" d="M41 0q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7" />
+          </svg>
+          <h1>Lucca 3D 天文馆</h1>
+          <a href="/">← 返回首页</a>
+        </div>
+        <nav aria-label="展馆"></nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="modes" class="row"></div>
+      <div id="layout">
+        <aside class="panel"></aside>
+        <section id="stage">
+          <div id="frame">
+            <canvas id="sky" aria-label="三维天体模型"></canvas>
+            <div id="labels"></div>
+            <div id="stamp"></div>
+            <div id="inset" hidden>
+              <canvas width="180" height="180"></canvas><b></b><small>北半球视角</small>
+            </div>
+            <div id="zoom">
+              <button aria-label="放大" data-testid="zoom-in">＋</button
+              ><button aria-label="缩小">−</button>
+            </div>
+            <div id="hint">拖动旋转 · 滚轮或双指缩放 · 右键或双指平移</div>
+            <div id="fallback" class="panel" hidden>
+              这里需要 WebGL 才能显示 3D 模型。请换用支持 WebGL 的浏览器。你还可以查看天体数据和闯关。
+            </div>
+          </div>
+          <div id="controls" class="panel"></div>
+        </section>
+      </div>
+      <div id="extra"></div>
+    </main>
+    <footer class="wrap">LUCCA　/　天文图集　·　天体颜色和运动为示意</footer>
+  </body>
+</html>

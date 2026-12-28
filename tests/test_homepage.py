@@ -14,7 +14,9 @@ from publish_shared import shared_names
 
 class HomepageTests(unittest.TestCase):
     def test_all_modules_are_real_links_without_javascript(self):
-        self.assertEqual(set(home.validate(ROOT / 'www')), set(home.FILES))
+        root = ROOT / 'www'
+        astro = {p.relative_to(root).as_posix() for p in (root / 'astro').rglob('*') if p.is_file()}
+        self.assertEqual(set(home.validate(root)), set(home.FILES) | astro)
 
     def test_validate_every_file_before_upload(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -40,22 +42,29 @@ class HomepageTests(unittest.TestCase):
         home.publish(ROOT / 'www', uploader=lambda path, dest: calls.append('PUT ' + dest.removeprefix('oss://lucca-www/')), opener=read)
         shared = shared_names(ROOT / 'www')
         shared_calls = [item for name in shared for item in ('PUT ' + name, 'GET ' + name)]
-        order = list(home.FILES)
-        self.assertEqual(calls, shared_calls + ['PUT ' + n for n in order[:-1]] + ['GET ' + home.FLUENCY_PAGE, 'PUT index.html'] +
-                         ['GET ' + n for n in order if n != home.FLUENCY_PAGE])
+        order = list(home.validate(ROOT / 'www'))
+        self.assertEqual(order[-2:], ['astro/index.html', 'index.html'])
+        self.assertIn('astro/app.js', order[:-2])
+        self.assertEqual(calls, shared_calls + [item for name in order for item in ('PUT ' + name, 'GET ' + name)])
 
-    def test_unverified_fluency_is_not_linked_from_live_homepage(self):
-        uploaded = []
-        def opener(request, **kwargs):
-            name = urlsplit(request.full_url).path.lstrip('/')
-            if name.startswith('shared/'):
-                return io.BytesIO((ROOT / 'www' / name).read_bytes())
-            return io.BytesIO(b'stale')
-        with self.assertRaisesRegex(RuntimeError, home.FLUENCY_PAGE):
-            home.publish(ROOT / 'www', uploader=lambda _, dest: uploaded.append(dest),
-                         opener=opener)
-        self.assertEqual(uploaded[-1], 'oss://lucca-www/' + home.FLUENCY_PAGE)
-        self.assertNotIn('oss://lucca-www/index.html', uploaded)
+    def test_unverified_dependencies_block_entry_pages(self):
+        for failed in (home.FLUENCY_PAGE, 'astro/app.js', 'astro/index.html'):
+            with self.subTest(failed=failed):
+                uploaded = []
+
+                def opener(request, **kwargs):
+                    name = urlsplit(request.full_url).path.lstrip('/')
+                    if name == failed:
+                        return io.BytesIO(b'stale')
+                    return io.BytesIO((ROOT / 'www' / name).read_bytes())
+
+                with self.assertRaisesRegex(RuntimeError, failed):
+                    home.publish(ROOT / 'www', uploader=lambda _, dest: uploaded.append(dest),
+                                 opener=opener)
+                self.assertEqual(uploaded[-1], 'oss://lucca-www/' + failed)
+                self.assertNotIn('oss://lucca-www/index.html', uploaded)
+                if failed != 'astro/index.html':
+                    self.assertNotIn('oss://lucca-www/astro/index.html', uploaded)
 
     def test_stale_public_bytes_fail(self):
         with self.assertRaisesRegex(RuntimeError, 'public bytes differ'):
