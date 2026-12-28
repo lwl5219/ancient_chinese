@@ -348,3 +348,154 @@ test('练习首页两个专项可进入，播放被拒、加载出错、无结�
     assert.equal(Object.values(saved.stats)[0].read.lastMs,1500);
   }
 });
+
+const drills=B.drills(B.choicePool(audio,cards),B.makeTasks(cards));
+function checkClip(c) {
+  assert.ok(audio.has(c.audioKey),c.audioKey);
+  assert.equal(c.audioKey,c.base.replace('ü','v')+c.tone);
+  assert.equal(c.text,rules.mark(c.base,c.tone));
+  assert.ok(fs.statSync(path.join(__dirname,'../www',audio.url(c.audioKey))).size>0);
+}
+
+test('标调专项只用多元音录音，按共享规则标调，练得少的优先，同次数先出重点',()=>{
+  for (const [base,letter] of Object.entries({
+    hao:'a',gou:'o',shui:'i',liu:'u',xue:'e',zhuang:'a',gui:'i',juan:'a',duo:'o',lüe:'e'
+  })) {
+    assert.equal(base[B.position(base)],letter);
+    assert.ok(B.markTip(base).endsWith(letter+' 上。'));
+  }
+  const core='hao3 shui3 liu4 qiu2 xue2 zhuang4 hua1 xiao3 tian2 niu2 gui4 juan3'.split(' ');
+  for (const key of [...core,'gou3','jue2','dui4','lve4'])
+    assert.ok(drills.mark.some(t=>t.card.audioKey===key),key);
+  for (const {card,kind} of drills.mark) {
+    assert.equal(kind,'mark');
+    checkClip(card);
+    assert.ok(card.base.match(/[aeiouü]/g).length>=2);
+    assert.equal(B.accent(card.base,B.position(card.base),card.tone),card.text);
+  }
+  const first=B.drillRound(drills,'mark');
+  assert.equal(new Set(first.map(t=>t.card.audioKey)).size,10);
+  assert.ok(first.every(t=>core.includes(t.card.audioKey)));
+  const mark=Object.fromEntries(first.map(t=>[t.card.audioKey,1]));
+  assert.ok(B.drillRound(drills,'mark',{mark}).every(t=>!mark[t.card.audioKey]));
+});
+
+test('弱项冲刺每轮四类各三题，首轮覆盖摸底错音，轮换不重复',()=>{
+  const counts={};
+  for (let i=0;i<40;i++) {
+    const list=B.drillRound(drills,'focus',counts);
+    const keys=new Set(list.map(t=>t.card.audioKey));
+    assert.equal(keys.size,12);
+    if (!i) for (const key of ['hua1','tian2','xuan3','nv3','lv4','yin1','ming2']) assert.ok(keys.has(key));
+    for (const group of ['medial','umlaut','nasal','mark']) {
+      assert.equal(list.filter(t=>t.group===group).length,3);
+      counts[group]??={};
+    }
+    for (const {card,group} of list) counts[group][card.audioKey]=i+1;
+  }
+  for (const t of drills.groups.flat()) assert.ok(counts[t.group][t.card.audioKey]);
+});
+
+test('弱项听音四选一均有不同录音，保留丢音、两点和鼻音对照',()=>{
+  const contrasts={
+    hua1:'hu1 ha1',tian2:'ti2 tan2',xuan3:'xu3 an3',gua1:'gu1 ga1',zhuang1:'zhu1 zhang1',
+    quan1:'qu1 an1',duo1:'du1 o1',shuo1:'shu1 o1',huo3:'hu3 wo3',xiao3:'xi3 ao3',
+    jia1:'ji1 a1',zuo4:'zu3 o4',nian2:'ni2 nan2',liang2:'li2 lang2',huan1:'hu1 han1',
+    nv3:'nu3 nu2',lv4:'lu4 lu2',nu3:'nv3',lu4:'lv4',zhu2:'ju2',qu4:'ku4',xue2:'hu2',
+    ju1:'zhu1',xu1:'shu1',yu3:'wu3'
+  };
+  const all=drills.groups.flat();
+  for (const key of Object.keys(contrasts)) assert.ok(all.some(t=>t.card.audioKey===key),key);
+  for (const {group,card,options,tip} of all) {
+    assert.ok(tip);
+    assert.equal(options.length,4);
+    assert.ok(options.includes(card));
+    assert.equal(new Set(options.map(c=>c.text)).size,4);
+    assert.equal(new Set(options.map(c=>audio.url(c.audioKey))).size,4);
+    options.forEach(checkClip);
+    if (group==='medial') assert.ok(B.isSanpin(card));
+    const other=card.base.endsWith('g')?card.base.slice(0,-1):card.base+'g';
+    const expected=group==='nasal'?[other+card.tone]:contrasts[card.audioKey].split(' ');
+    for (const key of expected) assert.ok(options.some(c=>c.audioKey===key),card.audioKey+' / '+key);
+  }
+});
+
+function drillApp(stats,drillRound) {
+  const source=fs.readFileSync(path.join(__dirname,'../www/pinyin/reflex/app.js'),'utf8');
+  const nodes={main:{querySelectorAll:()=>[]},dialog:{close(){}},'#meter':{style:{}}};
+  let click,clip,saved;
+  const document={
+    querySelector:s=>s==='#typing'||s.startsWith('.')||s.includes(' ')?null:(nodes[s]??={}),
+    addEventListener(type,fn) {
+      if (type==='click') click=(act,val)=>fn({target:{closest:()=>({dataset:{act,val:String(val)}})}});
+    }
+  };
+  class Audio {
+    constructor(url){this.url=url;clip=this;}
+    pause(){}
+    play(){}
+  }
+  require('node:vm').runInNewContext(source,{
+    window:{Reflex:{...B,drillRound},LuccaPinyinAudio:audio,scrollTo(){}},document,Audio,
+    localStorage:{getItem:()=>JSON.stringify({stats,read:4,write:6}),setItem:(k,v)=>{saved=JSON.parse(v);}},
+    performance:{now:()=>100},setInterval(){},clearTimeout(){},setTimeout(){}
+  });
+  return {click,nodes,get clip(){return clip;},get saved(){return saved;}};
+}
+
+test('旧进度进入标调专项，播完才判题，错题只补一次且不影响原盒子',()=>{
+  const stats={[find('hao3').id]:{read:record(),write:record()}};
+  const app=drillApp(stats,()=>drills.mark.slice(0,2));
+  const {click,nodes}=app;
+  click('mark');
+  assert.equal(app.clip.url,audio.url('hao3'));
+  click('letter',2);
+  assert.equal(app.saved,undefined);
+  app.clip.onended();
+  assert.match(nodes['#clock'].textContent,/4 秒/);
+  click('letter',2);
+  assert.match(nodes['#controls'].innerHTML,/hǎo.*有 a 不放过/s);
+  assert.equal(app.clip.url,audio.url('hao3'));
+  click('next');
+  app.clip.onended();
+  click('letter',3);
+  assert.match(nodes['#controls'].innerHTML,/shuǐ/);
+  click('next');
+  assert.match(nodes.main.innerHTML,/再练一次/);
+  app.clip.onended();
+  click('letter',2);
+  click('next');
+  assert.match(nodes.main.innerHTML,/本轮战报/);
+  const {saved}=app;
+  assert.deepEqual(saved.stats,stats);
+  assert.deepEqual(saved.attempts.mark,{hao3:2,shui3:1});
+  assert.deepEqual([saved.today.count,saved.today.hits,saved.today.drops],[3,1,[]]);
+});
+
+for (const [mode,title] of [['focus','弱项冲刺'],['mark','标调专项']]) {
+  test(title+'战报主按钮按最新练习次数重新出题',()=>{
+    const task=mode==='focus'?drills.groups.flat().find(t=>t.card.id===undefined):drills.mark[0];
+    const {card,group}=task;
+    const stats={[find('hao3').id]:{read:{box:1}}};
+    const calls=[];
+    const app=drillApp(stats,(bank,selected,attempts)=>{
+      calls.push([selected,attempts[group]?.[card.audioKey]]);
+      return [task];
+    });
+    app.click(mode);
+    app.clip.onended();
+    if (mode==='focus') {
+      const choices=[...app.nodes.main.innerHTML.matchAll(/data-act="choice" data-val="(\d+)"><b class="py">([^<]+)/g)];
+      app.click('choice',choices.find(m=>m[2]===card.text)[1]);
+    } else app.click('letter',B.position(card.base));
+    app.click('next');
+    assert.deepEqual(app.saved.stats,stats);
+    const report=app.nodes.main.innerHTML;
+    assert.match(report,/本轮战报/);
+    const [,action,label]=report.match(/class="primary" data-act="([^"]+)" data-val="">([^<]+)/);
+    assert.equal(label,'再来一轮'+title+' →');
+    app.click(action);
+    assert.deepEqual(calls,[[mode,undefined],[mode,1]]);
+    assert.ok(app.nodes.main.innerHTML.includes(title+' · 1/1'));
+  });
+}

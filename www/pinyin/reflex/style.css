@@ -62,9 +62,15 @@ a{text-underline-offset:4px}
 mark{color:var(--red);background:#fbebcd;border-radius:5px}
 #split{margin:12px auto;min-height:64px}
 #split .py,.feedback .py{font-size:26px}
-.specials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.specials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
 .specials button{font-size:22px;padding:10px 4px;border-width:2px}
 .specials .py{font-size:clamp(16px,4.5vw,24px);letter-spacing:0}
+.specials .focus{grid-column:1/-1;color:#763418;background:#ffe6c0;border-color:#b96434}
+.target{margin-top:18px;font-size:22px}
+.letters{display:flex;align-items:center;justify-content:center;gap:5px}
+.letters .py{font-size:clamp(30px,9vw,48px)}
+.letters button{width:clamp(48px,15vw,86px);min-height:80px}
+.letters button:disabled{opacity:1}
 .row .replay,.slow{min-height:60px;padding-inline:16px}
 .slow{font-size:18px}
 #split span{display:inline-block;padding:0 .28em;border-radius:8px;background:#cde9ff;color:#134c81}
@@ -110,6 +116,8 @@ summary{cursor:pointer;padding:12px 0;border-top:1px solid var(--line);font-weig
  .hero{background-size:53% auto;padding:20px}
 }
 @media(max-width:650px){
+ .specials{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .specials [data-act="mark"]{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:16px}
  header{margin-bottom:12px;padding:7px 0}
  nav,header,.brand,.row{gap:5px}
  header button,.plain{padding:4px;font-size:14px}
