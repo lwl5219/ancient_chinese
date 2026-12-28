@@ -35,9 +35,12 @@ const vertex = `varying vec2 st;varying float limb;
 // Schwarzschild null geodesics in the plane spanned by the radial vector
 // and the initial ray. Units are Schwarzschild radii, u = 1/r. The nodes
 // of this plane with the equatorial disk are exactly pi radians apart.
-function blackHole() {
+function blackHole(state) {
   const uniforms = {
     plasma: { value: diskMap() },
+    jet: { value: 0 },
+    warmth: { value: 0 },
+    guide: { value: 0 },
     time: { value: 0 },
     sky: { value: surface('sky') },
   };
@@ -59,7 +62,7 @@ function blackHole() {
       fragmentShader: `
       varying vec3 ray;
       uniform sampler2D plasma,sky;
-      uniform float time;
+      uniform float time, jet, warmth, guide;
       const float PI=3.14159265, critical=2.598076;
       const vec3 axis=vec3(.099504,.995037,0.);
       vec3 disk(float r,vec3 pos,float spin){
@@ -75,7 +78,26 @@ function blackHole() {
         float doppler=1./(1.-.44*spin*sqrt(3./r));
         float temperature=clamp(.71+.49*spin-1.45*x+.09*eddy.r,0.,1.);
         vec3 tint=mix(vec3(1.,.132,.018),vec3(1.,.69,.37),temperature);
-        return tint*heat*density*density*pow(doppler,2.35)*1.86;
+        return tint*heat*density*density*pow(doppler,2.35)*1.86*
+          mix(vec3(1.),vec3(1.28,.84,.67),warmth);
+      }
+      // Approximate optically thin outflow outside the shadow. Project the
+      // sightline onto the jet axis to find its closest approach to the spine.
+      vec3 outflow(vec3 d,vec3 origin){
+        float c=dot(d,axis);
+        float z=(dot(origin,axis)-c*dot(origin,d))/max(.00001,1.-c*c);
+        float along=dot(z*axis-origin,d);
+        float h=abs(z);
+        if(along<0. || h>14.)return vec3(0.);
+        float w=.11+.052*h;
+        float r=length(origin+along*d-z*axis)/w;
+        float flow=textureLod(plasma,vec2(r*.17,h*.16-time*.79),1.).g;
+        float knot=pow(.5+.5*sin(4.2*h-time*11.+flow*2.),6.);
+        float beam=exp(-r*r*4.)*(1.+knot+flow)+.39*exp(-r*r*.48)*flow;
+        float fade=smoothstep(1.7,3.5,h)*(1.-smoothstep(6.,14.,h));
+        float boost=1./(1.+.58*c*sign(z));
+        return mix(vec3(.64,1.5,2.9),vec3(.08,.39,1.9),smoothstep(2.,8.,h))
+          *beam*fade*boost*boost;
       }
       float acceleration(float u){return u*(1.5*u-1.);}
       void main(){
@@ -126,6 +148,19 @@ function blackHole() {
           col+=textureLod(sky,uv,2.).rgb*.17*visibility;
         }
         float alpha=u>0.?1.:max(1.-visibility,max(1.-smoothstep(0.,1.3,edge),min(1.,col.r*4.)));
+        if(jet>.001){
+          vec3 light=outflow(d,er*R)*jet*smoothstep(critical,critical+.45,impact);
+          col+=light;
+          alpha=max(alpha,clamp(light.b*3.,0.,1.));
+        }
+        // A face-on ruler, independent of the lensed photon ring.
+        if(guide>.001){
+          float r=R*sn/max(.001,-cs);
+          float width=max(.012,pixel);
+          float horizon=1.-smoothstep(.2*width,1.45*width,abs(r-1.));
+          float orbit=1.-smoothstep(.2*width,1.45*width,abs(r-30./128.));
+          col+=guide*(horizon*vec3(1.,.57,.18)+orbit*vec3(.15,.84,1.));
+        }
         gl_FragColor=vec4(col,alpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -133,7 +168,14 @@ function blackHole() {
     }),
   );
   limitZoom(1.25);
-  return (t) => {
+  return (t, dt) => {
+    const blend = (key, value) => {
+      const u = uniforms[key];
+      u.value = T.MathUtils.damp(u.value, value, 5, dt);
+    };
+    blend('jet', state.hole?.jets ? 1 : 0);
+    blend('warmth', state.hole?.id === 'sgr' ? 1 : state.hole?.jets ? -0.65 : 0);
+    blend('guide', state.hole?.jets && state.guide ? 1 : 0);
     screen.quaternion.copy(camera.quaternion);
     uniforms.time.value = t;
   };
@@ -335,7 +377,7 @@ function remnant(nova) {
     });
   }
   gas.rotation.z = nova ? 0.56 : -0.47;
-  globe(world, 14, nova ? 0.1 : 0.068);
+  globe(world, 'blue', nova ? 0.1 : 0.068);
   const flare = glow(world, 0x71bdff, 2.2, 0.38);
   return (t) => {
     uniforms.age.value = t;
@@ -356,7 +398,7 @@ function pulsar() {
     magnet = group(spin);
   spin.rotation.x = 0.16;
   magnet.rotation.z = 0.62;
-  globe(spin, 14, 0.46);
+  globe(spin, 'blue', 0.46);
   const time = { value: 0 };
   for (const key of ['dipole', 'aura', 'jets']) {
     model(
@@ -444,7 +486,7 @@ function protostar() {
   globe(disk, 0, 0.79);
   return (t) => (disk.rotation.y = t * 0.38);
 }
-export function stellar(id, inspect) {
+export function stellar(id, inspect, state = {}) {
   let animate;
   setup(
     (aspect) =>
@@ -457,30 +499,30 @@ export function stellar(id, inspect) {
               ? max(7.48, 10.2 / aspect)
               : max(id === 10 ? 15.6 : 11.4, 11.6 / aspect),
         ),
-    (_, t) => animate?.(t),
+    (dt, t) => animate?.(t, dt),
   );
-  if (id === 11) animate = blackHole();
+  if (id === 11) animate = blackHole(state);
   else if (id === 10) animate = pulsar();
   else if (id === 0) animate = nebula();
   else if (id === 4 || id === 9) animate = remnant(id === 9);
   else if (id === 1) animate = protostar();
   else if (id === 5) {
-    const dwarf = globe(world, 14, 12000 / 12742),
+    const dwarf = globe(world, 'blue', 12800 / 12742),
       earth = globe(world, 3, 1);
     dwarf.position.x = -1.38;
     earth.position.x = 1.38;
     earth.sun.subVectors(dwarf.position, earth.position).normalize();
-    label(dwarf, '白矮星 · 约 12,000 km');
+    label(dwarf, '白矮星 · 直径约 12,800 km');
     label(earth, '地球大小对比');
     animate = (t) => (earth.spin.rotation.y = -2.44 + t * 0.056);
   } else {
     const [type, size] = {
       2: [0, 2.4],
-      3: [13, 2.76],
-      6: [15, 1.69],
-      7: [14, 2.12],
-      12: [14, 2.85],
-      8: [13, 3.04],
+      3: ['red', 2.76],
+      6: ['dark', 1.69],
+      7: ['blue', 2.12],
+      12: ['blue', 2.85],
+      8: ['red', 3.04],
     }[id];
     const star = globe(world, type, size);
     limitZoom(size * 1.12);
@@ -533,7 +575,7 @@ export function stellar(id, inspect) {
     }
     animate = (t) => {
       star.spin.rotation.y = t * 0.14;
-      if (type === 13) star.scale.setScalar(1 + 0.055 * sin(t * 1.7));
+      if (type === 'red') star.scale.setScalar(1 + 0.055 * sin(t * 1.7));
     };
   }
   onPick(world, () => {

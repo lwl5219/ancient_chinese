@@ -203,7 +203,8 @@ aside > button {
   position: relative;
   flex: none;
   border-radius: 50%;
-  background: radial-gradient(circle at 31% 29%, #ffffff78, transparent 37%, #2d1a0f55 83%), var(--tone);
+  background:
+    radial-gradient(circle at 31% 29%, #ffffff78, transparent 37%, #2d1a0f55 83%), var(--tone);
   box-shadow: inset -2px -1px 3px #462d122a;
 }
 .p0 {
@@ -963,7 +964,10 @@ dl div {
   background: transparent;
   font-size: 13px;
   font-weight: 500;
-  text-shadow: 0 1px 2px #020617, 0 0 5px #020617, 0 0 9px #020617;
+  text-shadow:
+    0 1px 2px #020617,
+    0 0 5px #020617,
+    0 0 9px #020617;
 }
 .galaxy #labels i {
   opacity: 0.58;
@@ -971,5 +975,108 @@ dl div {
 @media (max-width: 600px) {
   .galaxy #labels button {
     font-size: 11px;
+  }
+}
+nav button {
+  white-space: nowrap;
+}
+.selector {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: #f4f0e7;
+  border-radius: 14px;
+}
+.selector button {
+  flex: 1;
+  white-space: nowrap;
+}
+.hole-controls > button {
+  margin-top: 10px;
+}
+.hole-controls .note {
+  margin-top: 6px;
+}
+.member,
+.summary {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.summary h2,
+.member h2 {
+  font-size: 17px;
+  margin-bottom: 0;
+}
+.panel .member button:not(.primary) {
+  justify-content: flex-start;
+  padding: 0 8px;
+  border-color: transparent;
+  color: var(--accent);
+}
+.panel .member.selected button:not(.primary),
+.constellation {
+  background: #f7f1e5;
+}
+.constellation {
+  border-radius: 12px;
+  padding: 12px;
+  font-size: 14px;
+}
+.constellation h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+  color: var(--accent);
+}
+.constellation svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.member dl div,
+.summary dl div {
+  padding: 2px 0;
+  border-bottom: none;
+}
+.p14 {
+  transform: rotate(-18deg) scaleY(0.56);
+}
+@media (max-width: 600px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-bottom: 6px;
+    gap: 2px 4px;
+  }
+  nav button {
+    flex-direction: row;
+    gap: 6px;
+    padding: 6px 0;
+  }
+  nav svg {
+    width: 17px;
+  }
+  #controls .selector button {
+    padding: 6px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 340px) {
+  nav svg {
+    display: none;
+  }
+}
+.hole-controls:not([hidden]) {
+  margin-bottom: 12px;
+}
+@media (max-width: 490px) {
+  #modes:has([data-testid='famous-alpha']) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #modes [data-testid='famous-compare'] {
+    grid-column: span 2;
   }
 }

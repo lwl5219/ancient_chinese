@@ -1,6 +1,6 @@
 import { surfaces, relief as reliefIds } from './assets.js';
 import * as T from 'three';
-import { surface, noiseMap } from './textures.js';
+import { surface, noiseMap, cloudVolume } from './textures.js';
 
 // Keep all lighting linear, including the HDR emission. OutputPass handles
 // tone mapping and the display transfer function after bloom.
@@ -44,7 +44,8 @@ function shader(uniforms, fragment, options = {}) {
 
 export function planet(id, sun) {
   const earth = id === 3;
-  const relief = reliefIds.includes(id);
+  const tint = { 13: 0xffe1cf, 14: 0xd7edff, 15: 0xe68858, 16: 0x967e6f, proximaB: 0xffaa7d }[id];
+  const relief = reliefIds.includes(id) || !!tint;
   const brightness = {
     1: 1.75,
     2: 1.1,
@@ -55,16 +56,21 @@ export function planet(id, sun) {
     8: 1.68,
     10: 0.84,
     11: 1.26,
+    13: 1.62,
+    14: 1.52,
+    15: 1.08,
+    16: 0.85,
   };
   return shader(
     {
       sun,
-      day: surface(id),
+      day: surface(id === 'proximaB' ? 'rock' : id),
       gain: brightness[id] ?? 1.28,
       eclipse: 0,
       fill: 0.008,
       variance: relief && !earth ? 0.32 : 0.11,
-      relief: relief ? surface(surfaces[id] + '_normal') : null,
+      tint: new T.Color(tint ?? 0xffffff),
+      relief: relief ? surface(tint ? 'rock_normal' : surfaces[id] + '_normal') : null,
       bands: id === 6 ? surface('saturn_ring') : null,
       lights: earth ? surface('earth_night') : null,
       water: earth ? surface('earth_specular') : null,
@@ -73,10 +79,15 @@ export function planet(id, sun) {
     },
     `
     uniform sampler2D day, relief, lights, water, clouds;
+    uniform vec3 tint;
     uniform float gain, eclipse, drift, variance, fill;
     void main(){
       vec3 V=normalize(eye), N=normalize(n), L=normalize(sun);
-      vec3 color=texture2D(day,st).rgb;
+      vec3 color=texture2D(day,st).rgb*tint;
+      #ifdef VESTA
+        // Keep the albedo subdued so the sculpted central peak reads in relief.
+        color=mix(color,vec3(.31,.25,.205),.58);
+      #endif
       #ifdef TITAN
         color=vec3(.78,.55,.295)*(.63+.37*color.g);
       #endif
@@ -90,6 +101,12 @@ export function planet(id, sun) {
           bump.xy*=vec2(2.7,-2.7);
         #else
           bump.xy*=.69;
+        #endif
+        #ifdef FROST
+          bump.xy*=.47;
+        #endif
+        #ifdef VESTA
+          bump.xy*=.58;
         #endif
         N=normalize(mat3(T,B,N)*bump);
       #endif
@@ -125,6 +142,9 @@ export function planet(id, sun) {
         float f=.022+.978*pow(1.-max(0.,dot(H,V)),5.);
         spec=vec3(.94,.97,1.)*sea*mu*.012*f/(4.*d*d*(.95*nv+.05)*(.95*mu+.05));
       #endif
+      #ifdef FROST
+        spec=vec3(.22,.26,.3)*pow(max(0.,dot(normalize(V+L),N)),24.)*mu;
+      #endif
       vec3 lit=(color*gain*1.13*mu*scatter+spec)*sky*shadow;
       vec3 result=min(lit,vec3(1.07))+color*fill+city;
       #ifdef EARTH
@@ -140,6 +160,8 @@ export function planet(id, sun) {
     {
       defines: {
         ...(earth && { EARTH: 1 }),
+        ...(id === 13 && { VESTA: 1 }),
+        ...([14, 15].includes(id) && { FROST: 1 }),
         ...(relief && { RELIEF: 1 }),
         ...(id === 6 && { RINGS: 1 }),
         ...(id === 'titan' && { TITAN: 1 }),
@@ -212,9 +234,17 @@ export function rings(sun) {
 
 export function star(id) {
   return shader(
-    { grain: surface(0), noiseTex: noiseMap(), time: 0 },
+    {
+      grain: surface(0),
+      noiseTex: noiseMap(),
+      time: 0,
+      convection: id === 'supergiant' ? cloudVolume() : null,
+    },
     `
     uniform sampler2D grain,noiseTex;
+    #ifdef SUPERGIANT
+      uniform highp sampler3D convection;
+    #endif
     void main(){
       float mu=clamp(dot(normalize(n),normalize(eye)),0.,1.);
       float f=texture2D(noiseTex,st*vec2(23.,12.)+vec2(time*.009,0.)).r;
@@ -223,17 +253,27 @@ export function star(id) {
       float cells=texture2D(noiseTex,v*vec2(47.,22.)-time*.011).r;
       float heat=(.11*f+.89*hot.g)*(.38+.73*cells+.5*f);
       float limb=.19+.81*pow(mu,.57);
-      #if STAR == 14
+      #ifdef BLUE
         vec3 c=mix(vec3(.13,.51,1.3),vec3(1.18,1.49,2.1),pow(mu,1.8));
         c*=.89+.25*heat+.32*(f-.5)+.24*(cells-.5);
-      #elif STAR == 13
+      #elif defined(SUPERGIANT)
+        // Slow, large rising cells and narrow cooler downflows.
+        vec3 q=normalize(p)*.78+vec3(.009,-.014,.003)*time;
+        float large=texture(convection,q).r;
+        float roll=texture(convection,2.6*q+large*.21-time*.006).r;
+        float cell=smoothstep(.25,.78,large+.53*(roll-.5));
+        float hotSpot=cell*cell*(.53+heat*.65+.48*roll);
+        vec3 c=vec3(.42+2.72*hotSpot,.018+.46*hotSpot*hotSpot,.006+.05*hotSpot);
+      #elif defined(ORANGE)
+        vec3 c=vec3(.53+heat*3.1,.04+.78*heat,.08*heat);
+      #elif defined(RED)
         vec3 c=vec3(.72+heat*3.3,.019+.47*heat*heat,.009*heat);
       #else
         vec3 c=vec3(hot.r*.64+heat*2.8,heat*1.26,.008+.38*heat*heat);
       #endif
       gl_FragColor=vec4(c*limb,1.);
     `,
-    { defines: { STAR: id } },
+    { defines: id ? { [id.toUpperCase()]: 1 } : {} },
   );
 }
 
@@ -249,7 +289,7 @@ export function halo(id, extent) {
       vec3 V=normalize(eye), N=normalize(n);
       float mu=dot(N,V);
       float h=max(0.,extent*sqrt(max(0.,1.-mu*mu))-1.);
-      #if STAR == 14
+      #ifdef BLUE
         vec3 c=vec3(.27,.55,1.)*(.82*exp(-h*33.)+.14*exp(-h*7.));
       #else
         vec3 dir=normalize((N-mu*V)*mat3(modelMatrix));
@@ -264,11 +304,56 @@ export function halo(id, extent) {
       gl_FragColor=vec4(c,smoothstep(0.,.34,-mu));
     `,
     {
-      defines: { STAR: id },
+      defines: id ? { [id.toUpperCase()]: 1 } : {},
       side: T.BackSide,
       transparent: true,
       blending: T.AdditiveBlending,
       depthWrite: false,
     },
   );
+}
+
+// Seeds move along two different trajectories. Each stream combines a soft
+// envelope with much smaller grains at the same velocity.
+export function tailMaterial(dust, age) {
+  return new T.ShaderMaterial({
+    uniforms: { age, pixels: { value: 1 } },
+    defines: dust ? { DUST: 1 } : {},
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+    vertexShader: `
+      uniform float age, pixels;
+      attribute float grain;
+      varying float flux;
+      void main(){
+        #ifdef DUST
+          float u=fract(position.x+age*.044);
+          vec3 p=vec3(6.6*u,.56*u-2.92*u*u,0.);
+          float spread=.09+.53*u;
+        #else
+          float u=fract(position.x+age*.128);
+          vec3 p=vec3(7.72*u,1.64*u,0.);
+          float spread=.056+.142*u;
+          p.y+=.017*u*sin(u*49.-age*6.2);
+        #endif
+        p.yz+=position.yz*spread;
+        vec4 v=modelViewMatrix*vec4(p,1.);
+        gl_Position=projectionMatrix*v;
+        float width=grain<.4 ? spread*2.4 : .009+.025*grain;
+        gl_PointSize=clamp(width*pixels*projectionMatrix[1][1]/(-v.z),1.2,280.);
+        flux=(grain<.4 ? .042 : .48)*pow(1.-u,1.56);
+      }`,
+    fragmentShader: `
+      varying float flux;
+      void main(){
+        vec2 q=gl_PointCoord-.5;
+        #ifdef DUST
+          vec3 tint=vec3(1.55,.82,.24);
+        #else
+          vec3 tint=vec3(.055,.66,2.15);
+        #endif
+        gl_FragColor=vec4(tint,flux*exp(-dot(q,q)*19.));
+      }`,
+  });
 }
