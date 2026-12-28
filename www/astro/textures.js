@@ -15,9 +15,10 @@ export const colors = [
   '#a4a3a1',
   '#91857b',
   '#d8d9dc',
-  '#ff5521',
-  '#e4f6ff',
-  '#1b263b',
+  '#b69380',
+  '#cfe3f9',
+  '#bf6e44',
+  '#665955',
 ];
 const cache = new Map();
 export function texture(key, paint, w = 1024, h = 512) {

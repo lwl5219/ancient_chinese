@@ -1,5 +1,5 @@
 // Numeric indices match data.js. All other names are scene-local lookups.
-export const surfaces = [
+const textures = [
   'sun',
   'mercury',
   'venus',
@@ -15,11 +15,14 @@ export const surfaces = [
   'eris',
 ];
 
+// Small bodies share the local albedo maps, with separate tint and relief.
+export const surfaces = [...textures, 'rock', 'eris', 'eris', 'rock'];
+export const shapes = { 9: 'pluto', 11: 'ceres', 13: 'vesta', 14: 'haumea', 16: 'halley' };
 export const satellites = ['io', 'europa', 'ganymede', 'callisto', 'charon', 'titan'];
 export const rocks = ['basalt', 'eros', 'ice', 'bennu'];
 export const relief = [1, 3, 4, 9, 10, 11];
 export const maps = [
-  ...surfaces,
+  ...textures,
   ...satellites,
   ...relief.map((id) => surfaces[id] + '_normal'),
   'venus_surface',
@@ -34,8 +37,7 @@ export const maps = [
 export const models = [
   ...rocks,
   ...rocks.map((name) => name + '_low'),
-  'ceres',
-  'pluto',
+  ...Object.values(shapes),
   'rings',
   'dipole',
   'jets',

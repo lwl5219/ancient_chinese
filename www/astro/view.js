@@ -1,4 +1,4 @@
-import { surfaces } from './assets.js';
+import { shapes } from './assets.js';
 import * as T from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { surface, geometry, glowMap, ready, beginScene, endFrame } from './textures.js';
@@ -94,10 +94,10 @@ export function model(parent, name, material, size = 1) {
 }
 function corona(root, id, r) {
   // Back faces give a continuous radial profile right up to the limb.
-  const extent = id === 14 ? 1.74 : 2.18;
+  const extent = id === 'blue' ? 1.74 : 2.18;
   const light = mesh(root.spin, new T.SphereGeometry(r * extent, 96, 64), halo(id, extent));
   light.raycast = () => {};
-  if (id === 14) return;
+  if (id === 'blue' || id === 'supergiant') return;
   // Bundles of plasma follow a few arched magnetic loops.
   for (const [angle, height, depth] of [
     [0.61, 0.13, 0.23],
@@ -136,18 +136,19 @@ export function globe(parent, id, r, preview = false) {
       .set(-0.85, 0.32, 0.48)
       .applyAxisAngle(vec(0, 0, 1), tilted.rotation.z)
       .normalize();
-  const luminous = [0, 13, 14].includes(id);
+  const luminous = [0, 'red', 'blue', 'orange', 'supergiant'].includes(id);
   const material = luminous
     ? star(id)
-    : id === 15
+    : id === 'dark'
       ? new T.MeshBasicMaterial({ color: 0x130d19 })
       : planet(id, sun);
   const globeMesh = (radius, m) =>
     mesh(tilted, new T.SphereGeometry(radius, preview ? 72 : 144, preview ? 48 : 96), m);
-  const sphere = (root.spin = [9, 11].includes(id)
-    ? model(tilted, surfaces[id], material, r)
+  const sphere = (root.spin = shapes[id]
+    ? model(tilted, shapes[id], material, r)
     : globeMesh(r, material));
-  sphere.rotation.y = { 3: -2.55, 4: -1.62, 5: -0.85, 9: -1.6, 10: -1.57 }[id] ?? -1.57;
+  sphere.rotation.y =
+    { 3: -2.55, 4: -1.62, 5: -0.85, 9: -1.6, 11: -2.98, 13: 0, 14: 0.26, 16: 0 }[id] ?? -1.57;
   root.radius = r;
   if (id === 3) {
     root.clouds = globeMesh(r * 1.005, weather(sun));
@@ -156,6 +157,22 @@ export function globe(parent, id, r, preview = false) {
   if (id === 6) {
     model(tilted, 'rings', rings(sun), r);
     root.ringRadius = r * 2.3;
+  }
+  if (id === 14) {
+    root.ringRadius = r * 2.18;
+    const band = mesh(
+      tilted,
+      new T.RingGeometry(r * 2.11, root.ringRadius, 192),
+      new T.MeshBasicMaterial({
+        color: 0xb3cedd,
+        side: T.DoubleSide,
+        transparent: true,
+        opacity: 0.36,
+        depthWrite: false,
+      }),
+    );
+    band.rotation.x = Math.PI / 2;
+    for (const k of [2.115, 2.14, 2.17]) orbit(tilted, r * k, 0xe1f7ff, 0.47);
   }
   if (id === 7) {
     tilted.rotation.order = 'YZX';
@@ -171,12 +188,12 @@ export function globe(parent, id, r, preview = false) {
     6: 0xffdaac,
     7: 0x74edff,
     8: 0x327aff,
-    15: 0x6784bc,
+    dark: 0x6784bc,
     titan: 0xffd994,
   }[id];
   if (rim) {
     const extent = id === 3 ? 1.064 : id === 'titan' ? 1.09 : 1.02;
-    const strength = id === 3 ? 1.6 : id === 'titan' ? 0.45 : id === 15 ? 0.55 : 0.16;
+    const strength = id === 3 ? 1.6 : id === 'titan' ? 0.45 : id === 'dark' ? 0.55 : 0.16;
     root.air = globeMesh(r * extent, atmosphere(sun, rim, strength, extent, id === 3));
     root.air.renderOrder = 1;
   }
@@ -452,10 +469,12 @@ function labelBounds(node, x, y, z, radius, w, h, ringBoxes) {
 function drawLabels() {
   const w = frame.clientWidth,
     h = frame.clientHeight;
-  const boxes = [
-    [w - 34, h - 60, 32, 50],
-    [92, 20, 95, 15],
-  ];
+  const boxes = ['#zoom', '#stamp', '#hint'].map((selector) => {
+    const el = document.querySelector(selector);
+    const x = el.offsetWidth / 2,
+      y = el.offsetHeight / 2;
+    return [el.offsetLeft + x, el.offsetTop + y, x + 4, y + 4];
+  });
   const inset = document.querySelector('#inset');
   if (!inset.hidden)
     boxes.push([
@@ -480,8 +499,7 @@ function drawLabels() {
     if (el.hidden) continue;
     const z = -p.clone().applyMatrix4(camera.matrixWorldInverse).z;
     const radius =
-      (r * h) /
-      (2 * Math.sqrt(Math.max(0.000001, z * z - r * r)) * Math.tan((camera.fov * rad) / 2));
+      (r * h) / (2 * Math.sqrt(Math.max(1e-14, z * z - r * r)) * Math.tan((camera.fov * rad) / 2));
     p.project(camera);
     const x = ((1 + p.x) * w) / 2,
       y = ((1 - p.y) * h) / 2;
@@ -506,8 +524,11 @@ function drawLabels() {
     else el.classList.remove('tiny');
   }
   // Try both sides of a globe before moving the label further away.
-  for (const { el, leader, half, x, y, rx, ry, depth, offset } of visible) {
-    if (silhouettes.some((m) => m.depth < depth && m.radius > Math.hypot(x - m.x, y - m.y))) {
+  for (const { el, node, leader, half, x, y, rx, ry, depth, offset } of visible) {
+    if (
+      !node.userData.overlay &&
+      silhouettes.some((m) => m.depth < depth && m.radius > Math.hypot(x - m.x, y - m.y))
+    ) {
       el.hidden = true;
       continue;
     }
@@ -525,6 +546,9 @@ function drawLabels() {
       [0, dy * 2],
       [0, -dy * 2],
     ];
+    if (node.userData.overlay) {
+      for (let v = 75; v < h / 2; v += 25) choices.push([0, v], [0, -v]);
+    }
     const insetX = T.MathUtils.clamp(x, half + 6, w - half - 6) - x;
     for (const n of [1, 2, 3, 4])
       for (const side of [-1, 1]) {
@@ -538,7 +562,7 @@ function drawLabels() {
         y + v > 16 &&
         y + v < h - 45 &&
         !boxes.some(
-          ([a, b, r, s]) => Math.abs(a - x - u) < half + r && Math.abs(b - y - v) < 12 + s,
+          ([a, b, r, s]) => Math.abs(a - x - u) < half + r && Math.abs(b - y - v) < 14 + s,
         ),
     );
     if (!spot) {
@@ -598,6 +622,13 @@ function render(now) {
     follow.last = dest;
   }
   controls.update();
+  // A comet in the true-scale solar lineup can be smaller than the
+  // default near plane. Tighten clipping only as we approach it.
+  const near = Math.min(0.005, camera.position.distanceTo(controls.target) * 0.05);
+  if (near !== camera.near) {
+    camera.near = near;
+    camera.updateProjectionMatrix();
+  }
   sky.position.copy(camera.position);
   world.traverse((n) => {
     if (n.clouds) {

@@ -1,7 +1,8 @@
 import { rocks } from './assets.js';
 import * as T from 'three';
 import { gasMap, glowMap, surface, geometry, noiseMap } from './textures.js';
-import { bodies } from './data.js';
+import { tailMaterial } from './materials.js';
+import { bodies, belts, moons as moonData } from './data.js';
 import {
   vec,
   group,
@@ -24,7 +25,6 @@ import {
   camera,
   showLabels,
   onPick,
-  zoom,
   limitZoom,
 } from './view.js';
 const { sin, cos, random, max } = Math;
@@ -64,9 +64,17 @@ function belt(r, width, count, color, depth = 1) {
   return swarm;
 }
 export function solar(state, select) {
-  const radii = [0, 3.9, 5.8, 7.7, 9.3, 13.5, 16.9, 19.6, 22.7, 25.3, 0, 11.1, 26.4];
-  const sizes = [2.55, 0.58, 0.83, 1, 0.74, 2.68, 2.14, 1.55, 1.45, 0.52, 0, 0.42, 0.48];
-  const angles = [0, 2.76, -0.74, 0.39, 3.75, 2.66, -0.32, 4.14, 0.62, 5.08, 0, 1.23, 2.44];
+  const radii = [
+    0, 3.9, 5.8, 7.7, 9.3, 13.5, 16.9, 19.6, 22.7, 25.3, 0, 11.1, 26.4, 10.43, 25.86, 27.16, 16,
+  ];
+  const sizes = [
+    2.55, 0.58, 0.83, 1, 0.74, 2.68, 2.14, 1.55, 1.45, 0.52, 0, 0.42, 0.48, 0.34, 0.45, 0.49, 0.47,
+  ];
+  const angles = [
+    0, 2.76, -0.74, 0.39, 3.75, 2.66, -0.32, 4.14, 0.62, 5.08, 0, 1.23, 2.44, 5.65, 1.8, 3.14, 0.39,
+  ];
+  // Compress the eccentric orbit in the same schematic space as the planets.
+  const halleyPosition = (a) => vec(14 * cos(a) - 9, 3 * sin(a), 8 * sin(a));
   const nodes = {},
     paths = [],
     anchors = {};
@@ -85,8 +93,9 @@ export function solar(state, select) {
       const obj = nodes[id];
       if (!obj) continue;
       obj.spin.rotation.y += dt * 0.075;
-      if (period) angles[id] -= (dt * 0.057 * state.speed) / period;
-      obj.position.set(...polar(radii[id], angles[id]));
+      if (period) angles[id] += ((id === 16 ? 1 : -1) * dt * 0.057 * state.speed) / period;
+      if (id === 16) obj.position.copy(halleyPosition(angles[id]));
+      else obj.position.set(...polar(radii[id], angles[id]));
       if (id) obj.sun.copy(obj.position).negate().normalize();
     }
   });
@@ -119,7 +128,16 @@ export function solar(state, select) {
     const node = (nodes[id] = globe(world, id, sizes[id], true));
     node.position.set(...polar(radii[id], angles[id]));
     if (id) node.spin.material.uniforms.fill.value = 0.052;
-    if (id) paths.push(orbit(world, radii[id], 0x97b2d4, 0.085));
+    if (id === 16)
+      paths.push(
+        line(
+          world,
+          Array.from({ length: 181 }, (_, i) => halleyPosition((tau * i) / 180)),
+          0x73ddff,
+          0.25,
+        ),
+      );
+    else if (id) paths.push(orbit(world, radii[id], 0x97b2d4, 0.085));
     label(node, name, () => select(id), [2, 4, 7, 9].includes(id) ? -23 : 23);
   }
   for (const [k, a, r, title] of [
@@ -148,20 +166,25 @@ export function solar(state, select) {
     );
   };
 }
+// In data.js moon order: texture or mesh, orbit radius, phase, speed, display radius.
 const satellites = {
-  3: [['月球', 10, 2.72, -0.27, 0.072, 0.354]],
+  3: [[10, 2.72, -0.27, 0.072, 0.354]],
   4: [
-    ['火卫一', 'basalt', 2.14, 3.42, 0.19, 0.115],
-    ['火卫二', 'ice', 2.81, -0.28, 0.078, 0.078],
+    ['basalt', 2.14, 3.42, 0.19, 0.115],
+    ['ice', 2.81, -0.28, 0.078, 0.078],
   ],
   5: [
-    ['木卫一 Io', 'io', 1.97, 3.31, 0.15, 0.105],
-    ['木卫二 Europa', 'europa', 2.14, 0.32, 0.105, 0.094],
-    ['木卫三 Ganymede', 'ganymede', 2.73, 2.86, 0.073, 0.146],
-    ['木卫四 Callisto', 'callisto', 3.16, -0.31, 0.052, 0.13],
+    ['io', 1.97, 3.31, 0.15, 0.105],
+    ['europa', 2.14, 0.32, 0.105, 0.094],
+    ['ganymede', 2.73, 2.86, 0.073, 0.146],
+    ['callisto', 3.16, -0.31, 0.052, 0.13],
   ],
-  6: [['土卫六 Titan', 'titan', 2.68, 3.23, 0.085, 0.148]],
-  9: [['冥卫一 Charon', 'charon', 2.61, 3.49, 0.055, 0.58]],
+  6: [['titan', 2.68, 3.23, 0.085, 0.148]],
+  9: [['charon', 2.61, 3.49, 0.055, 0.58]],
+  14: [
+    ['ice', 3.23, 3.53, 0.13, 0.154],
+    ['ice', 2.55, 0.28, 0.24, 0.092],
+  ],
 };
 function rock(parent, name, r, icy = false) {
   const obj = group(parent);
@@ -182,30 +205,113 @@ function rock(parent, name, r, icy = false) {
   );
   return obj;
 }
+function comet() {
+  const age = { value: 0 };
+  let nucleus;
+  setup(
+    (aspect) => vec(0, 0, max(9, 13.3 / aspect)),
+    (dt, t) => {
+      age.value = t;
+      nucleus.spin.rotation.y = -0.48 + t * 0.11;
+      nucleus.spin.rotation.x = 0.38 * sin(t * 0.29);
+    },
+  );
+  nucleus = globe(world, 16, 0.62);
+  nucleus.position.set(-3.1, 0.05, 0);
+  nucleus.sun.set(-7.72, -1.64, 0).normalize();
+  nucleus.spin.rotation.z = 0.42;
+  nucleus.spin.material.uniforms.fill.value = 0.24;
+  label(nucleus, '彗核与彗发', () => focus(nucleus, 3.2, vec(-0.56, 0.2, 1)), -32);
+  glow(nucleus, 0x69e8ff, 3.96, 0.31);
+  motes(
+    nucleus,
+    2050,
+    () => {
+      const p = vec()
+        .randomDirection()
+        .multiplyScalar(0.35 + random() ** 2 * 0.86);
+      return [...p.toArray(), 0x87edff, 0.11 + random() * 0.49, 0.039];
+    },
+    gasMap(),
+  );
+  for (const dust of [false, true]) {
+    const geo = new T.BufferGeometry();
+    const seeds = [],
+      grain = [];
+    for (let i = 0; i < 8200; i++) {
+      seeds.push(random(), scatter(), scatter());
+      grain.push(random());
+    }
+    geo.setAttribute('position', new T.Float32BufferAttribute(seeds, 3));
+    geo.setAttribute('grain', new T.Float32BufferAttribute(grain, 1));
+    const tail = new T.Points(geo, tailMaterial(dust, age));
+    tail.frustumCulled = false;
+    tail.onBeforeRender = (renderer) => {
+      tail.material.uniforms.pixels.value = renderer.domElement.height / 2;
+    };
+    nucleus.add(tail);
+    const anchor = group(nucleus);
+    anchor.position.set(4.95, dust ? -1.22 : 1.05, 0);
+    label(anchor, dust ? '尘埃尾' : '离子尾', null, dust ? 40 : -36).className = dust
+      ? 'belt'
+      : 'arm';
+  }
+}
 export function detail(id) {
-  let obj;
+  if (id === 16) return comet();
+  let obj, feature;
   const moons = [];
-  const span = { 3: 7.74, 4: 8.45, 5: 9.75, 6: 7.14, 7: 6.25, 9: 7.74 }[id] || 5.9;
+  const span = { 3: 7.74, 4: 8.45, 5: 9.75, 6: 7.14, 7: 6.25, 9: 7.74, 14: 10.32 }[id] || 5.9;
   setup(
     (aspect) =>
-      vec(0, id === 6 ? -0.32 : id === 5 ? 0.24 : 0.19, 1)
+      vec(
+        id === 13 ? -0.65 : 0,
+        id === 13 ? -1.55 : id === 14 ? 0.46 : id === 6 ? -0.32 : id === 5 ? 0.24 : 0.19,
+        1,
+      )
         .normalize()
         .multiplyScalar(max(id === 6 ? 5.55 : id === 7 ? 6.4 : 5.78, span / aspect)),
     (dt, t) => {
-      obj.spin.rotation.y += dt * (id === 5 ? 0.026 : 0.044);
+      obj.spin.rotation.y += dt * (id === 14 ? 0.88 : id === 5 ? 0.026 : 0.044);
+      if (feature) {
+        const point = feature.getWorldPosition(vec());
+        feature.visible = point.dot(camera.position.clone().sub(point)) > 0;
+      }
       for (const [moon, r, a, speed] of moons) {
         moon.position.set(...polar(r, a - t * speed));
         moon.spin.rotation.y = Math.PI - a + t * speed;
       }
     },
   );
-  obj = globe(world, id, id === 6 || id === 7 ? 1.05 : id === 5 ? 1.46 : id === 9 ? 1.36 : 1.57);
+  obj = globe(
+    world,
+    id,
+    id === 14 ? 1 : id === 6 || id === 7 ? 1.05 : id === 5 ? 1.46 : id === 9 ? 1.36 : 1.57,
+  );
+  if (id === 11) {
+    // Dawn map UV (0.664, 0.391), at 20° N, 239° E on the sculpted mesh.
+    const salt = group(obj.spin);
+    feature = salt;
+    salt.position.set(0.487, 0.339, -0.812).multiplyScalar(1.003);
+    glow(salt, 0xddfaff, 0.124, 0.88);
+    glow(salt, 0xfff4cd, 0.044, 2.4);
+    label(salt, '奥卡托亮斑', null, -38).className = 'arm';
+  }
+  if (id === 13) {
+    obj.sun.set(-0.95, 0.02, 0.34).normalize();
+    const basin = group(obj.spin);
+    feature = basin;
+    basin.position.set(0.076, -0.87, 0.127);
+    label(basin, '南极 · 雷亚希尔维亚盆地', null, 46).className = 'belt';
+  }
   if (id === 9) world.rotation.z = 1.87;
   if ([3, 9].includes(id)) world.position.x = id === 3 ? -0.38 : 0.46;
   if (satellites[id]) label(obj, '');
-  for (const [name, key, r, a, speed, size] of satellites[id] || []) {
+  for (const [i, [key, r, a, speed, size]] of (satellites[id] || []).entries()) {
+    const { name } = moonData[id][i];
     const plane = id === 3 ? world : obj.tilted;
-    const moon = id === 4 ? rock(plane, key, size) : globe(plane, key, size);
+    const moon =
+      id === 4 || id === 14 ? rock(plane, key, size, id === 14) : globe(plane, key, size);
     if (moon.sun) moon.sun.copy(obj.sun);
     moons.push([moon, r, a, speed]);
     label(
@@ -216,40 +322,107 @@ export function detail(id) {
     );
   }
   limitZoom(obj.radius * 1.1 + Math.abs(world.position.x));
-  onPick(obj, () => zoom(0.78));
+  onPick(obj.spin, () => focus(obj, obj.radius * 3.75));
   if (id === 2)
     return (clouds) => {
       obj.air.visible = clouds;
       obj.spin.material.uniforms.day.value = surface(clouds ? 'venus' : 'venus_surface');
     };
 }
-function swarm(icy) {
-  const objects = [];
-  setup(
-    (aspect) => vec(0, 0.46, max(6.7, 9 / aspect)),
-    (dt) => {
-      for (const obj of objects) obj.spin.rotation.y += 0.14 * dt;
-    },
-  );
-  const names = icy ? ['ice', 'basalt', 'eros', 'bennu'] : ['bennu', 'eros', 'basalt', 'ice'];
-  const positions = [
-    [-0.82, 0.08, 0, 1.38],
-    [1.64, -0.38, 0.08, 1.12],
-    [1.18, 1, -2.1, 0.62],
-    [-2.2, -1, -3, 0.57],
-  ];
-  names.forEach((key, i) => {
-    const [x, y, z, r] = positions[i],
-      obj = rock(world, key, r, icy);
-    obj.position.set(x, y, z);
-    obj.spin.rotation.z = 0.37;
-    objects.push(obj);
-    label(obj, icy ? ['冰天体', '岩冰混合体', '', ''][i] : ['贝努', '爱神星', '', ''][i], () =>
-      focus(obj, r * 4.7),
-    );
+// Stretch the belt radially so the depleted semimajor axes remain visible.
+// The three orbital lanes move at different speeds. Ride a point just
+// above the middle lane for a close view along the swarm.
+export function observatory(id, state, inspect) {
+  const data = belts[id],
+    icy = id === 'kuiper';
+  const radius = (au) => 3.45 + (3.25 * (au - data.inner)) / data.width;
+  const lanes = [];
+  let angle = 0;
+  setup(fit(19, 22.6), (dt) => {
+    if (!state.play) return;
+    angle += 0.049 * dt;
+    ride.position.set(...polar(5, Math.PI / 2 - angle * 2.8, 0.23));
+    lanes.forEach((lane, i) => (lane.rotation.y = angle * (1.24 - i * 0.22)));
   });
-  const rubble = belt(8, 14, 1600, icy ? 0xb9deff : 0xebd3b4, 6);
-  rubble.rotation.z = 0.23;
+  const ride = group(world);
+  ride.position.set(0, 0.23, 5);
+  for (let i = 0; i < 3; i++) lanes.push(group(world));
+  const names = icy ? ['ice'] : ['bennu', 'eros', 'basalt'];
+  const gaps = data.gaps || [];
+  const sample = new T.Object3D();
+  for (const name of names) {
+    // Share each sculpt within the stream, using decimated versions for small fragments.
+    for (const fine of [true, false]) {
+      geometry(fine ? name : name + '_low', (geo) => {
+        const count = Math.ceil((fine ? (compact ? 72 : 360) : 1980) / names.length / 3);
+        const material = new T.MeshStandardMaterial({
+          map: surface('rock'),
+          normalMap: fine ? surface('rock_normal') : null,
+          roughness: icy ? 0.54 : 0.91,
+        });
+        lanes.forEach((lane, i) => {
+          const swarm = new T.InstancedMesh(geo, material, count);
+          for (let j = 0; j < count; j++) {
+            let au;
+            do {
+              au = data.inner + (data.width * (i + random())) / 3;
+            } while (gaps.some(([gap]) => Math.abs(gap - au) < 0.042));
+            sample.position.set(
+              ...polar(radius(au), random() * tau, scatter() * (icy ? 0.55 : 0.19)),
+            );
+            sample.rotation.set(random() * tau, random() * tau, random() * tau);
+            sample.scale.setScalar(
+              fine ? 0.046 + random() ** 3 * 0.104 : 0.012 + random() ** 3 * 0.046,
+            );
+            sample.updateMatrix();
+            swarm.setMatrixAt(j, sample.matrix);
+            const color = new T.Color(icy ? 0x9edbff : 0xf5c5a4);
+            swarm.setColorAt(
+              j,
+              color.lerp(new T.Color(0xffffff), random() * 0.55).multiplyScalar(0.72 + random()),
+            );
+          }
+          lane.add(swarm);
+        });
+      });
+    }
+  }
+  const guide = (r, text, color, a, opacity) => {
+    orbit(world, r, color, opacity);
+    const anchor = group(world);
+    anchor.position.set(...polar(r, a));
+    label(anchor, text, null, -26).className = 'arm';
+  };
+  if (icy) guide(3.45, '海王星轨道 · 30 AU', 0x6aaaff, 3.61, 0.77);
+  else {
+    guide(2.66, '火星轨道', 0xea9462, 3.66, 0.68);
+    guide(7.33, '木星轨道', 0xffd883, 5.32, 0.68);
+    gaps.forEach(([au, ratio], i) =>
+      guide(radius(au), ratio + ' 空隙', 0xe9b486, 4.38 - i * 0.74, 0.37),
+    );
+  }
+  const sun = globe(world, 0, 0.54);
+  label(sun, '太阳');
+  const nodes = {};
+  data.members.forEach((key, i) => {
+    const au = key === 12 ? 38 : bodies[key].au;
+    const lane = lanes[Math.floor(((au - data.inner) * 3) / data.width)];
+    const obj = (nodes[key] = globe(lane, key, key === 9 ? 0.43 : 0.32, true));
+    obj.position.set(...polar(radius(au), [1.99, 0.7, 5.81, 3.96][i], 0.32));
+    obj.sun.copy(obj.position).negate().normalize();
+    obj.spin.material.uniforms.fill.value = 0.25;
+    if (key === 9) {
+      const charon = globe(obj, 'charon', 0.2, true);
+      charon.position.x = -0.71;
+      charon.sun.copy(obj.sun);
+    }
+    label(obj, key === 9 ? '冥王星与卡戎' : bodies[key].name, () => inspect(key), -34);
+  });
+
+  return (key) => {
+    if (key === 'ride') focus(ride, 1.24, vec(-1, 0.18, 0.15));
+    else focus(nodes[key], 2.1, vec(0.18, 0.45, 1));
+  };
 }
 // The heliopause is schematic. Compress its upwind side and extend the
 // downwind side, keeping the same boundary in the overview and wind exhibit.
@@ -282,7 +455,6 @@ function heliopause(parent, radius) {
   return bubble;
 }
 export function outer(id) {
-  if (id === 'main' || id === 'kuiper') return swarm(id === 'kuiper');
   const cloud = id === 'cloud';
   let system, wind;
   setup(fit(23.8, 26), (dt, t) => {
@@ -338,17 +510,18 @@ export function compare(select) {
   const rows = [
     [5, 6, 7, 8],
     [3, 2, 4, 1],
-    [10, 9, 12, 11],
+    [10, 9, 12, 14],
+    [15, 11, 13, 16],
   ];
   function arrange(aspect) {
     for (const n of Object.values(nodes)) n.visible = true;
     const tall = aspect < 1.44;
     const distance = tall ? max(36, 27 / aspect) : max(18.6, 29 / aspect);
     const unit = distance * 2 * Math.tan((camera.fov * rad) / 2);
-    nodes[0].position.set(tall ? 0 : -4, tall ? 0.2 * unit : 0, 0);
+    nodes[0].position.set(tall ? 0 : -4, tall ? 0.236 * unit : 0, 0);
     rows.forEach((ids, i) => {
       const x = tall ? -0.072 * unit * aspect : 5.76,
-        y = tall ? (-0.05 - i * 0.135) * unit : 2.54 - i * 2.54;
+        y = tall ? (-0.008 - i * 0.11) * unit : 3.6 - i * 2.26;
       centers[i].position.set(x, y, 0);
       ids.forEach((id, j) =>
         nodes[id].position.set(x + (j - 1.5) * (tall ? 0.196 * unit * aspect : 2.16), y, 0),
@@ -394,6 +567,7 @@ export function compare(select) {
   };
 }
 export { stellar } from './stellar.js';
+export { famous } from './famous.js';
 // Unresolved starlight and extinction share the logarithmic pitch of the
 // resolved star populations. Edge-on, the thin dust layer sits in front
 // of the thicker stellar disk, cutting a narrow lane across the bulge.
