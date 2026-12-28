@@ -307,3 +307,71 @@ test('per-account progress keeps the signed-in reader\'s earlier marks and isola
   shared.removeItem('gwgz-session-v1');
   assert.equal(reader(shared).app.state.progress.learned['v01-01'], 123);
 });
+
+test('hub renders before the last book arrives, then shows its own progress', async () => {
+  const t = catalogReader();
+  const requests = [];
+  let finish;
+  const book = new Promise(resolve => { finish = resolve; });
+  t.app.state.progress.last = 's001';
+  t.app.state.progress.learned.s001 = 1;
+  t.context.fetch = async path => {
+    requests.push(path);
+    return { ok: true, json: () => {
+      if (path === 'data/shiji.json') return book;
+      if (path === 'data/catalog.json') return t.app.state.catalog;
+      return { books: [] };
+    } };
+  };
+  await t.app.startBoot();
+  const resume = () => t.get('main').children[0].children.find(el => el.className === 'resume');
+  assert.equal(resume(), undefined);
+  assert.deepEqual(requests, ['data/catalog.json', 'data/books.json', 'data/shiji.json']);
+  finish({ volumes: [{ articles: [{ id: 's001', title: '五帝本纪' }, { id: 's002' }] }] });
+  await new Promise(setImmediate);
+  assert.equal(resume().href, '#/read/s001');
+  assert.equal(resume().children[0].children[2].textContent, '史记 · 已读 1 / 2');
+});
+
+test('poem text is independent of notes and late notes cannot replace the next poem', async () => {
+  const t = catalogReader();
+  let finish;
+  const delayed = new Promise(resolve => { finish = resolve; });
+  const title = { s: '诗' };
+  t.app.state.collections.tang = { title, pieces: ['one', 'two'].map(id => ({ id, title })) };
+  t.context.fetch = async path => {
+    if (path.endsWith('/two.notes.json')) throw new Error('notes offline');
+    return { ok: true, json: () => path.endsWith('/one.notes.json') ? delayed : { lines: [] } };
+  };
+  t.context.location.hash = '#/tang/one';
+  await t.app.route();
+  assert.equal(t.context.rendered, 'piece:one');
+  t.context.location.hash = '#/tang/two';
+  await t.app.route();
+  finish({ meta: { author: 'first' } });
+  await new Promise(setImmediate);
+  assert.equal(t.context.rendered, 'piece:two');
+  assert.equal(t.app.state.notes, null);
+});
+
+test('catalog navigation supersedes a slow book and optional details can fail independently', async () => {
+  const t = catalogReader();
+  let finish;
+  const book = new Promise(resolve => { finish = resolve; });
+  t.context.fetch = async path => {
+    if (path === 'data/zztj.json') return { ok: true, json: () => book };
+    if (path.includes('v01-01')) return { ok: true, json: () => ({ id: 'v01-01', volume: 1 }) };
+    if (path.endsWith('provenance.json')) return { ok: true, json: () => ({ pieces: {} }) };
+    throw new Error('optional file offline');
+  };
+  t.context.location.hash = '#/zztj/1';
+  const pending = t.app.route();
+  t.context.location.hash = '#/read/v01-01';
+  await t.app.route();
+  finish({ volumes: [] });
+  await pending;
+  assert.equal(t.context.rendered, 'v01-01');
+  assert.equal(t.app.state.view, 'article');
+  assert.ok(t.app.state.provenance);
+  assert.equal(t.app.state.glossSources, null);
+});

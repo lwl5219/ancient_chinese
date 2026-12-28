@@ -31,10 +31,11 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
-          python-version: '3.12'
+          python-version: '3.12.16'
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
-          node-version: '22'
+          node-version: '22.17.0'
+      - run: python3 -m pip install pip==25.2
       - run: python3 -m pip install -r requirements-dev.txt
       - name: Regression tests
         run: |
@@ -70,6 +71,8 @@ jobs:
           else
             python3 scripts/stage_site.py site
           fi
+      - name: Test staged reader and pinyin in Chrome
+        run: node tests/e2e/browser.cjs site
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         id: site
         with:

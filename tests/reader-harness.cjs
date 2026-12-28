@@ -1,6 +1,10 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+// Expand the same ordered includes as scripts/bundle_reader.py.
+const read = name => fs.readFileSync(path.join(__dirname, '../js', name), 'utf8');
+const source = read('app.js').replace(/^  \/\/ include reader\/([a-z-]+\.js)$/gm,
+  (_, name) => '  // reader/' + name + '\n' + read('reader/' + name).trimEnd());
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
@@ -40,7 +44,6 @@ function reader(localStorage = storage()) {
     setTimeout, clearTimeout, requestAnimationFrame: fn => fn(),
     fetch: async () => { throw new Error('Unexpected network request in test'); },
   });
-  const source = fs.readFileSync(path.join(__dirname, '../js/app.js'), 'utf8');
   const entry = '  startBoot();\n})();';
   assert.equal(source.split(entry).length, 2, 'Expected exactly one app entry point');
   const exposed = `  globalThis.reader = { state, saveProgress, loadProgress, syncStoredProgress,

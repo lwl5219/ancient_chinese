@@ -36,11 +36,12 @@ python3 scripts/audit_content.py
 python3 scripts/verify_sources.py
 python3 scripts/verify_glosses.py
 python3 scripts/stage_site.py /tmp/site-new
+node tests/e2e/browser.cjs /tmp/site-new
 ```
 
-Python 依赖版本锁定在 `requirements-dev.txt`；CI 使用 Python 3.12 和 Node 22。前端回归运行实际 `js/app.js`，以最小 DOM/存储/网络桩验证竞态、跨标签页、断网、存储失败和音频反馈；它不替代真实浏览器布局检查。CI 明确检查 `tests/app.test.js` 存在，避免通配符未匹配时误报零测试通过。
+Python 依赖版本锁定在 `requirements-dev.txt`；CI 使用 Python 3.12 和 Node 22。前端单元测试按入口顺序组装全部阅读器源码，以最小 DOM/存储/网络桩验证竞态、跨标签页、断网、存储失败和音频反馈。浏览器测试使用本机 Chrome（可设置 `CHROME_BIN`），通过临时本地服务器检查桌面和手机视口的阅读流程和拼音闪练。CI 明确检查 `tests/app.test.js` 存在，避免通配符未匹配时误报零测试通过。
 
-`stage_site.py` 只写新的输出目录，校验哈希、入口引用、文章目录和音频 manifest 中的真实录音。OSS 先完成全部资源上传，再依次上传首页和 `version.json`；任何资源失败都不会切换入口，旧远端哈希不删除。音频缺失时显示“暂无录音”，不生成虚构音频。
+`stage_site.py` 只写新的输出目录。它按 `js/app.js` 的 include 顺序将 `js/reader/` 模块合并到同一个私有作用域，由 `scripts/split_reader_data.py` 从完整 JSON 生成唐诗、宋词、课文的目录、逐篇正文、注释和共享作者资料，再统一打戳。生成文件无需提交。构建时校验拆分内容及其资源映射，同时校验哈希、入口引用、文章目录和音频 manifest 中的真实录音。OSS 先完成全部资源上传，再依次上传首页和 `version.json`；任何资源失败都不会切换入口，旧远端哈希不删除。音频缺失时显示“暂无录音”，不生成虚构音频。
 
 发布产物保留**上一版成功发布的活动哈希资源**，不递归积累更早版本。发布前从公开 OSS 入口读取当前版本、资源映射及真实资源，逐文件验证 SHA-256，并再次检查版本以防下载期间发生切换；不读取或扩展任何凭据权限。第一次迁移若没有公开版本文件，则使用 checkout 的活动哈希。仅在哈希一致时，才能从真实 canonical 文件恢复 checkout 中缺失的哈希副本。`compatibility.json` 记录兼容版本和文件列表，审核产物保留 90 天供追溯。
 
