@@ -43,8 +43,7 @@
               <canvas width="180" height="180"></canvas><b></b><small>北半球视角</small>
             </div>
             <div id="zoom">
-              <button aria-label="放大" data-testid="zoom-in">＋</button
-              ><button aria-label="缩小">−</button>
+              <button aria-label="放大" data-testid="zoom-in">＋</button><button aria-label="缩小">−</button>
             </div>
             <div id="hint">拖动旋转 · 滚轮或双指缩放 · 右键或双指平移</div>
             <div id="fallback" class="panel" hidden>
@@ -56,6 +55,25 @@
       </div>
       <div id="extra"></div>
     </main>
-    <footer class="wrap">LUCCA　/　天文图集　·　天体颜色和运动为示意</footer>
+    <footer class="wrap">
+      LUCCA　/　天文图集　·　天体颜色和运动为示意
+      <details>
+        <summary>图像来源与制作</summary>
+        <p>
+          太阳、行星、光环与星空纹理选自
+          <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a>
+          （<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>），经过缩放、压缩和着色处理。
+        </p>
+        <p>
+          NASA · 月球 LRO / SVS CGI Moon Kit，火星 MOLA，冥王星 New Horizons / JHUAPL / SwRI， 谷神星 Dawn /
+          DLR / USGS。卫星纹理及贝努、爱神星模型来自 NASA 3D Resources。
+        </p>
+        <p>
+          冥王星南部未测绘的区域由相邻色彩和模拟地貌补全。阋神星为艺术想象图。
+          地形起伏经适度放大，部分天体的凹凸纹理由明暗推算。
+        </p>
+        <p>模型与烘焙使用 Blender / Cycles，实时渲染使用 <a href="./vendor/LICENSE">Three.js · MIT</a>。</p>
+      </details>
+    </footer>
   </body>
 </html>

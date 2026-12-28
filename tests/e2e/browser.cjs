@@ -16,6 +16,7 @@ assert(chrome, 'Chrome not found. Set CHROME_BIN to the Chrome executable.');
 assert(fs.existsSync(path.join(site, 'version.json')), 'Run scripts/stage_site.py first');
 const errors = [], servers = [], requests = [];
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
   '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.ogg': 'audio/ogg' };
 
 async function serve(root) {
@@ -28,8 +29,9 @@ async function serve(root) {
     }
     const bytes = fs.readFileSync(file);
     if (url.pathname.startsWith('/data/')) requests.push({ url: url.pathname, size: bytes.length });
-    res.writeHead(200, { 'Content-Type': (types[path.extname(file)] || 'application/octet-stream') +
-      '; charset=utf-8', 'Cache-Control': 'no-store' });
+    const type = types[path.extname(file)] || 'application/octet-stream';
+    const charset = type.startsWith('text/') || type === 'application/json' ? '; charset=utf-8' : '';
+    res.writeHead(200, { 'Content-Type': type + charset, 'Cache-Control': 'no-store' });
     res.end(bytes);
   });
   servers.push(server);

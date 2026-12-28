@@ -4,7 +4,10 @@ import {
   world,
   group,
   mesh,
+  model,
+  compact,
   setup,
+  limitZoom,
   globe,
   glow,
   motes,
@@ -12,121 +15,134 @@ import {
   zoom,
   camera,
   label,
-  line,
   tau,
 } from './view.js';
-import { glowMap, gasMap, diskMap } from './textures.js';
+import { glowMap, gasMap, diskMap, surface, noiseMap, cloudVolume, geometry } from './textures.js';
 const { cos, sin, random, max } = Math;
 const scatter = () => random() + random() + random() - 1.5;
 const vertex = `varying vec2 st;varying float limb;
  void main(){
-  vec4 p=modelViewMatrix*vec4(position,1.);
+  vec3 point=position;
+  #ifdef AURA
+    point+=.05*normal;
+  #endif
+  vec4 p=modelViewMatrix*vec4(point,1.);
   limb=1.-abs(dot(normalize(normalMatrix*normal),normalize(-p.xyz)));
   st=uv;
   gl_Position=projectionMatrix*p;
  }`;
 
-// Analytic image-plane approximation. Project a hot annulus at the camera's
-// inclination, bend the receding half around the shadow and add its secondary
-// image. This illustrates lensing without integrating geodesics per pixel.
+// Schwarzschild null geodesics in the plane spanned by the radial vector
+// and the initial ray. Units are Schwarzschild radii, u = 1/r. The nodes
+// of this plane with the equatorial disk are exactly pi radians apart.
 function blackHole() {
-  const uniforms = { plasma: { value: diskMap() }, elevation: { value: 0 }, time: { value: 0 } };
+  const uniforms = {
+    plasma: { value: diskMap() },
+    time: { value: 0 },
+    sky: { value: surface('sky') },
+  };
   const screen = mesh(
     world,
-    new T.PlaneGeometry(14, 14),
+    new T.PlaneGeometry(120, 120),
     new T.ShaderMaterial({
-      uniforms,
-      vertexShader: vertex,
       transparent: true,
       depthWrite: false,
+      uniforms,
+      defines: { STEPS: compact ? 41 : 108 },
+      vertexShader: `
+      varying vec3 ray;
+      void main(){
+        vec4 w=modelMatrix*vec4(position,1.);
+        ray=w.xyz-cameraPosition;
+        gl_Position=projectionMatrix*viewMatrix*w;
+      }`,
       fragmentShader: `
-   varying vec2 st;
-   uniform sampler2D plasma;
-   uniform float elevation,time;
-   vec3 disk(float r,float a,float boost){
-     float u=(r-1.67)/3.55;
-     float t=time*.068/pow(max(.7,r*.5),1.5);
-     float thread=texture2D(plasma,vec2(.15915*a+t,u)).r;
-     float gas=texture2D(plasma,vec2(.3183*a+t*1.3,u*.57)).r;
-     float heat=(.14+thread*2.1+gas)*boost*(1.-smoothstep(.04,1.,u))*smoothstep(0.,.12,u);
-     vec3 tint=mix(vec3(1.,.54,.19),vec3(1.,.105,.012),smoothstep(.0,.76,u));
-     return tint*heat;
-   }
-   void main(){
-     vec2 p=(st-.5)*14.;
-     float b=length(p);
-     float h=clamp(abs(elevation),.035,1.);
-     p.y*=sign(elevation+.00001);
-     vec2 d=p/max(b,.001);
-     float slope=max(.001,length(vec2(d.x,d.y/h)));
-     float mu=d.y*sqrt(1.-h*h)/(h*slope);
-     float a=atan(d.y/h,d.x);
-     // b² ≈ (r/slope)² + k r. Far-side rays are deflected more.
-     float k=.28*(1.+mu)*(1.+mu);
-     float r=2.*b*b/(sqrt(k*k+4.*b*b/(slope*slope))+k+.0001);
-     float boost=pow(1.-.51*d.x*sqrt(1.-h*h),2.4);
-     vec3 col=disk(r,a,boost);
-     float secondary=1.045+.24*max(-d.y,0.)*(1.-h);
-     col+=.64*disk(1.69+3.5*(b-1.035)/(secondary-.99),-a,boost);
-     float edge=abs(b-1.);
-     col+=vec3(1.,.53,.22)*(.35*exp(-edge*11.)+2.6*exp(-edge*94.))*boost;
-     col+=vec3(1.,.25,.052)*(.16*exp(-abs(p.y)*2.1-abs(p.x)*.55)+.067*exp(-edge*1.15))*boost;
-     col*=smoothstep(.96,1.,b);
-     gl_FragColor=vec4(col,max(1.-smoothstep(1.,1.1,b),min(1.,col.r*4.)));
-     #include <tonemapping_fragment>
-     #include <colorspace_fragment>
-   }`,
+      varying vec3 ray;
+      uniform sampler2D plasma,sky;
+      uniform float time;
+      const float PI=3.14159265, critical=2.598076;
+      const vec3 axis=vec3(.099504,.995037,0.);
+      vec3 disk(float r,vec3 pos,float spin){
+        float x=(r-2.94)/9.6;
+        float v=log(r/3.)*.64;
+        float omega=pow(3./r,1.5);
+        float a=atan(pos.z,pos.x)/6.283185;
+        // Separate angular velocities keep the shear bounded over long runs.
+        vec3 eddy=textureLod(plasma,vec2(a+.018*time-.29*v,v),.85).rgb;
+        vec3 flow=textureLod(plasma,vec2(2.*a+.059*time-.54*v,v+.034*eddy.r),.8).rgb;
+        float density=.51+.32*eddy.b+.43*eddy.r+.31*flow.r+.56*flow.g;
+        float heat=smoothstep(0.,.046,x)*(1.-smoothstep(.18,1.,x))*omega*exp(-1.5*x);
+        float doppler=1./(1.-.44*spin*sqrt(3./r));
+        float temperature=clamp(.71+.49*spin-1.45*x+.09*eddy.r,0.,1.);
+        vec3 tint=mix(vec3(1.,.132,.018),vec3(1.,.69,.37),temperature);
+        return tint*heat*density*density*pow(doppler,2.35)*1.86;
+      }
+      float acceleration(float u){return u*(1.5*u-1.);}
+      void main(){
+        vec3 d=normalize(ray), er=normalize(cameraPosition);
+        float R=max(1.01,length(cameraPosition)*critical);
+        float cs=dot(d,er), sn=max(1.e-6,length(cross(d,er)));
+        vec3 et=(d-er*cs)/sn;
+        float u=1./R, du=-cs*sqrt(1.-u)/sn*u;
+        float impact=R*sn/sqrt(1.-u);
+        float pixel=max(.004,fwidth(impact));
+        float hit=mod(atan(-dot(er,axis),dot(et,axis)),PI);
+        vec3 node=er*cos(hit)+et*sin(hit);
+        float spin=dot(cross(er,et),axis)*impact;
+        float h=8.7/float(STEPS);
+        float phi=0.,visibility=1.,ringVisibility=1.;
+        vec3 col=vec3(0.);
+        for(int i=0;i<STEPS;i++){
+          // Velocity Verlet integration of u'' + u = 3u²/2.
+          float prev=u;
+          du+=.5*h*acceleration(u);
+          u+=h*du;
+          du+=.5*h*acceleration(u);
+          phi+=h;
+          if(phi>=hit){
+            float inv=mix(u,prev,(phi-hit)/h);
+            if(inv>.0798 && inv<.34){
+              col+=visibility*disk(1./inv,node,clamp(spin*inv,-1.,1.));
+              // Fade the optical depth with the emissivity. A hard cutoff
+              // in the front disk would slice through its secondary image.
+              float column=smoothstep(.0798,.116,inv)*(1.-smoothstep(.307,.34,inv));
+              visibility*=1.-column;
+              // Only crossings on the inward leg are in front of the
+              // photon orbit. Secondary images lie behind its thin rim.
+              if(du>0.) ringVisibility=visibility;
+            }
+            hit+=PI;
+            node=-node;
+          }
+          if(u>=1. || u<=0.)break;
+        }
+        float edge=abs(impact-critical);
+        float beam=clamp(.95+.15*spin,.5,1.45);
+        col+=vec3(1.,.61,.29)*ringVisibility*beam*(2.9*exp(-edge/min(.038,.009+.39*pixel))+.27*exp(-edge*12.));
+        if(u<=0.){
+          float angle=phi-u/du;
+          vec3 farRay=cos(angle)*er+sin(angle)*et;
+          vec2 uv=vec2(atan(farRay.z,farRay.x)/6.283185+.5,asin(clamp(farRay.y,-1.,1.))/PI+.5);
+          col+=textureLod(sky,uv,2.).rgb*.17*visibility;
+        }
+        float alpha=u>0.?1.:max(1.-visibility,max(1.-smoothstep(0.,1.3,edge),min(1.,col.r*4.)));
+        gl_FragColor=vec4(col,alpha);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
     }),
   );
-  const normal = vec(0.13, 1, 0.04).normalize();
+  limitZoom(1.25);
   return (t) => {
     screen.quaternion.copy(camera.quaternion);
-    const axis = normal.clone().applyQuaternion(camera.quaternion.clone().invert());
-    uniforms.elevation.value = axis.z;
     uniforms.time.value = t;
-    screen.rotateZ(-Math.atan2(axis.x, axis.y));
   };
 }
-function shell(parent, size, tint, opacity) {
-  const sphere = mesh(
-    parent,
-    new T.SphereGeometry(size, 96, 64),
-    new T.ShaderMaterial({
-      uniforms: {
-        tint: { value: new T.Color(tint) },
-        opacity: { value: opacity },
-        cloud: { value: gasMap() },
-      },
-      transparent: true,
-      depthWrite: false,
-      blending: T.AdditiveBlending,
-      vertexShader: vertex,
-      fragmentShader: `varying vec2 st;varying float limb;
-   uniform vec3 tint; uniform float opacity; uniform sampler2D cloud;
-   void main(){
-    float wisps=texture2D(cloud,fract(st*vec2(9.,5.))).a;
-    gl_FragColor=vec4(tint,(pow(limb,2.)+.05+wisps*.5)*opacity);
-   }`,
-    }),
-  );
-  return sphere;
-}
-function nebula(id) {
-  const cloud = group(world),
-    nova = id === 9,
-    planetary = id === 4;
-  function gas(i) {
-    const a = random() * tau,
-      b = scatter(),
-      h = scatter();
-    if (planetary) {
-      const r = (i % 3 === 0 ? 1.5 : 2.42) + b * 0.28 + 0.14 * sin(7 * a);
-      return [r * cos(a), r * sin(a) * 0.79, h * 1.54, r < 2 ? 0x39dfff : i % 4 ? 0xff5634 : 0xe39aff];
-    }
-    if (nova) {
-      const r = 2.1 + 0.32 * sin(11 * a) + 0.47 * b;
-      return [r * cos(a), r * sin(a), h * 2.44, i % 4 === 0 ? 0x689bff : i % 3 ? 0xff5637 : 0xffb84a];
-    }
+function nebula() {
+  const cloud = group(world);
+  function gas() {
+    const h = scatter(),
+      b = scatter();
     const x = scatter() * 3.45;
     const y = 0.56 * sin(x * 1.36) + x * 0.26 + b * 1.4;
     return [
@@ -136,151 +152,264 @@ function nebula(id) {
       y - x * 0.26 > 0.5 ? 0xdc4868 : x < -0.5 ? 0x796dfd : x < 1.7 ? 0x37cfff : 0xff774c,
     ];
   }
-  motes(cloud, 1550, (i) => [...gas(i), 0.4 + random() * 1.53, id === 0 ? 0.18 : 0.072], gasMap());
-  motes(cloud, 4400, (i) => [...gas(i), 0.038 + random() ** 4 * 0.17, 0.26 + random() * 0.47], glowMap());
-  if (id === 0) {
-    motes(
-      cloud,
-      106,
-      (i) => {
-        const x = scatter() * 4;
-        return [
-          x,
-          0.55 * sin(x * 1.36) + x * 0.26 + scatter() * 0.41,
-          0.9 + scatter(),
-          0x110b2b,
-          1.1,
-          0.7,
-        ];
-      },
-      gasMap(),
-      false,
-    ).material.uniforms.opacity.value = 0.58;
-    for (let i = 0; i < 24; i++) {
-      const star = glow(cloud, i % 2 ? 0xffdfa9 : 0x97e3ff, 0.16 + random() ** 3 * 0.65);
-      star.position.set(...gas(i).slice(0, 3));
-      glow(star, 0xffffff, 0.19);
-    }
-  } else {
-    for (const [r, color] of [
-      [1.58, 0x32cfff],
-      [2.16, 0xad79ff],
-      [2.68, 0xff7b41],
-      [3.16, 0xf05142],
-    ]) {
-      const wave = shell(cloud, r, color, 0.39);
-      if (planetary) wave.scale.set(1, 0.77, 1.27);
-    }
-    globe(world, 14, nova ? 0.26 : 0.15);
-    if (nova) {
-      motes(
-        cloud,
-        4600,
-        (i) => [
-          ...vec()
-            .randomDirection()
-            .multiplyScalar(0.66 + random() * 2.64)
-            .toArray(),
-          i % 3 ? 0xff9462 : 0x70cbff,
-          0.1,
-          0.68,
-        ],
-        glowMap(),
-      );
-      for (let i = 0; i < 230; i++) {
-        const p = vec()
-          .randomDirection()
-          .multiplyScalar(1 + random() * 2.35);
-        line(
-          cloud,
-          [p.clone().multiplyScalar(0.62 + random() * 0.33), p],
-          i % 3 ? 0xff7741 : 0xaadeff,
-          0.45,
-        );
+  motes(cloud, 1550, (i) => [...gas(i), 0.4 + random() * 1.53, 0.12], gasMap());
+  motes(
+    cloud,
+    4400,
+    (i) => [...gas(i), 0.038 + random() ** 4 * 0.17, 0.26 + random() * 0.47],
+    glowMap(),
+  );
+
+  motes(
+    cloud,
+    106,
+    (i) => {
+      const x = scatter() * 4;
+      return [
+        x,
+        0.55 * sin(x * 1.36) + x * 0.26 + scatter() * 0.41,
+        0.9 + scatter(),
+        0x110b2b,
+        1.1,
+        0.7,
+      ];
+    },
+    gasMap(),
+    false,
+  ).material.uniforms.opacity.value = 0.58;
+  for (let i = 0; i < 24; i++) {
+    const star = glow(cloud, i % 2 ? 0xffdfa9 : 0x97e3ff, 0.16 + random() ** 3 * 0.65);
+    star.position.set(...gas(i).slice(0, 3));
+    glow(star, 0xffffff, 0.19);
+  }
+  return (t) => (cloud.rotation.y = 0.36 * sin(t * 0.23));
+}
+// Extract thin cooling filaments as contours on two corrugated shock fronts.
+// They survive close inspection without increasing the volume sample count.
+function shockFronts(parent) {
+  const surface = new T.IcosahedronGeometry(1, compact ? 23 : 48);
+  const points = surface.attributes.position;
+  const xyz = [],
+    rgb = [];
+  const sample = (p, layer) => {
+    const { x, y, z } = p;
+    const warp = sin(6 * x + 4 * y) * cos(8 * z - y) + 0.41 * sin(17 * y - 11 * z + layer);
+    const density = sin(14 * x + 2 * warp) + cos(12 * y + 3 * warp + layer) + sin(18 * z + warp);
+    const ripple = 0.17 * sin(56 * x - 49 * y + 8 * warp) + 0.1 * cos(111 * z + 28 * x);
+    const radius = 0.89 - 0.13 * layer + 0.086 * warp + 0.062 * ripple;
+    p.multiplyScalar(radius).multiply(vec(3.12, 2.29, 2.14));
+    return density + ripple;
+  };
+  for (let layer = 0; layer < 2; layer++) {
+    const triangle = [vec(), vec(), vec()];
+    for (let i = 0; i < points.count; i += 3) {
+      const values = triangle.map((p, k) => sample(p.fromBufferAttribute(points, i + k), layer));
+      for (let j = 0; j < 3; j++) {
+        const k = (j + 1) % 3;
+        if (values[j] < 0 === values[k] < 0) continue;
+        const p = triangle[j].clone().lerp(triangle[k], values[j] / (values[j] - values[k]));
+        const flux = (0.52 + 0.48 * sin(5 * p.y - 2 * p.x + 6 * p.z)) ** 2;
+        const tint = new T.Color(p.y + 0.35 * sin(7 * p.x) > 0 ? 0xff8746 : 0x73dfff);
+        xyz.push(p.x, p.y, p.z);
+        rgb.push(...tint.multiplyScalar(flux).toArray());
       }
     }
   }
-  const flare = glow(world, nova ? 0xffcb90 : 0x81d5ff, 4, 0.55);
+  surface.dispose();
+  const lines = new T.BufferGeometry();
+  lines.setAttribute('position', new T.Float32BufferAttribute(xyz, 3));
+  lines.setAttribute('color', new T.Float32BufferAttribute(rgb, 3));
+  const material = new T.LineBasicMaterial({
+    vertexColors: true,
+    transparent: true,
+    blending: T.AdditiveBlending,
+    depthWrite: false,
+  });
+  parent.add(new T.LineSegments(lines, material));
+  return material;
+}
+
+function remnant(nova) {
+  const gas = group(world);
+  const uniforms = { cloud: { value: cloudVolume() }, age: { value: 0 }, opacity: { value: 1 } };
+  // Integrate emission between the two intersections of each ray with the
+  // bounding sphere. The sphere itself contributes no surface shading.
+  mesh(
+    gas,
+    new T.SphereGeometry(4, 64, 48),
+    new T.ShaderMaterial({
+      defines: { ...(nova && { NOVA: 1 }), SAMPLES: compact ? 34 : 92 },
+      uniforms,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      side: T.BackSide,
+      blending: T.AdditiveBlending,
+      vertexShader: `
+      varying vec3 farPoint, origin;
+      void main(){
+        farPoint=position;
+        origin=(inverse(modelMatrix)*vec4(cameraPosition,1.)).xyz;
+        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      }`,
+      fragmentShader: `
+      varying vec3 farPoint, origin;
+      uniform float age,opacity;
+      uniform highp sampler3D cloud;
+      float noiseAt(vec3 p){return texture(cloud,p).r-.5;}
+      float band(float x,float width){
+        float d=x/width;
+        return exp(-d*d);
+      }
+      vec3 emission(vec3 q){
+        float r=length(q);
+        if(r>1.32) return vec3(0.);
+        float a=noiseAt(q*.68+age*.002);
+        float b=noiseAt(q.yzx*1.56+.16*a);
+        float f=noiseAt(q.zxy*3.2+vec3(b,a,-a)*.24);
+        float fine=noiseAt(q*7.3+vec3(a,b,f)*.22);
+        float turbulence=a+.51*b+.28*f+.14*fine;
+        float fade=1.-smoothstep(1.04,1.29,r);
+        #ifdef NOVA
+          // Fragmented shock fronts surround a blue synchrotron nebula.
+          float shell=r+.38*a+.13*b+.055*f+.025*fine;
+          float knots=smoothstep(-.055,.25,b+.44*f);
+          float lace=band(shell-.86,.033)+.52*band(shell-.72,.027);
+          float thread=band(a+.26*b+.11*f+.14*q.x,.036)*band(shell-.74,.19);
+          vec3 tint=mix(vec3(.055,.74,1.45),vec3(1.65,.26,.052),
+                        smoothstep(-.13,.11,a+.45*q.y-.21*q.x));
+          vec3 c=tint*(.085*band(shell-.84,.17)+1.42*lace)*(.032+knots);
+          c+=vec3(1.34,.48,.15)*thread*(.18+knots*1.15);
+          c+=vec3(.035,.18,.49)*band(shell,.55)*max(0.,.31+1.6*b+.55*f);
+        #else
+          float shell=r+.28*turbulence;
+          float cavity=smoothstep(.15,.68,length(q.xy)+.22*turbulence);
+          float knots=smoothstep(-.24,.28,b+.5*f+.18*fine);
+          float edge=band(shell-.92,.064)+.78*band(shell-1.,.032);
+          float inner=band(shell-.72,.105)+.47*band(shell-.58,.036);
+          float threads=band(shell+.13*b-.805,.023);
+          vec3 c=vec3(.013,.115,.29)*band(r,.62)*(.47+turbulence);
+          c+=vec3(.007,.49,.48)*inner*(.12+.52*knots)*cavity;
+          c+=vec3(.06,.78,.51)*threads*knots*cavity;
+          c+=mix(vec3(1.12,.028,.073),vec3(1.39,.27,.052),knots)
+            *edge*(.07+.52*knots)*max(0.,.68+2.3*a+.65*f)*cavity*cavity;
+          c+=vec3(.46,.032,.087)*band(shell-1.07,.12)*knots*.24*cavity;
+        #endif
+        return c*fade;
+      }
+      void main(){
+        vec3 d=normalize(farPoint-origin);
+        float path=min(length(farPoint-origin),2.*dot(farPoint,d));
+        float stepSize=path/float(SAMPLES);
+        float jitter=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+        vec3 p=farPoint-d*stepSize*(.15+.7*jitter);
+        vec3 flux=vec3(0.);
+        for(int i=0;i<SAMPLES;i++){
+          flux+=emission(p/vec3(3.12,2.29,2.14));
+          p-=d*stepSize;
+        }
+        gl_FragColor=vec4(flux*stepSize,opacity);
+      }`,
+    }),
+  );
+  const filaments = nova ? shockFronts(gas) : null;
+  if (!nova) {
+    // Use the Blender lobes as sites for the tenuous outer gas, spreading
+    // each vertex's emission over a soft volume instead of drawing facets.
+    geometry('nebula', (geo) => {
+      const { position, color } = geo.attributes;
+      motes(
+        gas,
+        position.count,
+        (i) => [
+          position.getY(i) * 0.99,
+          position.getX(i) * 1.48,
+          position.getZ(i) * 1.4,
+          new T.Color().fromBufferAttribute(color, i),
+          0.28 + random() * 0.59,
+          0.008,
+        ],
+        gasMap(),
+      );
+      geo.dispose();
+    });
+  }
+  gas.rotation.z = nova ? 0.56 : -0.47;
+  globe(world, 14, nova ? 0.1 : 0.068);
+  const flare = glow(world, 0x71bdff, 2.2, 0.38);
   return (t) => {
-    cloud.rotation.y = sin(t * 0.23) * 0.38;
-    cloud.rotation.z = 0.21 + t * 0.018;
+    uniforms.age.value = t;
+    gas.rotation.y = 0.28 + 0.29 * sin(t * 0.18);
     if (nova) {
-      const age = (t + 2.7) % 6;
-      cloud.scale.setScalar(0.16 + 0.22 * age);
-      const f = Math.min(1, 6 - age);
-      cloud.children.forEach((n) => {
-        if (n.material.uniforms) n.material.uniforms.opacity.value = (n.isPoints ? 1 : 0.38) * f;
-        else n.material.opacity = 0.45 * f;
-      });
-      flare.scale.setScalar(3 + 8 * Math.exp(-age * 0.82));
-      flare.material.opacity = 1.45;
+      const age = (t + 4) % 12;
+      gas.scale.setScalar(0.17 + 0.76 * (1 - Math.exp(-age * 0.48)) + 0.019 * age);
+      uniforms.opacity.value = 0.64 * Math.min(1, 12 - age);
+      filaments.opacity = 0.73 * uniforms.opacity.value;
+      flare.scale.setScalar(3 + 9 * Math.exp(-age * 0.7));
+      flare.material.opacity = 1.56 / (1 + age * 0.48);
     }
   };
 }
+
 function pulsar() {
   const spin = group(world),
     magnet = group(spin);
-  spin.rotation.x = 0.11;
-  magnet.rotation.z = 0.65;
-  globe(spin, 14, 0.48);
-  for (const l of [1.38, 2.16, 2.96])
-    for (let i = 0; i < 12; i++) {
-      const phi = (i * tau) / 12;
-      line(
-        magnet,
-        Array.from({ length: 101 }, (_, j) => {
-          const a = (j * Math.PI) / 100,
-            r = l * sin(a) ** 2;
-          return vec(r * sin(a) * cos(phi), r * cos(a), r * sin(a) * sin(phi));
-        }),
-        i % 2 ? 0x80ebff : 0x618bff,
-        0.64,
-      );
-    }
-  for (const sign of [-1, 1]) {
-    motes(
+  spin.rotation.x = 0.16;
+  magnet.rotation.z = 0.62;
+  globe(spin, 14, 0.46);
+  const time = { value: 0 };
+  for (const key of ['dipole', 'aura', 'jets']) {
+    model(
       magnet,
-      1200,
-      () => {
-        const h = random() * 4.5,
-          w = h * (0.014 + 0.11 * random() ** 3);
-        return [
-          scatter() * w,
-          h * sign,
-          scatter() * w,
-          random() < 0.3 ? 0x5e74ff : 0x43eaff,
-          0.13 + h * 0.073,
-          0.42 * (1 - h / 4.5),
-        ];
-      },
-      glowMap(),
+      key === 'aura' ? 'dipole' : key,
+      new T.ShaderMaterial({
+        defines: key === 'jets' ? { JET: 1 } : key === 'aura' ? { AURA: 1 } : {},
+        uniforms: { time, cloud: { value: noiseMap() } },
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        forceSinglePass: true,
+        blending: T.AdditiveBlending,
+        vertexShader: vertex,
+        fragmentShader: `
+        varying vec2 st;varying float limb;
+        uniform float time;
+        uniform sampler2D cloud;
+        void main(){
+          float v=st.y;
+          #ifdef JET
+            float wind=texture2D(cloud,vec2(st.x,v*.73-time*.36)).r;
+            float flow=texture2D(cloud,vec2(st.x,v*1.9-time*.79+wind*.06)).r;
+            float shock=pow(.5+.5*cos(v*46.-time*17.+wind*2.),5.);
+            float beam=(.24+1.6*flow*flow+.39*shock)*pow(1.-limb,2.);
+            beam*=pow(1.-v,1.06)*smoothstep(.0,.07,v);
+            gl_FragColor=vec4(mix(vec3(.47,1.44,2.6),vec3(.08,.53,2.4),v),beam);
+          #else
+            float pulse=pow(.5+.5*sin(19.*v-time*3.5),4.);
+            float flux=(.115+.39*pulse)*sin(3.14159*v);
+            #ifdef AURA
+              flux*=.14*(1.-limb);
+            #else
+              flux*=pow(1.-limb,2.);
+            #endif
+            gl_FragColor=vec4(.15,.56,1.35,flux);
+          #endif
+        }`,
+      }),
     );
-    for (const w of [0.18, 0.64]) {
-      const beam = mesh(
-        magnet,
-        new T.ConeGeometry(w, 4.6, 48, 1, true),
-        new T.ShaderMaterial({
-          transparent: true,
-          blending: T.AdditiveBlending,
-          depthWrite: false,
-          side: T.DoubleSide,
-          vertexShader: vertex,
-          fragmentShader: `varying vec2 st;varying float limb;
-      void main(){gl_FragColor=vec4(.15,.54,1.,st.y*st.y*(1.-limb)*.7);}`,
-        }),
-      );
-      beam.position.y = sign * 2.3;
-      beam.rotation.z = sign > 0 ? Math.PI : 0;
-    }
   }
-  return (t) => (spin.rotation.y = t * 2.75);
+  glow(spin, 0x468aff, 3.6, 0.36);
+  return (t) => {
+    spin.rotation.y = t * 1.28;
+    time.value = t;
+  };
 }
 function protostar() {
   const disk = group(world);
   disk.rotation.z = -0.28;
   motes(
     disk,
-    7500,
+    16600,
     () => {
       const r = 0.83 + random() ** 1.85 * 3.34,
         a = 6 * Math.log(r) + scatter() * 0.72 + (Math.floor(random() * 3) * tau) / 3;
@@ -289,11 +418,28 @@ function protostar() {
         scatter() * 0.22,
         sin(a) * r,
         r < 1.53 ? 0xffcd85 : r < 2.95 ? 0xff592a : 0x9a74ef,
-        0.12 + random() * 0.38,
-        0.23,
+        0.034 + random() * 0.26,
+        0.158,
       ];
     },
     glowMap(),
+  );
+  motes(
+    disk,
+    2400,
+    () => {
+      const a = tau * random(),
+        r = 0.92 + random() * 3.14;
+      return [
+        r * cos(a),
+        0.21 * scatter(),
+        r * sin(a),
+        r < 2.4 ? 0xff7734 : 0x9265ed,
+        0.34 + random() * 0.94,
+        0.12,
+      ];
+    },
+    gasMap(),
   );
   globe(disk, 0, 0.79);
   return (t) => (disk.rotation.y = t * 0.38);
@@ -302,30 +448,31 @@ export function stellar(id, inspect) {
   let animate;
   setup(
     (aspect) =>
-      vec(0, id === 1 ? 0.44 : id === 11 ? 0.145 : 0.07, 1)
+      vec(0, id === 1 ? 0.44 : id === 11 ? 0.094 : 0.07, 1)
         .normalize()
         .multiplyScalar(
           id === 5
             ? max(7, 8.7 / aspect)
             : id === 11
-              ? max(8.2, 14 / aspect)
+              ? max(7.48, 10.2 / aspect)
               : max(id === 10 ? 15.6 : 11.4, 11.6 / aspect),
         ),
     (_, t) => animate?.(t),
   );
   if (id === 11) animate = blackHole();
   else if (id === 10) animate = pulsar();
-  else if ([0, 4, 9].includes(id)) animate = nebula(id);
+  else if (id === 0) animate = nebula();
+  else if (id === 4 || id === 9) animate = remnant(id === 9);
   else if (id === 1) animate = protostar();
   else if (id === 5) {
     const dwarf = globe(world, 14, 12000 / 12742),
       earth = globe(world, 3, 1);
     dwarf.position.x = -1.38;
     earth.position.x = 1.38;
-    glow(dwarf, 0x4f99ff, 5, 1.5);
+    earth.sun.subVectors(dwarf.position, earth.position).normalize();
     label(dwarf, '白矮星 · 约 12,000 km');
     label(earth, '地球大小对比');
-    animate = (t) => (earth.spin.rotation.y = 1.94 + t * 0.15);
+    animate = (t) => (earth.spin.rotation.y = -2.44 + t * 0.056);
   } else {
     const [type, size] = {
       2: [0, 2.4],
@@ -336,6 +483,7 @@ export function stellar(id, inspect) {
       8: [13, 3.04],
     }[id];
     const star = globe(world, type, size);
+    limitZoom(size * 1.12);
     if (id === 12) {
       motes(
         star,
@@ -377,8 +525,8 @@ export function stellar(id, inspect) {
             .multiplyScalar(size + random() ** 3 * 0.57)
             .toArray(),
           0xff4817,
-          0.52,
-          0.67,
+          0.42,
+          0.41,
         ],
         gasMap(),
       );

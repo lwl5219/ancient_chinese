@@ -13,6 +13,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PersistentHeaderTests(unittest.TestCase):
+    def test_astronomy_asset_metadata(self):
+        for ext, mime in (("glb", "model/gltf-binary"), ("webp", "image/webp"),
+                          ("jpg", "image/jpeg"), ("jpeg", "image/jpeg"), ("png", "image/png")):
+            with self.subTest(ext=ext):
+                self.assertEqual(oss_headers.object_metadata("astro/assets/body." + ext),
+                                 (mime, "no-cache, must-revalidate"))
+
     def test_aliyun_example_encoding(self):
         encoded = oss_headers.encode_persistent_headers([
             ("myheader1", "myvalue1"),
