@@ -56,6 +56,11 @@ h1 {
   font-size: 30px;
   letter-spacing: 0.5px;
 }
+.museum-links {
+  display: flex;
+  margin-left: auto;
+  white-space: nowrap;
+}
 .brand a,
 .reset {
   margin-left: auto;
@@ -615,7 +620,11 @@ footer.wrap {
   h1 {
     font-size: 22px;
   }
+  .museum-links {
+    flex-direction: column;
+  }
   .brand a {
+    padding-block: 5px;
     font-size: 14px;
     padding-right: 0;
   }
