@@ -103,6 +103,28 @@ export function localizeGameItem(type, item) {
 
 export function riverText() {
   return {
+    overview: t('全景', 'Overview'),
+    jumps: t(['宇宙与地球', '生命与恐龙', '人类与文明', '古典帝国', '唐宋与复兴', '科学与现代'],
+      ['Cosmos', 'Life', 'Early humans', 'Classical', 'Tang & beyond', 'Modern']),
+    zoom: t('缩放', 'Zoom'), zoomIn: t('放大', 'Zoom in'), zoomOut: t('缩小', 'Zoom out'),
+    guide: t('同时期对齐线', 'Same time in both bands'),
+    worldBand: t('世界历史', 'World history'),
+    stepSize: n => t('每格 ' + n + ' 年', n + ' years / tick'),
+    scale: t(['跨越 98 亿年', '40亿 → 600万年前', '600万年前 → 前2070'],
+      ['9.8B years', '4B → 6M years ago', '6M years ago → 2070 BCE']),
+    shortGroups: t(['夏商周', '秦汉', '魏晋隋唐', '宋元', '明清至今'], ['Zhou', 'Han', 'Tang', 'Song', 'Ming–Qing']),
+    groups: t(['夏商周', '秦汉', '魏晋南北朝', '隋唐', '宋元', '明清', '现代'],
+      ['Xia–Zhou', 'Qin–Han', 'Jin', 'Tang', 'Song', 'Ming–Qing', 'Now']),
+    compact: t({ legend: '传说', spring_autumn: '春秋', warring: '战国', jin_e: '东晋', five_dynasties: '五代',
+      roc: '民国', prc: '新中国', mesopotamia: '两河', india: '古印度', persia: '波斯', maya: '玛雅',
+      greece: '希腊', rome: '古罗马', medieval: '中世纪', arab: '阿拉伯', renaissance: '文艺复兴',
+      enlightenment: '科学革命', industrial: '工业', modern: '现代' },
+      { legend: 'Myth', xia: 'Xia', shang: 'Shang', zhou_w: 'Zhou', qin: 'Qin', xin: 'Xin',
+        sui: 'Sui', tang: 'Tang', yuan: 'Yuan', ming: 'Ming', qing: 'Qing', spring_autumn: 'Spring', warring: 'States', han_w: 'W. Han', han_e: 'E. Han',
+        three_kingdoms: 'Three', jin_w: 'W. Jin', jin_e: 'E. Jin', north_south: 'N/S', five_dynasties: 'Five',
+        song_n: 'N. Song', song_s: 'S. Song', roc: 'ROC', prc: 'PRC', mesopotamia: 'Sumer', egypt: 'Egypt',
+        india: 'India', persia: 'Persia', maya: 'Maya', greece: 'Greece', rome: 'Rome', medieval: 'Byzantium',
+        arab: 'Arabia', renaissance: 'Renaissance', enlightenment: 'Science', industrial: 'Industry', modern: 'Today' }),
     eras: [
       [t('宇宙与地球', 'Cosmos & Earth'), t('138亿至40亿年前', '13.8–4 billion years ago')],
       [t('生命与恐龙', 'Life & Dinosaurs'), t('40亿至600万年前', '4 billion–6 million years ago')],
@@ -125,11 +147,11 @@ export function riverText() {
 
 const shortNames = {
   supernova: ['超新星', 'Supernovas'], solar_nebula: ['太阳系诞生', 'Solar System'],
-  earth_moon_impact: ['地球与月球', 'Earth & Moon'], hydrothermal_life: ['生命起源', 'First Life'],
+  earth_moon_impact: ['地球诞生', 'Early Earth'], hydrothermal_life: ['生命起源', 'First Life'],
   great_oxidation: ['大氧化事件', 'Great Oxidation'], cambrian: ['寒武纪大爆发', 'Cambrian Explosion'],
   land_plants: ['植物登陆', 'Land Plants'], land_colonization: ['鱼类登陆', 'Fish on Land'],
   permian: ['二叠纪末大灭绝', 'Great Dying'], eoraptor: ['始盗龙', 'Eoraptor'],
-  trex: ['霸王龙', 'T. rex'], dino_impact: ['小行星撞击', 'Asteroid Impact'],
+  trex: ['霸王龙', 'T. rex'], dino_impact: ['恐龙灭绝', 'Dinosaur Extinction'],
   lucy: ['露西', 'Lucy'], fire_cooking: ['用火与熟食', 'Early Cooking'], sapiens: ['智人', 'Homo sapiens'],
   farming: ['农业革命', 'Farming'], neolithic: ['仰韶与良渚', 'Yangshao & Liangzhu'],
   cuneiform: ['楔形文字', 'Cuneiform'], pyramids: ['吉萨金字塔', 'Giza Pyramids'],
@@ -162,4 +184,15 @@ export function milestoneDate(age) {
   if (age >= 10000) return t(age / 10000 + '万年前', age.toLocaleString('en-US') + ' years ago')
   const year = 2026 - age
   return year < 0 ? t('前' + -year + '年', -year + ' BCE') : t(year + '年', year + ' CE')
+}
+
+
+export function rulerDate(age) {
+  const fmt = (n, d = 1) => String(Number(n.toFixed(d)))
+  if (age >= 1e8) return t(fmt(age / 1e8) + '亿年前', age >= 1e9 ? fmt(age / 1e9) + 'B' : fmt(age / 1e6, 0) + 'M')
+  if (age >= 1e6) return t(fmt(age / 1e4, 0) + '万年前', fmt(age / 1e6) + 'M')
+  if (age >= 10000) return t(fmt(age / 1e4) + '万年前', fmt(age / 1000, 0) + 'k')
+  const year = 2026 - age
+  if (year === 1) return t('公元1', '1 CE')
+  return year < 0 ? t('前' + -year, -year + ' BCE') : String(year)
 }

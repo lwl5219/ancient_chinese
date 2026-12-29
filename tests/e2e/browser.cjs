@@ -210,9 +210,19 @@ async function exercise(send, guwen, www, mobile) {
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), await evaluate('location.href'));
     assert.deepEqual(errors, []);
   };
-  await wait('document.querySelectorAll(".river [data-id]").length === 4');
+  await wait('document.querySelector(".events [data-id=bigbang]") && document.querySelector(".events [data-id=ai]")');
   const resources = () => evaluate('performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)');
-  assert.deepEqual((await resources()).filter(p => p.includes('/views/')), ['/history/views/river.js']);
+  assert.deepEqual((await resources()).filter(p => p.endsWith('.glb')), []);
+  const settled = () => wait('document.querySelector(".stage:not([aria-busy])")');
+  const level = () => evaluate('parseFloat(document.querySelector(".zoom output").value)');
+  const checkLabels = async () => {
+    assert.ok(await evaluate(`['.events', '.world-pins', '.ruler'].every(selector => {
+      const boxes = [...document.querySelector(selector).querySelectorAll('button,span,b')].map(el => el.getBoundingClientRect());
+      return boxes.every((a,i) => boxes.slice(i+1).every(b => a.right <= b.left || b.right <= a.left ||
+        a.bottom <= b.top || b.bottom <= a.top));
+    }) && [...document.querySelectorAll('.stage button')].every(el =>
+      el.offsetWidth >= 44 && el.offsetHeight >= 44 && el.scrollWidth <= el.clientWidth + 1)`));
+  };
   const visible = selector => wait(`(() => {
     const box = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect();
     return box && box.height >= 44 && box.width >= 44 && box.top < innerHeight && box.bottom > 0 &&
@@ -221,8 +231,38 @@ async function exercise(send, guwen, www, mobile) {
   const sizes = mobile ? [[390, 844]] : [[1180, 820], [820, 1180], [1440, 900]];
   for (const [width, height] of sizes) {
     await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: width <= 820, deviceScaleFactor: 1 });
-    await click('[data-era="0"]');
+    await click('[data-preset=overview]');
+    await settled();
     await evaluate('scrollTo(0, 0)');
+    assert.equal(await level(), 1);
+    await checkLabels();
+    await visible('.events [data-id=ai]');
+    await click('[data-era="3"]');
+    await settled();
+    const classical = await level();
+    assert.ok(classical > 4);
+    await visible('.china-band [data-id=han_w]');
+    await visible('.world-pins [data-id=caesar]');
+    await click('[data-id=han_w]');
+    assert.equal(await evaluate('document.querySelector(".entry h2").innerText'), '西汉');
+    assert.match(await evaluate('document.querySelector(".parallel").innerText'), /古罗马/);
+    await click('.world-pins [data-id=caesar]');
+    assert.equal(await evaluate('document.querySelector(".entry h2").innerText'), '凯撒');
+    assert.ok(await evaluate(`['han_w', 'rome'].every(id => {
+      const box = document.querySelector('[data-id=' + id + ']').getBoundingClientRect();
+      const x = document.querySelector('.guide').getBoundingClientRect().left + 1;
+      const pin = document.querySelector('.world-pins [data-id=caesar]').getBoundingClientRect();
+      return x > box.left && x < box.right && Math.abs(x - pin.left - pin.width/2) < 1;
+    })`));
+    await click('[data-zoom="1"]');
+    await settled();
+    assert.ok(await level() > classical);
+    await checkLabels();
+    await click('[data-zoom="-1"]');
+    await settled();
+    assert.equal(await level(), classical);
+    await click('[data-era="0"]');
+    await settled();
     await checkHistory();
     assert.equal(await evaluate('document.querySelectorAll("[data-era]").length'), 6);
     assert.equal(await evaluate('document.querySelector(".more").open'), false);
@@ -236,6 +276,8 @@ async function exercise(send, guwen, www, mobile) {
     assert.ok(await evaluate('document.querySelector(".hook-box.lit p:not([hidden])") && JSON.parse(localStorage.getItem("lucca-history-discovered-v1")).includes("cmb")'));
     await checkHistory();
     await click('.more summary');
+    await click('[data-era="0"]');
+    await settled();
     await click('[data-id=bigbang]');
     await click('[data-step="1"]');
     await wait('document.querySelector("[data-id=supernova]").ariaPressed === "true"');
@@ -246,6 +288,7 @@ async function exercise(send, guwen, www, mobile) {
     await wait('document.querySelector(".entry h2")?.textContent === "凯撒"');
     assert.match(await evaluate('document.querySelector(".parallel").innerText'), /同一时期的世界[\s\S]*西汉/);
     await checkHistory();
+    await settled();
     await click('#lang-toggle');
     await wait('document.querySelector(".entry h2")?.textContent === "Julius Caesar" && !document.querySelector("#lang-toggle").disabled');
     assert.match(await evaluate('document.querySelector(".parallel").innerText'), /Around the same time[\s\S]*Western Han/);
@@ -253,8 +296,8 @@ async function exercise(send, guwen, www, mobile) {
     await evaluate('scrollTo(0, 0)');
     await visible('[data-era="3"]');
     await visible('[data-id=caesar]');
-    assert.match(await evaluate('document.querySelector("[data-id=caesar] + .dynasty").innerText'), /Western Han/);
-    await visible('.entry');
+    assert.match(await evaluate('document.querySelector("[data-id=han_w]").ariaLabel'), /Western Han/);
+    await checkLabels();
     await checkHistory();
     await click('#lang-toggle');
     await wait('document.querySelector(".entry h2")?.textContent === "凯撒" && !document.querySelector("#lang-toggle").disabled');
@@ -270,6 +313,12 @@ async function exercise(send, guwen, www, mobile) {
   await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("跪射俑")');
   assert.ok((await resources()).includes('/history/assets/models/terracotta.glb'));
   await checkHistory();
+  await click('.locate');
+  await settled();
+  assert.ok(await level() > 1);
+  await evaluate('location.hash = "#river/caesar"');
+  await wait('document.querySelector(".entry h2")?.textContent === "凯撒"');
+  await settled();
   await evaluate('location.hash = "#hall/dinosaurs/trex"');
   await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("霸王龙")');
   assert.ok((await resources()).includes('/history/assets/models/trex.glb'));

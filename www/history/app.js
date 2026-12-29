@@ -155,6 +155,7 @@ async function route(restore = null) {
   const next = page === 'hall' ? 'halls' : Object.hasOwn(pages, page) ? page : 'river'
   if (!restore && active === next) {
     if (next === 'halls') view.open(hall, exhibit)
+    if (next === 'river' && hall) view.showCard(hall)
     return view
   }
   const pageModule = await pages[next]()
