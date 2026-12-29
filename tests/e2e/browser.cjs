@@ -235,6 +235,65 @@ async function exercise(send, guwen, www, mobile) {
         await astroClick(key);
         await readyScene();
       }
+      const exhibit = async (id, expected) => {
+        await astroClick(id);
+        await readyScene();
+        if (expected) assert.match(await evaluate('document.querySelector("aside").innerText'), expected, id);
+      };
+      assert.equal(await evaluate('document.querySelectorAll("nav button").length'), 6);
+      assert.equal(await evaluate('document.querySelectorAll(".hall button").length'), 6);
+      assert.ok(await evaluate('["nav",".hall","#modes"].every(s=>{const n=document.querySelector(s);return n.scrollWidth<=n.clientWidth})'));
+      await exhibit('explore-telescopes', /哈勃超深场/);
+      await exhibit('obs-jwst', /18 块/);
+      await exhibit('obs-csst', /计划发射（待发射）/);
+      await exhibit('obs-hubble', /2.4 m/);
+      await exhibit('obs-fast', /贵州/);
+      await exhibit('obs-compare', /波段与口径/);
+      for (const [band,count] of [['射电',1],['紫外',2],['红外',3],['可见光',2],['全部',4]]) {
+        await exhibit('band-' + band);
+        assert.equal(await evaluate('document.querySelectorAll(".band").length'), count);
+      }
+      await exhibit('explore-stations', /天和/);
+      await wait('document.querySelectorAll("#labels button:not([hidden])").length===5');
+      for (const name of ['天和核心舱','问天实验舱','梦天实验舱','神舟载人飞船','天舟货运飞船']) {
+        await evaluate('[...document.querySelectorAll("#labels button")].find(b=>b.textContent==="' + name + '").click()');
+      }
+      await exhibit('station-iss', /109 m/);
+      await exhibit('station-tiangong', /55 m/);
+      await exhibit('station-compare', /空间站对比/);
+      await exhibit('explore-moon-mars', /静海/);
+      await exhibit('craft-change4', /鹊桥/);
+      await exhibit('sample-change5', /1,731 g/);
+      await exhibit('sample-change6', /1,935.3 g/);
+      await exhibit('craft-apollo11', /1969/);
+      await exhibit('craft-tianwen1', /乌托邦/);
+      await exhibit('craft-perseverance', /72 次/);
+      await exhibit('explore-deepspace', /冥王星/);
+      await exhibit('craft-cassini', /惠更斯号/);
+      await exhibit('craft-parker', /692,000/);
+      await exhibit('craft-voyager', /星际空间/);
+      await exhibit('craft-newhorizons', /Arrokoth/);
+      await exhibit('explore-rockets', /110.6/);
+      await wait('document.querySelectorAll("#labels span:not([hidden])").length===3');
+      await evaluate('[...document.querySelectorAll("#labels button")].find(b=>b.textContent.includes("1.75")).click()');
+      await exhibit('reset');
+      await exhibit('explore-where', /毫秒/);
+      await wait('document.querySelectorAll("#labels button:not([hidden])").length===8');
+      await evaluate('[...document.querySelectorAll("#labels button")].find(b=>b.textContent==="日地 L2").click()');
+      await wait('document.querySelector("aside").innerText.includes("5 秒")');
+      await delay(900);
+      await wait('document.querySelectorAll("#labels button:not([hidden])").length===1');
+      await exhibit('where-reset');
+      for (const [key, time, destination] of [
+        ['leo',/毫秒/,'tiangong'],['moon',/1.28 秒/,'change4'],['l2',/5 秒/,'jwst'],['sun',/20.3 秒/,'parker'],
+        ['mars',/分钟/,'perseverance'],['saturn',/1\.33 小时/,'cassini'],['kuiper',/小时/,'newhorizons'],['interstellar',/小时/,'voyager'],
+      ]) {
+        await exhibit('where-' + key, time);
+        await exhibit('jump-' + destination);
+        assert.ok(await evaluate('document.querySelector("#controls .active").dataset.testid.endsWith("-' + destination + '")'));
+        await exhibit('explore-where');
+      }
+      assert.ok(await evaluate('performance.getEntriesByType("resource").every(r=>new URL(r.name).origin===location.origin)'));
     } else if (id === 'moon') {
       for (const day of [8, 23]) {
         const rightBright = await evaluate(`(() => {

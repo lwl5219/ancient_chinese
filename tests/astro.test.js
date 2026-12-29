@@ -31,6 +31,12 @@ test('天文馆的 3D 模块、样式与许可都在本地', () => {
     'orbit.js',
     'eclipses.js',
     'spacecraft.js',
+    'explore.js',
+    'landers.js',
+    'parts.js',
+    'observatories.js',
+    'probes.js',
+    'rockets.js',
     'universe.js',
     'assets.js',
     'materials.js',
@@ -318,9 +324,17 @@ test('恒星一生、三种史瓦西视界与银河尺度一致', async () => {
 });
 
 test('进阶题的每个场景都有对应的观测对象', async () => {
-  const { quiz, systems, bodies, belts, stars, moonByKey, nebulae, constellations } = await import(
-    '../www/astro/data.js'
-  );
+  const {
+    quiz,
+    systems,
+    bodies,
+    belts,
+    stars,
+    moonByKey,
+    nebulae,
+    constellations,
+    explorationScenes,
+  } = await import('../www/astro/data.js');
   const scenes = new Set(quiz.map((q) => q[4]));
   for (const key of [
     'ganymede',
@@ -348,6 +362,7 @@ test('进阶题的每个场景都有对应的观测对象', async () => {
     assert.ok(
       bodies[key] ||
         systems[key] ||
+        explorationScenes.includes(key) ||
         belts[key] ||
         moonByKey[key] ||
         nebulae[key] ||
@@ -371,6 +386,147 @@ test('进阶题的每个场景都有对应的观测对象', async () => {
   assert.equal(new Set(quiz.map((q) => q[0])).size, quiz.length);
 });
 
+test('人类探索宇宙的望远镜、空间站和火箭参数', async () => {
+  const { telescopes, stations, rockets, personHeight } = await import('../www/astro/data.js');
+  const { hubble, jwst, csst, fast } = telescopes;
+  assert.deepEqual(
+    [csst, hubble, jwst, fast].map((t) => t.diameter),
+    [2, 2.4, 6.5, 500],
+  );
+  assert.deepEqual(
+    [hubble.launch, hubble.length, hubble.width, hubble.altitude],
+    [1990, 13.2, 4.2, 540],
+  );
+  assert.deepEqual(hubble.bands, ['可见光', '紫外', '近红外']);
+  assert.match(hubble.note, /超深场.*创生之柱.*膨胀/);
+  assert.deepEqual(
+    [jwst.launch, jwst.segments, jwst.layers, jwst.shield, jwst.distance],
+    [2021, 18, 5, '21 m × 14 m', 1500000],
+  );
+  assert.deepEqual(jwst.bands, ['红外']);
+  assert.deepEqual(
+    [csst.status, csst.launch, csst.altitude, csst.length, csst.fieldRatio],
+    ['计划发射（待发射）', undefined, 400, 14, 300],
+  );
+  assert.match(csst.note, /计划.*共轨.*对接.*维护/);
+  assert.doesNotMatch(JSON.stringify(csst), /已发射|已升空|已入轨/);
+  assert.deepEqual([fast.completed, fast.illuminated, fast.bands], [2016, 300, ['射电']]);
+  assert.match(fast.note, /贵州.*900/);
+  assert.deepEqual(stations.tiangong.modules, ['天和核心舱', '问天实验舱', '梦天实验舱']);
+  assert.deepEqual(stations.tiangong.ships, ['神舟载人飞船', '天舟货运飞船']);
+  assert.deepEqual(
+    Object.values(stations).map((s) => [s.launch, s.altitude, s.orbits, s.length, s.span]),
+    [
+      [2021, 400, 16, 37, 55],
+      [1998, 400, 16, 73, 109],
+    ],
+  );
+  assert.match(stations.tiangong.crew, /3.*6/);
+  assert.match(stations.iss.crew, /6–7/);
+  assert.deepEqual(
+    Object.values(rockets).map((r) => [r.height, r.diameter, r.mass, r.leo]),
+    [
+      [57, 5, 867, 25],
+      [110.6, 10.1, 2970, 140],
+    ],
+  );
+  assert.deepEqual(
+    [rockets.cz5.boosterDiameter, rockets.cz5.boosters, rockets.saturn5.engines, personHeight],
+    [3.35, 4, 5, 1.75],
+  );
+});
+
+test('月球、火星与深空任务的时间、样品和探索题', async () => {
+  const { missions: m, samples, quiz } = await import('../www/astro/data.js');
+  assert.deepEqual(
+    ['apollo11', 'change4', 'tianwen1', 'perseverance'].map((k) => [
+      m[k].launch,
+      m[k].landing,
+      m[k].site,
+    ]),
+    [
+      ['1969 年 7 月', '1969 年 7 月', '月球 · 静海'],
+      ['2018 年 12 月', '2019 年 1 月', '月背 · 冯·卡门撞击坑'],
+      ['2020 年 7 月', '2021 年 5 月', '火星 · 乌托邦平原'],
+      ['2020 年 7 月', '2021 年 2 月', '火星 · 耶泽罗陨石坑'],
+    ],
+  );
+  assert.match(m.change4.note, /首次.*背面.*地月 L2.*鹊桥/);
+  assert.deepEqual(
+    Object.values(samples).map((s) => [s.year, s.site, s.grams]),
+    [
+      [2020, '月球正面', 1731],
+      [2024, '月球背面南极-艾特肯盆地', 1935.3],
+    ],
+  );
+  assert.equal(m.perseverance.flights, 72);
+  assert.deepEqual(
+    [m.newhorizons.launch, m.newhorizons.dish, m.newhorizons.minimumAU],
+    ['2006 年', 2.1, 60],
+  );
+  assert.match(m.newhorizons.facts.flat().join(''), /冥王星2015.*Arrokoth2019/);
+  assert.deepEqual([m.cassini.launch, m.cassini.dish], ['1997 年', 4]);
+  assert.match(m.cassini.note, /土卫二.*土卫六.*惠更斯.*2017/);
+  assert.deepEqual(
+    [m.parker.launch, m.parker.shield, m.parker.perihelion, m.parker.speed],
+    ['2018 年', 2.3, 6100000, 692000],
+  );
+  assert.deepEqual([m.voyager.launch, m.voyager.minimumAU], ['1977 年', 166]);
+  const expected = {
+    hubble: '2.4 米',
+    fast: '无线电波',
+    tiangong: '天和、问天、梦天',
+    apollo11: '1969 年',
+    change4: '鹊桥中继星',
+    change6: '嫦娥六号',
+    tianwen1: '祝融号',
+    perseverance: '用旋翼飞行',
+    parker: '热防护盾',
+    newhorizons: '冥王星',
+    cassini: '土星',
+    rockets: '土星五号',
+    csst: '巡天',
+    iss: '把多余的热量送入太空',
+  };
+  for (const [key, answer] of Object.entries(expected))
+    assert.ok(
+      quiz.some(([, options, correct, , scene]) => key === scene && options[correct] === answer),
+      key,
+    );
+});
+
+test('距离阶梯的参考长度、光时与近景入口', async () => {
+  const { locations, lightSeconds, AU, explorationScenes } = await import('../www/astro/data.js');
+  assert.equal(AU, 149597870.7);
+  assert.deepEqual(
+    locations.map((s) => s.km),
+    [400, 384400, 1500000, 6100000, 1.52 * AU, 9.58 * AU, 60 * AU, 166 * AU],
+  );
+  assert.equal(locations[0].maxKm, 540);
+  assert.match(locations[0].note, /计划发射（待发射）/);
+  assert.match(locations[3].distance, /太阳表面/);
+  assert.match(locations[5].note, /2017.*坠入/);
+  assert.deepEqual(
+    locations.map((s) => +lightSeconds(s.km).toPrecision(3)),
+    [0.00133, 1.28, 5, 20.3, 758, 4780, 29900, 82800],
+  );
+  assert.deepEqual(
+    locations.map((s) => s.targets),
+    [
+      ['tiangong', 'iss', 'hubble', 'csst'],
+      ['apollo11', 'change4', 'change5', 'change6'],
+      ['jwst'],
+      ['parker'],
+      ['tianwen1', 'perseverance'],
+      ['cassini'],
+      ['newhorizons'],
+      ['voyager'],
+    ],
+  );
+  for (const id of locations.flatMap((s) => s.targets))
+    assert.ok(explorationScenes.includes(id), id);
+});
+
 test('离线策略允许本地模块和指定的 import map', () => {
   const html = read('www/astro/index.html');
   const hash = require('node:crypto')
@@ -380,6 +536,14 @@ test('离线策略允许本地模块和指定的 import map', () => {
   assert.ok(html.includes("script-src 'self' 'sha256-" + hash + "'"));
   assert.match(html, /default-src 'self'/);
   assert.match(html, /object-src 'none'/);
+  assert.match(html, /base-uri 'none'/);
+  const policy = html.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+  for (const rule of policy.split(';'))
+    for (const source of rule.trim().split(/\s+/).slice(1))
+      assert.ok(
+        ["'self'", "'none'", "'unsafe-inline'", "'sha256-" + hash + "'"].includes(source),
+        source,
+      );
   for (const f of fs.readdirSync(path.join(__dirname, '../www/astro'))) {
     if (/\.(html|css|js)$/.test(f)) assert.doesNotMatch(read('www/astro/' + f), /https?:\/\//, f);
   }
@@ -576,7 +740,9 @@ test('逐题创建 Three 场景，核对韦布分段镜、本影锥、火卫一�
   });
   const view = await import('../www/astro/view.js');
   const { quizScene } = await import('../www/astro/quiz.js');
-  const { quiz, moonByKey, moons } = await import('../www/astro/data.js');
+  const { quiz, moonByKey, moons, explorationScenes, stations } = await import(
+    '../www/astro/data.js'
+  );
   const { detail, earthSystem } = await import('../www/astro/models.js');
   const { moonCloseup } = await import('../www/astro/moons.js');
   const { solarPreview } = await import('../www/astro/eclipses.js');
@@ -588,7 +754,30 @@ test('逐题创建 Three 场景，核对韦布分段镜、本影锥、火卫一�
   const settle = async () => {
     await new Promise((resolve) => setImmediate(resolve));
   };
-  for (const scene of new Set(quiz.map((q) => q[4]))) {
+  const { spacecraft } = await import('../www/astro/spacecraft.js');
+  const counts = {
+    hubble: { 'primary-mirror': 1, 'aperture-door': 1, 'solar-panel': 2, 'high-gain-dish': 2 },
+    jwst: { 'solar-panel': 1, 'primary-segment': 18, 'sunshield-layer': 5 },
+    csst: { 'primary-mirror': 1, 'docking-ring': 1, 'solar-panel': 2 },
+    fast: { 'feed-cabin': 1, 'support-tower': 6, reflector: 1 },
+    tiangong: Object.fromEntries(
+      [...stations.tiangong.modules, ...stations.tiangong.ships].map((key) => [key, 1]),
+    ),
+    iss: { 'array-pair': 8, radiator: 4 },
+    apollo11: { 'landing-leg': 4, 'ascent-stage': 1 },
+    change4: { 'landing-leg': 4, wheel: 6, queqiao: 1 },
+    change5: { 'sample-ascent': 1 },
+    change6: { 'sample-ascent': 1 },
+    tianwen1: { wheel: 6, 'solar-panel': 4 },
+    perseverance: { wheel: 6, ingenuity: 1, RTG: 1 },
+    newhorizons: { LORRI: 1, RTG: 1 },
+    cassini: { huygens: 1, RTG: 3, magnetometer: 1 },
+    parker: { TPS: 1, 'solar-panel': 2 },
+    rockets: { 'F-1': 5, booster: 4, human: 1, 'height-guide': 3 },
+  };
+  const size = (name) =>
+    new T.Box3().setFromObject(view.world.getObjectByName(name), true).getSize(view.vec());
+  for (const scene of new Set([...quiz.map((q) => q[4]), ...explorationScenes])) {
     const previous = view.world;
     quizScene(scene);
     await settle();
@@ -612,7 +801,32 @@ test('逐题创建 Three 场景，核对韦布分段镜、本影锥、火卫一�
       assert.match(fragment, /skyLight\(cos\(angle\)/);
       assert.doesNotMatch(fragment, /abs\(impact-critical\)/);
     }
+    if (!explorationScenes.includes(scene)) continue;
+    const all = objects();
+    assert.ok(
+      all.some((o) => o.material?.isMeshStandardMaterial),
+      scene,
+    );
+    for (const [name, n] of Object.entries(counts[scene] || {}))
+      assert.equal(all.filter((o) => o.name === name).length, n, scene + ' / ' + name);
+    if (scene === 'rockets') {
+      for (const [name, height] of [
+        ['cz5', 57],
+        ['saturn5', 110.6],
+        ['human', 1.75],
+      ])
+        assert.ok(Math.abs(size(name).y - height) < 0.05, name + ' ' + size(name).y);
+    }
   }
+  spacecraft('stations');
+  const tg = view.world.getObjectByName('tiangong'),
+    iss = view.world.getObjectByName('iss');
+  assert.deepEqual(tg.scale.toArray(), [1, 1, 1]);
+  assert.deepEqual(tg.scale, iss.scale);
+  assert.equal(tg.position.z, iss.position.z);
+  assert.ok(tg.position.x + 27.5 < iss.position.x - 54.5);
+  for (const key of ['tiangong', 'iss'])
+    assert.ok(Math.abs(size(key).x - stations[key].span) < 1, key + ' ' + size(key).x);
   for (const host of Object.keys(moons)) {
     const toggle = detail(+host);
     await settle();

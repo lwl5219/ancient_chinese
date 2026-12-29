@@ -1,48 +1,11 @@
 import * as T from 'three';
-import {
-  world,
-  setup,
-  vec,
-  mesh,
-  group,
-  globe,
-  label,
-  focus,
-  line,
-  tau,
-  limitZoom,
-} from './view.js';
-import { observatories, voyager } from './data.js';
-
-const graphite = 0x293143,
-  silver = 0xbcc9da,
-  white = 0xf7f6ef,
-  gold = 0xffba46;
-const metal = (color, metalness = 0.47, roughness = 0.39) =>
-  new T.MeshStandardMaterial({ color, metalness, roughness, side: T.DoubleSide });
-function part(parent, geometry, color, position) {
-  const p = mesh(parent, geometry, metal(color));
-  p.position.set(...position);
-  return p;
-}
-const box = (parent, color, size, ...pos) => part(parent, new T.BoxGeometry(...size), color, pos);
-function rod(parent, color, r, a, b, sides = 12) {
-  const start = vec(...a),
-    end = vec(...b);
-  const m = part(
-    parent,
-    new T.CylinderGeometry(r, r, start.distanceTo(end), sides),
-    color,
-    start.clone().lerp(end, 0.5).toArray(),
-  );
-  m.quaternion.setFromUnitVectors(vec(0, 1, 0), end.sub(start).normalize());
-  return m;
-}
-function mark(parent, name, pos, distance, offset = -31) {
-  const point = group(parent);
-  point.position.set(...pos);
-  label(point, name, () => focus(point, distance), offset).className = 'arm';
-}
+import { world, setup, vec, group, globe, label, focus, line, tau, limitZoom } from './view.js';
+import { graphite, silver, white, gold, part, box, rod, mark, panel, foil } from './parts.js';
+import { telescopes, stations, voyager, samples } from './data.js';
+import { optical, fast, station } from './observatories.js';
+import { surfaceMission } from './landers.js';
+import { deepProbe } from './probes.js';
+import { launchPad } from './rockets.js';
 
 function probe(root) {
   // The paraboloid opens toward +z. Build its feed on a four-strut mount.
@@ -146,7 +109,12 @@ function webb(root) {
       };
       segment.material.color.multiplyScalar(0.82 + 0.18 * Math.cos(q * 73 + r));
       segment.name = 'primary-segment';
-      box(mirror, graphite, [1.18, 1.11, 0.33], x, y, -0.16);
+      const frame = part(mirror, new T.CylinderGeometry(0.759, 0.759, 0.3, 6), graphite, [
+        x,
+        y,
+        segment.position.z - 0.21,
+      ]);
+      frame.rotation.copy(segment.rotation);
     }
   rod(mirror, graphite, 0.47, [0, 0, -0.69], [0, 0, 0.52]);
   const secondary = [0, 0, 6.7];
@@ -160,8 +128,13 @@ function webb(root) {
   mark(mirror, '次镜', secondary, 6, 32);
   mark(mirror, '18 块镀金镜片', [-1.2, 2.68, 0], 12.4);
   box(root, graphite, [2.3, 4, 1.4], 0, 1, -1.1);
-  box(root, gold, [3, 1.75, 3.6], 0, -2.7, 0);
-  for (let i = 0; i < observatories.jwst.layers; i++) {
+  box(root, foil(gold), [3, 1.75, 3.6], 0, -3.1, 0);
+  for (let i = -1; i <= 1; i++) box(root, silver, [0.8, 0.58, 1.1], i, -3.1, -1.7);
+  rod(root, silver, 0.1, [0, -3.5, 0], [0, -3.5, -4]);
+  panel(root, 4.2, 3.5, 0, -3.5, -5).rotation.x = Math.PI / 2;
+  for (let i = -1; i <= 1; i++) box(root, foil(silver), [0.68, 2, 0.6], i * 0.76, 2, -2);
+  for (const side of [-1, 1]) rod(root, graphite, 0.09, [0, -2, 0], [side * 7, -1.85, -1.1]);
+  for (let i = 0; i < telescopes.jwst.layers; i++) {
     const h = -1.26 - i * 0.21;
     const outline = [
       [0, h + 0.94, 10.5],
@@ -184,7 +157,7 @@ function webb(root) {
     }
     const geo = new T.BufferGeometry().setFromPoints(points);
     geo.computeVertexNormals();
-    const sheet = part(root, geo, i % 2 ? 0x8b88a3 : silver, [0, 0, 0]);
+    const sheet = part(root, geo, i % 2 ? 0xe0abb8 : silver, [0, 0, 0]);
     sheet.name = 'sunshield-layer';
     sheet.material.roughness = 0.28;
     line(
@@ -196,93 +169,67 @@ function webb(root) {
   }
   mark(root, '五层遮阳板', [6, -1.6, -1], 13, 40);
 }
-function station(root, iss) {
-  const span = iss ? 109 : 55;
-  rod(root, silver, 1.46, [-span * 0.34, 0, 0], [span * 0.34, 0, 0]);
-  for (const sign of [-1, 1]) {
-    rod(root, white, 2.14, [sign * 2, 0, 0], [sign * 10, 0, 0], 32);
-    for (const side of [-1, 1]) {
-      const array = group(root);
-      array.position.x = sign * span * 0.31;
-      array.rotation.x = -0.43;
-      const length = iss ? 34 : 17,
-        width = iss ? 18 : 8;
-      rod(array, gold, 0.28, [0, 0, 0], [0, side * length, 0]);
-      for (const wing of [-1, 1]) {
-        const x = wing * (width * 0.255 + 0.44);
-        box(array, 0x193f80, [width * 0.48, length - 2, 0.24], x, side * (length / 2 + 1), 0);
-        for (let n = 0; n <= 14; n++) {
-          const y = side * (2 + (n * (length - 2)) / 14);
-          line(
-            array,
-            [vec(x - width * 0.24, y, 0.16), vec(x + width * 0.24, y, 0.16)],
-            0xf7d28a,
-            0.9,
-          );
-        }
-        for (const k of [-1, 1])
-          rod(
-            array,
-            gold,
-            0.105,
-            [x + k * width * 0.24, side * 2, 0],
-            [x + k * width * 0.24, side * length, 0],
-          );
-      }
-    }
-  }
-  for (let i = 0; i < (iss ? 7 : 4); i++) {
-    const z = i * 5 - 6;
-    rod(root, i % 2 ? white : silver, 2.21, [0, 0, z], [0, 0, z + 4.8], 32);
-    rod(root, graphite, 1.96, [0, 0, z + 4.8], [0, 0, z + 5]);
-  }
-  for (const z of [-6, 13.8]) {
-    rod(root, graphite, 1.51, [0, 0, z - 0.21], [0, 0, z + 0.21], 24);
-    rod(root, gold, 0.98, [0, 0, z - 0.24], [0, 0, z + 0.24], 24);
-  }
-  for (let i = 0; i < 14; i++) {
-    box(root, i % 2 ? graphite : gold, [0.26, 0.92, 0.38], 2.12, 0, i - 4);
-  }
-  if (iss) for (const y of [-6, 6]) rod(root, white, 2, [0, y, 4], [0, 0, 4]);
-  root.scale.setScalar(10 / span);
-  root.rotation.z = -0.29;
-}
+// Camera direction, vertical fit, horizontal fit. Spacecraft dimensions use
+// metres within each exhibit. Distant scenery is independently scaled.
+const views = {
+  voyager: [[0.12, 0.23, 1], 16, 24],
+  jwst: [[0.64, 0.28, 1], 24, 30],
+  hubble: [[0, 0.23, 1], 28, 35],
+  csst: [[0, 0.23, 1], 26, 34],
+  fast: [[0.27, 0.81, 1], 838, 1050],
+  tiangong: [[0.27, 1.25, 1], 84, 102],
+  iss: [[0.19, 0.42, 1], 148, 197],
+  stations: [[0, 0.82, 1], 144, 302],
+  apollo11: [[0.55, 0.36, 1], 15.2, 16],
+  change4: [[0.42, 0.43, 1], 12, 15],
+  tianwen1: [[0.72, 0.6, 1], 6.8, 8.5],
+  perseverance: [[0.7, 0.46, 1], 8.5, 11],
+  newhorizons: [[0, 0.38, 1], 5.6, 8.3],
+  cassini: [[0, 0.34, 1], 15, 27],
+  parker: [[0, 0.42, 1], 8, 12],
+  rockets: [[0, 0, 1], 201, 183],
+};
 export function spacecraft(key) {
-  const orbiting = ['tiangong', 'iss'].includes(key);
-  const distance = orbiting ? [17.5, 18] : key === 'jwst' ? [27, 32] : [16, 24];
-  let earth, craft;
+  const [direction, height, width] = views[samples[key] ? 'change4' : key];
+  let earth, animate;
   setup(
-    (aspect) =>
-      vec(key === 'jwst' ? 0.71 : 0.12, orbiting ? 0.46 : 0.23, 1)
-        .normalize()
-        .multiplyScalar(Math.max(distance[0], distance[1] / aspect)),
+    (aspect) => vec(...direction).setLength(Math.max(height, width / aspect)),
     (dt, t) => {
-      // The camera travels with the station. Earth's surface moves beneath
-      // the orbit at the difference between orbital and sidereal rates.
       if (earth) {
-        const swept = dt * 0.054;
-        earth.rotation.z += swept;
-        earth.spin.rotation.y += swept / observatories.stations.orbits;
+        earth.rotation.z += dt * 0.022;
+        earth.spin.rotation.y += (dt * 0.054) / stations.iss.orbits;
       }
-      craft.rotation.y = 0.22 * Math.sin(0.21 * t);
-      if (orbiting) craft.position.y = 0.55;
+      animate?.(dt, t);
     },
   );
-  const rim = new T.DirectionalLight(0xb2dfff, 2.74);
+  // Give metre-scale surfaces enough depth precision for narrow frame seams.
+  world.userData.near = height * 0.002;
+  world.userData.far = Math.max(1500, width * 10);
+  const rim = new T.DirectionalLight(0xb2dfff, 2.3);
   rim.position.set(3, 2, -4);
-  const fill = new T.DirectionalLight(0xfff3d4, 2.12);
+  const fill = new T.DirectionalLight(0xfff3d4, 1.85);
   fill.position.set(1, 2, 4);
   world.add(rim, fill);
-  craft = group(world);
+  const craft = group(world);
+  craft.name = key;
   if (key === 'voyager') {
     craft.position.set(1.9, -0.74, 0);
     probe(craft);
   } else if (key === 'jwst') webb(craft);
-  else {
-    station(craft, key === 'iss');
-    earth = globe(world, 3, 22);
-    earth.position.set(0, -23.5, -6);
+  else if (key === 'fast') fast(craft);
+  else if (key === 'rockets') launchPad(craft);
+  else if (key === 'hubble' || key === 'csst' || stations[key] || key === 'stations') {
+    if (telescopes[key]) optical(craft, key);
+    else station(craft, key);
+    const back = vec(...direction).normalize(),
+      up = vec(0, 1, 0).addScaledVector(back, -back.y).normalize();
+    earth = globe(world, 3, height * 1.23);
+    earth.position
+      .copy(up)
+      .multiplyScalar(-1.44 * height)
+      .addScaledVector(back, -height * 0.53);
     earth.sun.set(-0.56, 0.88, 0.64).normalize();
-    limitZoom(6);
-  }
+    limitZoom(height * 0.12);
+  } else if (['newhorizons', 'cassini', 'parker'].includes(key)) deepProbe(craft, key);
+  else animate = surfaceMission(craft, key);
 }

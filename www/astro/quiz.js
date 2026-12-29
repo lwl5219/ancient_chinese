@@ -1,4 +1,12 @@
-import { moonByKey, constellations, nebulae, systems, belts, blackHoles } from './data.js';
+import {
+  explorationScenes,
+  moonByKey,
+  constellations,
+  nebulae,
+  systems,
+  belts,
+  blackHoles,
+} from './data.js';
 import { moonCloseup } from './moons.js';
 import { spacecraft } from './spacecraft.js';
 import { constellation } from './famous.js';
@@ -15,7 +23,7 @@ export function quizScene(image) {
   else if (image === 'm87') stellar(11, null, { hole: blackHoles[2] });
   else if (moonByKey[image]) moonCloseup(moonByKey[image]);
   else if (image === 'oort') outer('cloud');
-  else if (image === 'voyager' || image === 'jwst') spacecraft(image);
+  else if (explorationScenes.includes(image)) spacecraft(image);
   else if (image === 'lunar' || image === 'annular')
     earthSystem(
       {
