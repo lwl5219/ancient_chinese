@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; script-src 'self' 'sha256-UlhC4R/EGW/Qgy9qJzKUhQ4pmF68aJidKuln03S/dyc=' 'sha256-5sWv8SAY4Y4i5vaLYPGSh7AaK3YbLmBNsb3VOCJU0Lg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" />
+    <title>Lucca 时间长河 · 从宇宙大爆炸到今天</title>
+    <meta name="description" content="从宇宙诞生到今天，沿六个时代发现同时代的世界，走进十二座 3D 展厅。" />
+    <link rel="icon" href="/favicon.ico" />
+    <script type="importmap">
+      { "imports": { "three": "/shared/three/three.module.js" } }
+    </script>
+    <link rel="modulepreload" href="./app.js" />
+    <link rel="modulepreload" href="./data/index.js" />
+    <link rel="preload" href="./style.css" as="style" />
+    <style>
+      #boot-loader{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;text-align:center;background:radial-gradient(ellipse at 50% 40%,#fffdf6,#faf5ec 60%,#f3ede2);color:#a33a2b;transition:opacity .35s;font:15px/1.6 sans-serif}
+      #boot-loader.done{opacity:0;pointer-events:none}
+      #boot-loader[hidden]{display:none}
+      #boot-loader a{position:absolute;top:12px;right:3vw;padding:10px;text-decoration:none;color:#5a5348}
+      #boot-loader b{font:bold 26px Georgia,'Songti SC',serif;letter-spacing:3px}
+      #boot-loader small{color:#5a5348;font-size:14px}
+      #boot-loader [role=progressbar]{width:min(70vw,280px);height:5px;background:#e6e0d3;border-radius:6px;margin:22px 0 12px}
+      #boot-progress-bar{display:block;transform-origin:left;transform:scaleX(var(--loaded,0));height:100%;background:linear-gradient(90deg,#b8842f,#a33a2b);border-radius:inherit;transition:transform .18s}
+      #loader-pct{font-variant-numeric:tabular-nums;margin-left:8px;color:#a33a2b}
+      .time-facts{display:grid;width:min(88vw,420px);margin:24px 0 5vh;color:#514637}
+      .time-facts span{grid-area:1/1;opacity:0;animation:time-fact 25s linear infinite}
+      .time-facts span:nth-child(2){animation-delay:5s}
+      .time-facts span:nth-child(3){animation-delay:10s}
+      .time-facts span:nth-child(4){animation-delay:15s}
+      .time-facts span:nth-child(5){animation-delay:20s}
+      .flow{animation:flow 2s linear infinite}
+      .time-star{transform-origin:140px 52px;animation:orbit 5s linear infinite}
+      @keyframes flow{from{stroke-dashoffset:112}}
+      @keyframes orbit{to{transform:rotate(360deg)}}
+      @keyframes time-fact{0%,18%,100%{opacity:1}20%,98%{opacity:0}}
+      @media(prefers-reduced-motion:reduce){
+        #boot-loader,#boot-loader *{animation:none;transition:none}
+        .time-facts span:first-child{opacity:1}
+      }
+    </style>
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div id="boot-loader">
+      <a href="/" data-en="← Home">← 返回首页</a>
+      <svg viewBox="0 0 280 112" width="280" height="112" aria-hidden="true">
+        <defs><linearGradient id="stream"><stop stop-color="#cf9a3b"/><stop offset="1" stop-color="#a33a2b"/></linearGradient></defs>
+        <g fill="none" stroke="url(#stream)">
+          <circle cx="140" cy="52" r="42" opacity=".4"/>
+          <path d="M5 56Q54 22 134 58T275 53M18 68Q68 36 135 66T264 66"/>
+          <path class="flow" d="M5 61Q65 30 135 62T275 58" stroke-width="4" stroke-dasharray="65 12 25 10"/>
+        </g>
+        <path class="time-star" fill="#b8842f" d="M140 0q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10"/>
+      </svg>
+      <b data-en="Lucca's River of Time">Lucca 时间长河</b>
+      <small data-en="From the Big Bang to Today">从宇宙大爆炸到今天</small>
+      <div role="progressbar" aria-label="载入进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <i id="boot-progress-bar"></i>
+      </div>
+      <small role="status"><span id="boot-status" data-en="Unfolding the timeline…">正在展开时光画卷…</span><span id="loader-pct">0%</span></small>
+      <div class="time-facts">
+        <span data-en="The universe is about 13.8 billion years old. Our solar system is about 4.6 billion years old.">宇宙约 138 亿岁，太阳系诞生于约 46 亿年前。</span>
+        <span data-en="About 540 million years ago, the Cambrian Explosion filled the seas with strange new animals.">约 5.4 亿年前，寒武纪大爆发让海洋里出现了许多新奇的动物。</span>
+        <span data-en="That little bird outside your window is a living dinosaur!">窗外的小鸟，就是今天还生活在地球上的恐龙。</span>
+        <span data-en="When Julius Caesar was killed in Rome in 44 BCE, Emperor Yuan ruled Western Han China.">公元前 44 年，凯撒在罗马遇刺。此时中国正值西汉，汉元帝在位。</span>
+        <span data-en="Fit the universe into one year and the last 5,000 years take just over 11 seconds on December 31!">把宇宙的 138 亿年压缩成一年，最近 5000 年只占 12 月 31 日的最后 11 秒多。</span>
+      </div>
+      <noscript>请启用 JavaScript 来探索时间长河。</noscript>
+    </div>
+    <script>
+      (() => {
+        let lang = new URLSearchParams(location.search).get('lang')
+        if (lang !== 'zh' && lang !== 'en') {
+          try { lang = localStorage.getItem('lucca-lang') } catch {}
+        }
+        if (lang !== 'en') return
+        document.documentElement.lang = 'en'
+        document.title = "Lucca's River of Time · From the Big Bang to Today"
+        const loader = document.getElementById('boot-loader')
+        for (const el of loader.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
+        loader.querySelector('a').href = '/?lang=en'
+        loader.querySelector('[role=progressbar]').setAttribute('aria-label', 'Loading progress')
+      })()
+    </script>
+    <link rel="stylesheet" href="./style.css" />
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg viewBox="0 0 52 52" width="48" height="48" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.6">
+              <path d="M8 6H39M8 46H39M12 6C12 26 35 26 35 46M35 6C35 25 12 26 12 46"/>
+              <path d="M3 31C18 17 30 35 47 20M5 36C20 22 31 40 49 24" stroke="#b8842f" stroke-width="2"/>
+            </g>
+            <path fill="currentColor" d="M16 12H31Q30 16 24 21Q18 17 16 12M15 43Q23 32 32 43Z"/>
+            <path fill="#b8842f" d="M44 1Q45 9 52 10Q45 11 44 19Q43 11 36 10Q43 9 44 1"/>
+          </svg>
+          <h1>Lucca 时间长河</h1>
+          <div class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <input id="global-search" type="search" autocomplete="off" aria-label="搜索时间长河" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" placeholder="搜索人物、朝代或事件" />
+            <div id="search-results" role="listbox" hidden></div>
+          </div>
+          <button id="lang-toggle" type="button" aria-label="Switch to English" aria-pressed="false"><span lang="zh-CN">中文</span> / <span lang="en">EN</span></button>
+          <div class="links"><a href="/astro/index.html">天文馆</a><a href="/">首页</a></div>
+        </div>
+        <nav aria-label="时间长河导航">
+          <a href="#river"><svg viewBox="0 0 24 24"><path d="M2 7Q7 3 12 7T22 7M2 12Q7 8 12 12T22 12M2 17Q7 13 12 17T22 17"/></svg>时间长河</a>
+          <a href="#halls"><svg viewBox="0 0 24 24"><path d="M2 9 12 3 22 9ZM5 12V18M10 12V18M14 12V18M19 12V18M2 21H22"/></svg>3D 展厅</a>
+          <a href="#calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 14H9M14 14H15M8 17H9"/></svg>宇宙日历</a>
+          <a href="#games"><svg viewBox="0 0 24 24"><path d="M8 6H16Q20 6 21 12L22 17Q21 22 16 16H8Q3 22 2 17L3 12Q4 6 8 6ZM6 11H10M8 9V13M16 12h.1M18 10h.1"/></svg>历史小游戏</a>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap"></main>
+    <footer class="wrap">
+      <span id="reference-year">LUCCA　/　时间长河　·　年代以 2026 年为参照</span>
+      <button id="credits-open" aria-haspopup="dialog">模型致谢</button>
+      <dialog id="credits" aria-labelledby="credits-title">
+        <form method="dialog"><button aria-label="关闭致谢">×</button></form>
+        <h2 id="credits-title">模型致谢</h2>
+        <h3>Smithsonian Institution · CC0 1.0</h3>
+        <p>史密森学会开放的十一件扫描模型，包括化石骨架、礼器、雕刻、印刷机、电动机、飞机与阿波罗11号指令舱。</p>
+        <h3>NASA 3D Resources · Public Domain</h3>
+        <p>土星五号运载火箭模型 · 美国政府公共领域作品。</p>
+        <h3 id="sketchfab-title">Sketchfab 模型</h3>
+        <p>CC BY 4.0 · freyjona, artfletch, DroneScan China, ianicolo, Nick G. Gizelis, eyesCloud3D, Virtual Museums of Małopolska, Artec 3D, Harvard Art Museums, Ingmar Franz, Fitzwilliam Museum</p>
+        <p>CC0 · Cleveland Museum of Art（商代青铜鼎）</p>
+        <ul id="sketchfab-credits">
+          <li><a href="https://sketchfab.com/3d-models/ca4082fc248641daa1c2b039e18ab8a3" target="_blank" rel="noopener">Terracotta Archer</a> — by freyjona — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7" target="_blank" rel="noopener">Bronze Bo Bell</a> — by artfletch — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/af15e7980f9b4f718094fc2e16205d89" target="_blank" rel="noopener">1962.281 Tripod (Ding)</a> — by Cleveland Museum of Art — <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/405928f2624742d18408896d26fc0d28" target="_blank" rel="noopener">14th century Great Wall</a> — by DroneScan China — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/4a251113722f4d969b6cf2ca5f35c502" target="_blank" rel="noopener">The Great Pyramid of Giza</a> — by ianicolo — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/d5cc54ccd57a4bdeb3c164a96c677b59" target="_blank" rel="noopener">Parthenon - Acropolis, Athens Greece</a> — by Nick G. Gizelis — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/4577eb4b21ac48ecba43e7944b4e1baf" target="_blank" rel="noopener">Rome's Colosseum</a> — by eyesCloud3D — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/36e57c231b6546b7bdd19bf4dba8063d" target="_blank" rel="noopener">Model of the Watt Steam Engine with animation</a> — by Virtual Museums of Małopolska — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/dc6e1c748484449587b81426d41da6cb" target="_blank" rel="noopener">Stegosaurus Skeleton</a> — by Artec 3D — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/495e835bbb214120958dbcd730f48fb5" target="_blank" rel="noopener">Kylix (drinking cup): Eye Cup</a> — by Harvard Art Museums — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/c6265f2f00df486385e557c290ee60c2" target="_blank" rel="noopener">The Sumerian King List</a> — by Ingmar Franz — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/37128a12fc4d4c5e842a872f4085664d" target="_blank" rel="noopener">Shabti of Ramose</a> — by Fitzwilliam Museum — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        </ul>
+        <h3>Blender 4.5 LTS</h3>
+        <p>本馆使用 Blender 优化扫描模型与火箭模型。</p>
+        <a href="./assets/CREDITS.md" download>下载完整来源清单 ↓</a>
+      </dialog>
+      <details>
+        <summary>年代说明与制作</summary>
+        <p>远古年代取科学估计值。传说、学界尚有争议的年代与科学假说会单独标出。部分朝代并立，起讫年因史料与分期方式而异。</p>
+        <p>长时段事件选取代表时刻。时间轴分段缩放，距离不能直接比较。公元前年份用负数换算，跨公元的间隔为近似值。</p>
+        <p>扫描模型使用 Blender 优化，实时渲染使用 <a href="/shared/three/LICENSE">Three.js · MIT</a>。展品的色彩、大小与运动为教学示意。</p>
+      </details>
+    </footer>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

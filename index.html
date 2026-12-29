@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-build="89ce83859183">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)" />
+  <title>古文 · 逐句注译 · lucca</title>
+  <meta name="description" content="按原书读经典。古文观止、资治通鉴、史记、道德经、论语、唐诗、宋词、人间词话、课文。点开字，看读音和本义。" />
+  <link rel="canonical" href="https://guwen.lucca.top/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="古文 · lucca">
+  <meta property="og:title" content="古文 · 逐句注译 · lucca">
+  <meta property="og:description" content="按原书读经典。点开字，看读音和本义。">
+  <meta property="og:url" content="https://guwen.lucca.top/">
+  <meta property="og:image" content="https://guwen.lucca.top/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="古文 · 逐句注译">
+  <meta property="og:locale" content="zh_CN">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="古文 · 逐句注译 · lucca">
+  <meta name="twitter:description" content="按原书读经典。点开字，看读音和本义。">
+  <meta name="twitter:image" content="https://guwen.lucca.top/og.png">
+  <link rel="preload" href="css/fonts/xcz/serif-400-01.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="css/app.52faa0e4d886.css" />
+  <script>
+    /* 主题：跟随系统 / 浅色 / 深色，存在 localStorage("gw-theme")。 */
+    (function () {
+      var KEY = "gw-theme", root = document.documentElement, mq = window.matchMedia("(prefers-color-scheme: dark)");
+      function pref() { try { return localStorage.getItem(KEY) || "auto"; } catch (e) { return "auto"; } }
+      function apply() { var p = pref(); root.setAttribute("data-theme", p === "auto" ? (mq.matches ? "dark" : "light") : p); root.setAttribute("data-theme-pref", p); label(); }
+      var ICON = { auto: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>', light: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>', dark: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>' };
+      var NAME = { auto: "跟随系统", light: "浅色", dark: "深色" };
+      function label() { var b = document.getElementById("theme-toggle"); if (!b) return; var p = pref(); b.innerHTML = ICON[p]; b.title = "外观：" + NAME[p] + "（点按切换）"; b.setAttribute("aria-label", b.title); }
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      apply();
+      document.addEventListener("DOMContentLoaded", function () {
+        var top = document.querySelector("header.top"); if (!top) return;
+        var b = document.createElement("button"); b.type = "button"; b.id = "theme-toggle"; b.className = "theme-toggle";
+        b.addEventListener("click", function () { var order = ["auto", "light", "dark"]; var n = order[(order.indexOf(pref()) + 1) % 3]; try { localStorage.setItem(KEY, n); } catch (e) {} apply(); });
+        top.insertBefore(b, document.getElementById("top-progress")); label();
+      });
+    })();
+  </script>
+  <link rel="icon" href="favicon.ico" sizes="any" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <script src="js/asset-urls.41f95fdd3408.js"></script>
+  <script>
+    (function () {
+      var build = document.documentElement.getAttribute("data-build") || window.SITE_BUILD || "";
+      function check() {
+        if (!build) return;
+        fetch("version.json", { cache: "no-store" }).then(function (res) {
+          if (!res.ok) return null;
+          return res.json();
+        }).then(function (data) {
+          if (!data || !data.build || data.build === build) return;
+          try {
+            if (sessionStorage.getItem("gwgz-build-reload") === data.build) return;
+            sessionStorage.setItem("gwgz-build-reload", data.build);
+          } catch (err) {}
+          location.reload();
+        }).catch(function () {});
+      }
+      check();
+      window.addEventListener("focus", check);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") check();
+      });
+    })();
+  </script>
+  <script>
+    var _hmt = _hmt || [];
+    // app.js sends only validated, canonical public routes, including the first view.
+    _hmt.push(["_setAutoPageview", false]);
+    (function () {
+      var hm = document.createElement("script");
+      hm.async = true;
+      hm.src = "https://hm.baidu.com/hm.js?93a6b6ea5ae024d84c08ab54cef7803b";
+      hm.onerror = function () {};
+      var s = document.getElementsByTagName("script")[0];
+      if (s && s.parentNode) s.parentNode.insertBefore(hm, s);
+      else document.head.appendChild(hm);
+    })();
+  </script>
+</head>
+<body>
+  <header class="top">
+    <nav class="crumb" aria-label="当前位置">
+      <a class="crumb-home" href="https://www.lucca.top/" aria-label="回 lucca 首页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg><span>lucca</span></a>
+      <a class="brand" href="#/">古文</a>
+      <span id="crumb" class="crumb-more"></span>
+    </nav>
+    <div class="read-tools" id="read-tools" hidden>
+      <button type="button" class="tool-py tool-font" id="tool-font" aria-pressed="false">繁体</button>
+      <button type="button" class="tool-py" id="tool-py" aria-pressed="true">拼音</button>
+      <div class="tool-seg" role="group" aria-label="阅读方式">
+        <button type="button" data-mode="full">全文</button>
+        <button type="button" data-mode="sentence">逐句</button>
+      </div>
+    </div>
+    <p class="top-progress" id="top-progress" aria-live="polite"></p>
+    <div class="top-meter" aria-hidden="true"><i id="top-meter-fill"></i></div>
+  </header>
+  <div class="shell">
+    <aside class="catalog" id="catalog" aria-label="本卷篇目"></aside>
+    <main class="main" id="main"></main>
+  </div>
+  <nav class="tabbar" id="tabbar" aria-label="古文">
+    <a href="#/" data-tab="home">古文</a>
+    <a href="#/gwgz" data-tab="gwgz">观止</a>
+    <a href="#/zztj" data-tab="zztj">通鉴</a>
+    <a href="#/shiji" data-tab="shiji">史记</a>
+    <a href="#/daode" data-tab="daode">老子</a>
+    <a href="#/lunyu" data-tab="lunyu">论语</a>
+    <a href="#/tang" data-tab="tang">唐诗</a>
+    <a href="#/ci" data-tab="ci">宋词</a>
+    <a href="#/rjch" data-tab="rjch">词话</a>
+    <a href="#/ke" data-tab="ke">课文</a>
+  </nav>
+  <nav class="dock" id="dock" hidden aria-label="翻篇">
+    <button type="button" id="dock-prev">上一篇</button>
+    <button type="button" id="dock-next">下一篇</button>
+  </nav>
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="famous-sheet" id="famous-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="famous-title"></div>
+  <div class="popup" id="popup" hidden role="dialog" aria-modal="true" aria-labelledby="popup-title"></div>
+  <script src="js/app.ae685631fec9.js"></script>
+  <script>
+    window.API_BASE = "https://api.lucca.top";
+    (function () {
+      var API = String(window.API_BASE || "").replace(/\/$/, "");
+      if (!API) return;
+      var TOKEN_KEY = "gwgz-session-v1";
+      function token() {
+        try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (err) { return ""; }
+      }
+      function accountHash() {
+        return /^#\/(login|me|terms|privacy)$/.test(location.hash || "");
+      }
+      var loading = false;
+      var waiters = [];
+      function loadAccount(done) {
+        if (window.gwgzAccount && window.gwgzAccount.ready) {
+          if (done) done();
+          return;
+        }
+        if (done) waiters.push(done);
+        if (loading) return;
+        loading = true;
+        var script = document.createElement("script");
+        script.src = "js/account.js";
+        script.async = true;
+        script.onload = function () {
+          var pending = waiters.splice(0);
+          pending.forEach(function (fn) { fn(); });
+        };
+        script.onerror = function () {
+          loading = false;
+          waiters.length = 0;
+          script.remove();
+          showEntry();
+        };
+        document.body.appendChild(script);
+      }
+      function showEntry() {
+        if (document.querySelector(".account-entry")) return;
+        var header = document.querySelector("header.top");
+        if (!header) return;
+        var link = document.createElement("a");
+        link.className = "account-entry";
+        link.href = "#/login";
+        link.textContent = "同步进度";
+        link.addEventListener("click", function (event) {
+          event.preventDefault();
+          loadAccount(function () {
+            if (location.hash !== "#/login") location.hash = "#/login";
+            else if (window.gwgzAccount && window.gwgzAccount.route) window.gwgzAccount.route("#/login");
+          });
+        });
+        header.appendChild(link);
+      }
+      function afterHealth() {
+        if (token() || accountHash()) loadAccount();
+        else showEntry();
+      }
+      if (token()) {
+        loadAccount();
+        return;
+      }
+      var schedule = window.requestIdleCallback || function (fn) { setTimeout(fn, 1); };
+      schedule(function () {
+        fetch(API + "/health", { method: "GET", cache: "no-store" }).then(function (res) {
+          if (res && res.ok) afterHealth();
+        }).catch(function () {});
+      });
+    })();
+  </script>
+</body>
+</html>

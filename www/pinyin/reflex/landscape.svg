@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 240" preserveAspectRatio="xMaxYMax meet">
+<defs>
+ <linearGradient id="ink" x2="0" y2="1"><stop stop-color="#5d897e"/><stop offset="1" stop-color="#ecede1"/></linearGradient>
+ <filter id="wash" x="-10%" y="-15%" width="120%" height="140%">
+  <feTurbulence type="fractalNoise" baseFrequency=".035 .09" numOctaves="4" result="n"/>
+  <feDisplacementMap in="SourceGraphic" in2="n" scale="17"/>
+ </filter>
+ <g id="pine" fill="#1c4a41"><path d="M0 0l-2-68 4 22L3 0M0-34l18-12-17 16M0-26l-21-12L0-30"/>
+ <path d="M0-77l-10 15 6-1-14 12 13-2-18 12 20-4 10 1 14 2-14-11 8 1-11-11 5 2zM-21-46l-11 11 22-1zM18-55L5-43l26 1z"/></g>
+</defs>
+<circle cx="330" cy="83" r="44" fill="#d75633"/>
+<g filter="url(#wash)">
+ <path fill="url(#ink)" opacity=".45" d="M0 196L87 142 115 148 174 97 208 119 255 77 338 141 414 91 458 110 567 33V215H0Z"/>
+ <path fill="url(#ink)" d="M106 203L164 163 210 159 260 125 289 131 318 105 343 122 385 76 413 65 448 111 468 122 513 80 570 103V212Z"/>
+ <path fill="url(#ink)" opacity=".86" d="M-8 240L85 208 164 192 215 152 278 188 363 173 433 124 456 129 533 56 570 61V244Z"/>
+ <path fill="#29574c" d="M245 250L332 223 374 219 432 191 463 188 537 150 570 156V251Z"/>
+</g>
+<g stroke="#24473f" stroke-width="2" fill="none" stroke-linecap="round"><path d="M195 69q9 0 14 7 4-10 16-12m5-17q6-1 10 5 5-8 12-9m-84 40 8 4 8-7"/></g>
+<use href="#pine" transform="translate(498 184) scale(1.25)"/><use href="#pine" transform="translate(538 170) scale(.85)"/><use href="#pine" transform="translate(455 195) scale(.65)"/><use href="#pine" transform="translate(407 210) scale(.4)"/>
+</svg>

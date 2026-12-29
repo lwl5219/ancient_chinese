@@ -1,0 +1,3665 @@
+{
+  "summary": {
+    "texts": [
+      {
+        "collection": "古文观止",
+        "pieces": 222,
+        "chars": 106867,
+        "unexpected": "0"
+      },
+      {
+        "collection": "资治通鉴",
+        "pieces": 690,
+        "chars": 682339,
+        "unexpected": "0"
+      },
+      {
+        "collection": "史记",
+        "pieces": 130,
+        "chars": 503328,
+        "unexpected": "0"
+      },
+      {
+        "collection": "道德经",
+        "pieces": 81,
+        "chars": 5297,
+        "unexpected": "0"
+      },
+      {
+        "collection": "论语",
+        "pieces": 20,
+        "chars": 15929,
+        "unexpected": "0"
+      },
+      {
+        "collection": "人间词话",
+        "pieces": 64,
+        "chars": 4139,
+        "unexpected": "0"
+      },
+      {
+        "collection": "唐诗",
+        "pieces": 336,
+        "chars": 20664,
+        "unexpected": "0"
+      },
+      {
+        "collection": "宋词",
+        "pieces": 294,
+        "chars": 24837,
+        "unexpected": "0"
+      }
+    ],
+    "unexpected": [],
+    "reviewChars": 17,
+    "cacheSingle": 58,
+    "glosses": 21968,
+    "lessonFlags": 293,
+    "missingChars": 829,
+    "missingHits": 1637,
+    "simp": [
+      {
+        "trad": "於",
+        "simp": "于",
+        "count": 10723,
+        "note": "介词作于"
+      },
+      {
+        "trad": "後",
+        "simp": "后",
+        "count": 3518,
+        "note": "归并"
+      },
+      {
+        "trad": "餘",
+        "simp": "余",
+        "count": 2818,
+        "note": "总表正条作余。附注说可能混淆时可用馀。没有中华书局该书，不改成馀"
+      },
+      {
+        "trad": "雲",
+        "simp": "云",
+        "count": 485,
+        "note": "归并"
+      },
+      {
+        "trad": "徵",
+        "simp": "征",
+        "count": 261,
+        "note": "征召、征兆、征逐。不是乐律"
+      },
+      {
+        "trad": "禕",
+        "simp": "祎",
+        "count": 57,
+        "note": "费祎。不从 OpenCC 把褘收成袆"
+      },
+      {
+        "trad": "幹",
+        "simp": "干",
+        "count": 55,
+        "note": "归并"
+      },
+      {
+        "trad": "裡",
+        "simp": "里",
+        "count": 55,
+        "note": "归并"
+      },
+      {
+        "trad": "乾",
+        "simp": "干",
+        "count": 42,
+        "note": "干燥作干"
+      },
+      {
+        "trad": "裏",
+        "simp": "里",
+        "count": 33,
+        "note": "归并"
+      },
+      {
+        "trad": "乾",
+        "simp": "乾",
+        "count": 22,
+        "note": "乾坤、乾谿等读 qián，保留乾"
+      },
+      {
+        "trad": "祇",
+        "simp": "祇",
+        "count": 15,
+        "note": "神祇、地祇保留祇"
+      },
+      {
+        "trad": "祇",
+        "simp": "只",
+        "count": 6,
+        "note": "只辱。神祇、地祇不在此列"
+      },
+      {
+        "trad": "隻",
+        "simp": "只",
+        "count": 5,
+        "note": "归并"
+      },
+      {
+        "trad": "於",
+        "simp": "於",
+        "count": 4,
+        "note": "樊於期保留於"
+      },
+      {
+        "trad": "徵",
+        "simp": "徵",
+        "count": 1,
+        "note": "流徵保留徵"
+      }
+    ],
+    "simpProblems": []
+  },
+  "resolved": [
+    {
+      "id": "z06-28",
+      "collection": "资治通鉴",
+      "change": "樊於期",
+      "resolution": "简体转换会把於收成于。正文改回樊於期，单独的於期也改回。"
+    },
+    {
+      "id": "z04-18",
+      "collection": "资治通鉴",
+      "change": "取代光狼城 → 取代、光狼城",
+      "resolution": "代和光狼城是两处。维基文库这一句没有顿号，阅读本补上。"
+    },
+    {
+      "id": "zztj",
+      "collection": "资治通鉴",
+      "change": "增补或移入标记 42 处",
+      "resolution": "这些字句不收进正文。阅读本与这条规则下的解析结果一致。"
+    },
+    {
+      "id": "s007",
+      "collection": "史记",
+      "change": "舉所佩玉珪 → 玉玦",
+      "resolution": "维基文库作玉珪。中华书局点校本、《资治通鉴》卷九、统编教材《鸿门宴》都作玉玦，从玦。"
+    },
+    {
+      "id": "s007",
+      "collection": "史记",
+      "change": "井殺樅公 → 并殺樅公",
+      "resolution": "井是并的形近误字。从中华书局点校本。"
+    },
+    {
+      "id": "s007",
+      "collection": "史记",
+      "change": "（北）［比］、（郡）",
+      "resolution": "维基文库照点校本标删补：圆括号里的字删去，方括号里的字补入。"
+    },
+    {
+      "id": "s007",
+      "collection": "史记",
+      "change": "简体閒 → 间",
+      "resolution": "本篇閒都是间道、离间、广武间的间。OpenCC 收成闲，改作间。"
+    },
+    {
+      "id": "renjian",
+      "collection": "人间词话",
+      "change": "雞犬不已 → 雞鳴不已",
+      "resolution": "所引《诗经》是鸡鸣不已，不是鸡犬不已。"
+    },
+    {
+      "id": "renjian",
+      "collection": "人间词话",
+      "change": "莫之興京 → 莫之與京",
+      "resolution": "萧统《陶渊明集序》作莫之与京。"
+    },
+    {
+      "id": "renjian",
+      "collection": "人间词话",
+      "change": "玉固、草窗 → 玉田、草窗",
+      "resolution": "并列的南宋词家是玉田，不是玉固。"
+    },
+    {
+      "id": "renjian",
+      "collection": "人间词话",
+      "change": "沈著、沈雄 → 沉着、沉雄",
+      "resolution": "不是姓沈。姓沈的沈伯时不改。"
+    },
+    {
+      "id": "v06-15",
+      "collection": "古文观止",
+      "change": "費褘 → 費禕（简体袆 → 祎）",
+      "resolution": "古文观止卷页把费祎写成衣字旁的褘。维基文库《前出師表》作費禕。OpenCC 把褘收成袆，所以和卷页缓存逐字比较看不出错。正文改从《前出師表》。"
+    },
+    {
+      "id": "v06-15",
+      "collection": "古文观止",
+      "change": "今天下三分、。 → 今天下三分、",
+      "resolution": "夹注「蜀、吴、魏」删掉后，顿号和夹注外的句号粘在一起。这一句后面紧接益州，句号去掉。"
+    },
+    {
+      "id": "v04-01",
+      "collection": "古文观止",
+      "change": "不可以高飛、。 → 不可以高飛、",
+      "resolution": "夹注「此句是喻、起下三句」插在顿号和句号之间，删注后剩下「、。」。句号去掉，顿号仍作这一版本的逗号。"
+    },
+    {
+      "id": "v05-06",
+      "collection": "古文观止",
+      "change": "简体干坤 → 乾坤",
+      "resolution": "乾坤的乾读 qián。OpenCC 把所有乾收成干。干是干燥，这里改回乾。"
+    },
+    {
+      "id": "v02-14",
+      "collection": "古文观止",
+      "change": "简体干谿 → 乾谿",
+      "resolution": "地名乾谿读 qián。简体不写作干谿。"
+    },
+    {
+      "id": "v04-17",
+      "collection": "古文观止",
+      "change": "简体流征 → 流徵",
+      "resolution": "流徵是乐律，徵读 zhǐ，不简作征。"
+    },
+    {
+      "id": "v03-06",
+      "collection": "古文观止",
+      "change": "禁罝䍡 → 禁罜䍡",
+      "resolution": "卷页写成罝，夹注「作罜、音主」。罝读嗟，是兔网；这一处是小网。维基文库《里革斷罟匡君》作罜。前面禁罝罗仍是兔网，不改。"
+    },
+    {
+      "id": "v07-19",
+      "collection": "古文观止",
+      "change": "简体祇辱 → 只辱",
+      "resolution": "杂说四「祇辱于奴隶人之手」的祇是只、仅。神祇的祇不在此列，仍作祇。"
+    }
+  ],
+  "flags": [
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "不",
+      "reading": "bù",
+      "han": "fǒu、bú",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "也",
+      "reading": "yě",
+      "han": "yē",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "乾",
+      "reading": "gān",
+      "han": "gàn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "伺",
+      "reading": "cì",
+      "han": "sì",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "僂",
+      "reading": "lóu",
+      "han": "lǚ",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "剌",
+      "reading": "lá",
+      "han": "là",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "勁",
+      "reading": "jìn",
+      "han": "jìng",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "匜",
+      "reading": "yí",
+      "han": "yī",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "匹",
+      "reading": "pǐ",
+      "han": "pí",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "只",
+      "reading": "zhǐ",
+      "han": "zhī",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "哆",
+      "reading": "duō",
+      "han": "chǐ、chě",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "嘩",
+      "reading": "huā",
+      "han": "huá",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "培",
+      "reading": "péi",
+      "han": "pǒu、pēi",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "塞",
+      "reading": "sài",
+      "han": "sāi、sè",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "奧",
+      "reading": "ào",
+      "han": "yù、ǎo",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "孱",
+      "reading": "càn",
+      "han": "chán",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "寸",
+      "reading": "cùn",
+      "han": "cǔn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "嶠",
+      "reading": "jiào",
+      "han": "qiáo",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "干",
+      "reading": "gān",
+      "han": "gàn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "幹",
+      "reading": "gān",
+      "han": "gàn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "弁",
+      "reading": "biàn",
+      "han": "biǎn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "怵",
+      "reading": "chù",
+      "han": "xù、chǔ",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "悄",
+      "reading": "qiāo",
+      "han": "qiǎo",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "扛",
+      "reading": "gāng",
+      "han": "káng",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "揣",
+      "reading": "chuǎi",
+      "han": "zhuī、tuán、chuāi",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "擘",
+      "reading": "bāi",
+      "han": "bò",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "擿",
+      "reading": "tī",
+      "han": "tì、zhì",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "昳",
+      "reading": "dié",
+      "han": "diè、yì",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "晟",
+      "reading": "chéng",
+      "han": "shèng",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "暈",
+      "reading": "yūn",
+      "han": "yùn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "朔",
+      "reading": "shuò",
+      "han": "shuō",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "杠",
+      "reading": "gāng",
+      "han": "gàng",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "枹",
+      "reading": "bāo",
+      "han": "fú",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "榦",
+      "reading": "gān",
+      "han": "gàn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "槊",
+      "reading": "shuò",
+      "han": "shuō",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "氓",
+      "reading": "máng",
+      "han": "méng",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "混",
+      "reading": "hùn",
+      "han": "hún",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "澇",
+      "reading": "lào",
+      "han": "lǎo、láo",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "澮",
+      "reading": "huì",
+      "han": "kuài",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "的",
+      "reading": "dī",
+      "han": "dì、dí、de",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "碩",
+      "reading": "shuò",
+      "han": "shuō",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "磅",
+      "reading": "bàng",
+      "han": "páng",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "絜",
+      "reading": "jié",
+      "han": "xié",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "縕",
+      "reading": "yūn",
+      "han": "yùn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "縹",
+      "reading": "piāo",
+      "han": "piǎo",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "翟",
+      "reading": "dí",
+      "han": "dì、zhái",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "耶",
+      "reading": "yé",
+      "han": "yē",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "自",
+      "reading": "zì",
+      "han": "zǐ",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "苑",
+      "reading": "yuàn",
+      "han": "yuǎn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "苕",
+      "reading": "sháo",
+      "han": "tiáo",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "莞",
+      "reading": "guǎn",
+      "han": "guān、wǎn",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "菲",
+      "reading": "fēi",
+      "han": "fěi、féi",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "菹",
+      "reading": "jū",
+      "han": "zū",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "萎",
+      "reading": "wēi",
+      "han": "wěi",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "葛",
+      "reading": "gé",
+      "han": "gě",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "蒔",
+      "reading": "shí",
+      "han": "shì",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "蘋",
+      "reading": "píng",
+      "han": "pín",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "詰",
+      "reading": "jí",
+      "han": "jié",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "謷",
+      "reading": "áo",
+      "han": "ào",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "譁",
+      "reading": "huā",
+      "han": "huá",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "跂",
+      "reading": "qí",
+      "han": "qì",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "轘",
+      "reading": "huán",
+      "han": "huàn",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "迕",
+      "reading": "wù",
+      "han": "wǔ",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "迤",
+      "reading": "yí",
+      "han": "yǐ",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "逮",
+      "reading": "dài",
+      "han": "dì、dǎi",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "那",
+      "reading": "nà",
+      "han": "nuó、nǎ",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "酪",
+      "reading": "lào",
+      "han": "lǎo",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "鏑",
+      "reading": "dī",
+      "han": "dí",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "鑿",
+      "reading": "záo",
+      "han": "zāo",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "闒",
+      "reading": "dá",
+      "han": "tà",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "隻",
+      "reading": "zhǐ",
+      "han": "zhī",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "鞫",
+      "reading": "jū",
+      "han": "jú",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "頡",
+      "reading": "jié",
+      "han": "xié、jiá",
+      "ui": "review",
+      "detail": "汉典有多个读音，说文音一个都不在里面。页面仍用说文音，弹层标为待复核。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "餔",
+      "reading": "bù",
+      "han": "bū",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "字书默认音",
+      "id": "",
+      "word": "馮",
+      "reading": "féng",
+      "han": "píng",
+      "ui": "silent",
+      "detail": "汉典缓存只列了这一个不同的音。缓存常缺音，页面不改。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "h01-37",
+      "word": "和均",
+      "reading": "hè yùn",
+      "han": "均→yùn（汉典 jūn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "h01-37",
+      "word": "均",
+      "reading": "韵",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx9dhwx87.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "h01-46",
+      "word": "愿",
+      "reading": "原",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx84hwxbf.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "h01-49",
+      "word": "抚玩",
+      "reading": "fǔ wàn",
+      "han": "玩→wàn（汉典 wán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "h01-59",
+      "word": "均",
+      "reading": "韵",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx9dhwx87.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s001",
+      "word": "禅让",
+      "reading": "shàn ràng",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s006",
+      "word": "封禅",
+      "reading": "fēng shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s012",
+      "word": "封禅",
+      "reading": "fēng shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "s019",
+      "word": "禪",
+      "reading": "嬗",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxa6hwx85.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s023",
+      "word": "隆杀",
+      "reading": "lóng shài",
+      "han": "杀→shài（汉典 shā）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s028",
+      "word": "封禅",
+      "reading": "fēng shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s051",
+      "word": "风",
+      "reading": "fěng",
+      "han": "风→fěng（汉典 fēng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s059",
+      "word": "二千石",
+      "reading": "èr qiān dàn",
+      "han": "石→dàn（汉典 shí）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s083",
+      "word": "俶傥",
+      "reading": "tì tǎng",
+      "han": "俶→tì（汉典 chù、tìtì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s092",
+      "word": "背水陈",
+      "reading": "bèi shuǐ zhèn",
+      "han": "陈→zhèn（汉典 chén）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "s094",
+      "word": "详",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxafhwxa6.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "s095",
+      "word": "郤",
+      "reading": "却",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx83hwxa4.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s097",
+      "word": "落魄",
+      "reading": "luò tuò",
+      "han": "魄→tuò（汉典 pò）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s102",
+      "word": "冯唐易老",
+      "reading": "féng táng yì lǎo",
+      "han": "冯→féng（汉典 píng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "s104",
+      "word": "详",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxafhwxa6.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s110",
+      "word": "阏氏",
+      "reading": "yān zhī",
+      "han": "阏→yān（汉典 è）；氏→zhī（汉典 shì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s117",
+      "word": "封禅",
+      "reading": "fēng shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s123",
+      "word": "凿空",
+      "reading": "záo kōng",
+      "han": "凿→záo（汉典 zāo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "s130",
+      "word": "金匮",
+      "reading": "jīn guì",
+      "han": "匮→guì（汉典 kuì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v01-02",
+      "word": "中",
+      "reading": "衷",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxb8hwxad.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v01-05",
+      "word": "与",
+      "reading": "预",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxb8hwx8e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v01-06",
+      "word": "越席",
+      "reading": "huó xí",
+      "han": "越→huó（汉典 yuè）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v01-06",
+      "word": "不凿",
+      "reading": "bù zuò",
+      "han": "凿→zuò（汉典 zāo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v01-06",
+      "word": "路",
+      "reading": "辂",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxb7hwxaf.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v01-06",
+      "word": "游",
+      "reading": "旒",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwxb8hwxb8.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v01-11",
+      "word": "无",
+      "reading": "毋",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx97hwxa0.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v01-16",
+      "word": "罄",
+      "reading": "磬",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxbdhwx84.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v02-11",
+      "word": "坏",
+      "reading": "guài",
+      "han": "坏→guài（汉典 huài）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v02-12",
+      "word": "厌",
+      "reading": "压",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx8ehwx8c.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v02-14",
+      "word": "祈招",
+      "reading": "qí sháo",
+      "han": "招→sháo（汉典 zhāo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v02-14",
+      "word": "与",
+      "reading": "预",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxb8hwx8e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v02-15",
+      "word": "取",
+      "reading": "聚",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx8fhwx96.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v03-18",
+      "word": "革",
+      "reading": "亟",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx9dhwxa9.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v04-03",
+      "word": "厉",
+      "reading": "癞",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx8ehwx89.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v04-05",
+      "word": "虞",
+      "reading": "娱",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwx99hwx9e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v04-08",
+      "word": "矰缴",
+      "reading": "zēng zhuó",
+      "han": "缴→zhuó（汉典 jiǎo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v04-08",
+      "word": "黾塞",
+      "reading": "méng sài",
+      "han": "黾→méng（汉典 mǐn、měng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v05-03",
+      "word": "缪",
+      "reading": "穆",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxbchwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v05-07",
+      "word": "絜",
+      "reading": "洁",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxb5hwx9c.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v05-09",
+      "word": "详",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxafhwxa6.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v05-11",
+      "word": "向",
+      "reading": "飨",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx90hwx91.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v05-11",
+      "word": "予",
+      "reading": "与",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxbahwx88.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v05-13",
+      "word": "挽",
+      "reading": "晚",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx8chwxbd.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "v06-02",
+      "word": "比",
+      "reading": "bì",
+      "han": "比→bì（汉典 bǐ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v06-04",
+      "word": "泛",
+      "reading": "覂",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwxb3hwx9b.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v06-08",
+      "word": "比周",
+      "reading": "bì zhōu",
+      "han": "比→bì（汉典 bǐ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v06-08",
+      "word": "阳",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx98hwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v06-09",
+      "word": "逢蒙",
+      "reading": "péng méng",
+      "han": "逢→péng（汉典 féng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v06-09",
+      "word": "谕",
+      "reading": "喻",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxb0hwx95.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v06-11",
+      "word": "视",
+      "reading": "示",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxa7hwx86.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v06-12",
+      "word": "明明",
+      "reading": "勉勉",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx98hwx8e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v07-01",
+      "word": "零丁",
+      "reading": "伶仃",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx9bhwxb6.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v07-12",
+      "word": "徭戌",
+      "reading": "yáo shù",
+      "han": "戌→shù（汉典 xū）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v07-14",
+      "word": "缦",
+      "reading": "曼",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxbchwxa6.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v07-15",
+      "word": "湮郁",
+      "reading": "yīn yù",
+      "han": "湮→yīn（汉典 yān）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v07-15",
+      "word": "假",
+      "reading": "格",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx81hwx87.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v08-02",
+      "word": "行",
+      "reading": "xìng",
+      "han": "行→xìng（汉典 xíng、háng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v08-05",
+      "word": "招",
+      "reading": "qiáo",
+      "han": "招→qiáo（汉典 zhāo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v08-06",
+      "word": "合下",
+      "reading": "gé xià",
+      "han": "合→gé（汉典 hé）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v08-10",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v08-11",
+      "word": "咎陶",
+      "reading": "gāo yáo",
+      "han": "咎→gāo（汉典 jiù）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v08-14",
+      "word": "莫",
+      "reading": "寞",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwx8ehwxab.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v08-15",
+      "word": "涂",
+      "reading": "途",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwxb6hwx82.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v08-16",
+      "word": "邪",
+      "reading": "耶",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx82hwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v08-17",
+      "word": "羞",
+      "reading": "馐",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxbehwx9e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v08-18",
+      "word": "亢",
+      "reading": "抗",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxbahwxa2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v08-19",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v09-03",
+      "word": "于虖",
+      "reading": "呜呼",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxbahwx8e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v09-04",
+      "word": "邪",
+      "reading": "耶",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx82hwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v09-06",
+      "word": "伊傅周召",
+      "reading": "yī fù zhōu shào",
+      "han": "召→shào（汉典 zhào）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v09-06",
+      "word": "听",
+      "reading": "龂",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx90hwxac.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v09-07",
+      "word": "乐",
+      "reading": "yào",
+      "han": "乐→yào（汉典 yuè、lè）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v09-08",
+      "word": "二千石",
+      "reading": "èr qiān dàn",
+      "han": "石→dàn（汉典 shí）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "v09-10",
+      "word": "少",
+      "reading": "shāo",
+      "han": "少→shāo（汉典 shào、shǎo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v09-10",
+      "word": "傥",
+      "reading": "倘",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx82hwxa5.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v09-12",
+      "word": "咎",
+      "reading": "皋",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx92hwx8e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v09-13",
+      "word": "井干",
+      "reading": "jǐng hán",
+      "han": "干→hán（汉典 gàn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v09-13",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v09-14",
+      "word": "殽黾",
+      "reading": "Xiáo Miǎn",
+      "han": "黾→miǎn（汉典 mǐn、měng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v09-14",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v09-17",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v09-22",
+      "word": "闲",
+      "reading": "jiān",
+      "han": "闲→jiān（汉典 xián）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v10-04",
+      "word": "硕士",
+      "reading": "shuò shì",
+      "han": "硕→shuò（汉典 shuō）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v10-05",
+      "word": "士",
+      "reading": "仕",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxa3hwxab.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v10-08",
+      "word": "笼",
+      "reading": "茏",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxachwxbc.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v10-08",
+      "word": "商",
+      "reading": "伤",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx95hwx86.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v10-10",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v10-14",
+      "word": "涂",
+      "reading": "途",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwxb6hwx82.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v10-15",
+      "word": "方",
+      "reading": "放",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx96hwxb9.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "v11-04",
+      "word": "比",
+      "reading": "bì",
+      "han": "比→bì（汉典 bǐ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-04",
+      "word": "疏",
+      "reading": "蔬",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwx96hwx8f.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v11-06",
+      "word": "彭蠡",
+      "reading": "Péng Lǐ",
+      "han": "蠡→lǐ（汉典 lí）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-06",
+      "word": "函胡",
+      "reading": "含糊",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx87hwxbd.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "v11-07",
+      "word": "卒然",
+      "reading": "cù rán",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-07",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v11-08",
+      "word": "冯唐",
+      "reading": "Féng Táng",
+      "han": "冯→féng（汉典 píng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-09",
+      "word": "缪",
+      "reading": "缭",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxbchwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-12",
+      "word": "傥",
+      "reading": "倘",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx82hwxa5.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-13",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v11-14",
+      "word": "召公",
+      "reading": "shào gōng",
+      "han": "召→shào（汉典 zhào）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-14",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-17",
+      "word": "邪",
+      "reading": "耶",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx82hwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v11-20",
+      "word": "父",
+      "reading": "甫",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwx88hwxb6.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v11-21",
+      "word": "卓荦",
+      "reading": "zhuō luò",
+      "han": "卓→zhuō（汉典 zhuó）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v12-01",
+      "word": "瞿唐",
+      "reading": "瞿塘、塘",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwx9ehwxbf.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v12-02",
+      "word": "逢掖",
+      "reading": "péng yè",
+      "han": "逢→péng（汉典 féng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v12-02",
+      "word": "委蛇",
+      "reading": "wēi yí",
+      "han": "蛇→yí（汉典 shé）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v12-02",
+      "word": "闲",
+      "reading": "间",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx97hwxb2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v12-04",
+      "word": "皋比",
+      "reading": "gāo pí",
+      "han": "比→pí（汉典 bǐ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v12-10",
+      "word": "糜",
+      "reading": "麋",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxb3hwx9c.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "v12-15",
+      "word": "疆场",
+      "reading": "jiāng yì",
+      "han": "场→yì（汉典 chǎng、cháng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "v12-15",
+      "word": "荐绅",
+      "reading": "缙绅、缙",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwx8dhwx90.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z01-30",
+      "word": "中",
+      "reading": "仲",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxb8hwxad.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z02-06",
+      "word": "栎阳",
+      "reading": "yuè yáng",
+      "han": "栎→yuè（汉典 lì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "活用",
+      "id": "z02-13",
+      "word": "远",
+      "reading": "yuàn",
+      "han": "远→yuàn（汉典 yuǎn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z02-19",
+      "word": "大夫",
+      "reading": "dài fū",
+      "han": "大→dài（汉典 tài、dà）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z02-23",
+      "word": "商于",
+      "reading": "shāng wū",
+      "han": "于→wū（汉典 yú）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z02-24",
+      "word": "五羖大夫",
+      "reading": "wǔ gǔ dài fū",
+      "han": "大→dài（汉典 tài、dà）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "通假",
+      "id": "z03-02",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z03-04",
+      "word": "卷衍",
+      "reading": "quān yǎn",
+      "han": "卷→quān（汉典 juàn、juǎn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z03-10",
+      "word": "宛",
+      "reading": "苑",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxaehwx9b.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z03-11",
+      "word": "任",
+      "reading": "壬",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxbbhwxbb.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z04-13",
+      "word": "宛",
+      "reading": "yuān",
+      "han": "宛→yuān（汉典 wǎn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z04-14",
+      "word": "奏",
+      "reading": "凑",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxa5hwx8f.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "活用",
+      "id": "z04-14",
+      "word": "雨",
+      "reading": "yù",
+      "han": "雨→yù（汉典 yǔ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "活用",
+      "id": "z04-14",
+      "word": "还",
+      "reading": "huán",
+      "han": "还→huán（汉典 xuán、hái）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "活用",
+      "id": "z04-15",
+      "word": "衣食",
+      "reading": "yì sì",
+      "han": "衣→yì（汉典 yī）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z05-03",
+      "word": "阏与",
+      "reading": "yù yǔ",
+      "han": "阏→yù（汉典 è）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z05-03",
+      "word": "贵",
+      "reading": "苇",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxb4hwxb5.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z05-03",
+      "word": "博",
+      "reading": "搏",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx8dhwx9a.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z05-03",
+      "word": "府",
+      "reading": "俯",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxbahwx9c.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z05-04",
+      "word": "阏与",
+      "reading": "yù yǔ",
+      "han": "阏→yù（汉典 è）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z05-05",
+      "word": "五大夫",
+      "reading": "wǔ dài fū",
+      "han": "大→dài（汉典 tài、dà）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z05-08",
+      "word": "胥",
+      "reading": "须",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwx83hwxa5.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z06-07",
+      "word": "比",
+      "reading": "bì",
+      "han": "比→bì（汉典 bǐ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z06-09",
+      "word": "五大夫",
+      "reading": "wǔ dài fū",
+      "han": "大→dài（汉典 tài、dà）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z06-11",
+      "word": "卷",
+      "reading": "quān",
+      "han": "卷→quān（汉典 juàn、juǎn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z06-12",
+      "word": "奇陈",
+      "reading": "qí zhèn",
+      "han": "陈→zhèn（汉典 chén）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z06-12",
+      "word": "莫",
+      "reading": "幕",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwx8ehwxab.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z06-18",
+      "word": "侠",
+      "reading": "夹",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxbehwxa0.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z06-24",
+      "word": "败还",
+      "reading": "bài huán",
+      "han": "还→huán（汉典 xuán、hái）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "通假",
+      "id": "z07-01",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z07-06",
+      "word": "召公",
+      "reading": "shào gōng",
+      "han": "召→shào（汉典 zhào）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "通假",
+      "id": "z07-07",
+      "word": "放",
+      "reading": "fǎng",
+      "han": "放→fǎng（汉典 fàng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z07-09",
+      "word": "封禅",
+      "reading": "fēng shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z07-09",
+      "word": "齐",
+      "reading": "斋",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwxbdhwx90.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z07-14",
+      "word": "黔",
+      "reading": "黥",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwxbbhwx94.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "通假",
+      "id": "z07-17",
+      "word": "渐",
+      "reading": "qiàn",
+      "han": "渐→qiàn（汉典 jiàn、jiān）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z10-01",
+      "word": "背水陈",
+      "reading": "bèi shuǐ zhèn",
+      "han": "陈→zhèn（汉典 chén）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z12-02",
+      "word": "榜笞",
+      "reading": "péng chī",
+      "han": "榜→péng（汉典 bǎng、bàng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z15-02",
+      "word": "仟伯",
+      "reading": "qiān bǎi",
+      "han": "伯→bǎi（汉典 bà、bó）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z15-06",
+      "word": "封禅",
+      "reading": "fēng shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z16-05",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z16-06",
+      "word": "雨雹",
+      "reading": "yù báo",
+      "han": "雨→yù（汉典 yǔ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z17-02",
+      "word": "万石君",
+      "reading": "wàn dàn jūn",
+      "han": "石→dàn（汉典 shí）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z18-04",
+      "word": "厌胜",
+      "reading": "yā shèng",
+      "han": "厌→yā（汉典 yàn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z18-04",
+      "word": "自……犹……况",
+      "reading": "yóu kuàng",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z19-01",
+      "word": "非以……以……也",
+      "reading": "fēi yǐ……yǐ……yě",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z19-02",
+      "word": "绝幕",
+      "reading": "jué mò",
+      "han": "幕→mò（汉典 mù）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z19-02",
+      "word": "幕",
+      "reading": "漠",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxb9hwx95.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z19-03",
+      "word": "身毒",
+      "reading": "yuān dú",
+      "han": "身→yuān（汉典 shēn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z19-04",
+      "word": "圜陈",
+      "reading": "yuán zhèn",
+      "han": "陈→zhèn（汉典 chén）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z19-04",
+      "word": "阏氏",
+      "reading": "yān zhī",
+      "han": "阏→yān（汉典 è）；氏→zhī（汉典 shì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z19-04",
+      "word": "何至……乎",
+      "reading": "hé zhì……hū",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z19-06",
+      "word": "无以……为",
+      "reading": "wú yǐ……wéi",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z19-06",
+      "word": "岂非……哉",
+      "reading": "qǐ fēi……zāi",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z19-06",
+      "word": "幕",
+      "reading": "漠",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxb9hwx95.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z19-06",
+      "word": "莫",
+      "reading": "幕",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwx8ehwxab.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z20-04",
+      "word": "放",
+      "reading": "仿",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx94hwxbe.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z20-05",
+      "word": "雨雹",
+      "reading": "yù báo",
+      "han": "雨→yù（汉典 yǔ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z20-06",
+      "word": "风谕",
+      "reading": "fěng yù",
+      "han": "风→fěng（汉典 fēng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z20-08",
+      "word": "封禅",
+      "reading": "fēng shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z20-08",
+      "word": "阳",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx98hwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z21-01",
+      "word": "大放",
+      "reading": "dà fǎng",
+      "han": "放→fǎng（汉典 fàng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z21-01",
+      "word": "放",
+      "reading": "仿",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx94hwxbe.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z21-02",
+      "word": "放",
+      "reading": "仿",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx94hwxbe.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z21-03",
+      "word": "度幕",
+      "reading": "dù mò",
+      "han": "幕→mò（汉典 mù）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z21-03",
+      "word": "幕",
+      "reading": "漠",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxb9hwx95.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z21-09",
+      "word": "候司",
+      "reading": "hòu sì",
+      "han": "司→sì（汉典 sī）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z21-09",
+      "word": "司",
+      "reading": "伺",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx8fhwxb8.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z21-10",
+      "word": "阏氏",
+      "reading": "yān zhī",
+      "han": "阏→yān（汉典 è）；氏→zhī（汉典 shì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z21-10",
+      "word": "膏草野",
+      "reading": "gào cǎo yě",
+      "han": "膏→gào（汉典 gāo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z22-06",
+      "word": "禅",
+      "reading": "shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z22-08",
+      "word": "自经",
+      "reading": "zì jǐng",
+      "han": "经→jǐng（汉典 jīng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z22-10",
+      "word": "差",
+      "reading": "chà",
+      "han": "差→chà（汉典 cī、chā、chāi、chài）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z22-10",
+      "word": "缪",
+      "reading": "谬",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxbchwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z22-11",
+      "word": "与",
+      "reading": "豫",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxb8hwx8e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z23-07",
+      "word": "莫",
+      "reading": "幕",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwx8ehwxab.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z23-08",
+      "word": "风",
+      "reading": "fěng",
+      "han": "风→fěng（汉典 fēng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z23-10",
+      "word": "阳",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx98hwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z24-01",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z24-04",
+      "word": "与",
+      "reading": "豫",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxb8hwx8e.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z24-04",
+      "word": "卤",
+      "reading": "虏",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx8dhwxa4.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z24-07",
+      "word": "填",
+      "reading": "镇",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxa1hwxab.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z24-07",
+      "word": "寝",
+      "reading": "浸",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxafhwx9d.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z25-05",
+      "word": "豪",
+      "reading": "毫",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxb1hwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z25-06",
+      "word": "阳",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx98hwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z26-01",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z27-04",
+      "word": "阳",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx98hwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z27-07",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z27-07",
+      "word": "原",
+      "reading": "愿",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx8ehwx9f.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z28-01",
+      "word": "放",
+      "reading": "仿",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx94hwxbe.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z29-01",
+      "word": "雨水",
+      "reading": "yù shuǐ",
+      "han": "雨→yù（汉典 yǔ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z29-08",
+      "word": "且……且……",
+      "reading": "qiě……qiě……",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z29-09",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z29-09",
+      "word": "幕",
+      "reading": "漠",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxb9hwx95.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z30-02",
+      "word": "阏氏",
+      "reading": "yān zhī",
+      "han": "阏→yān（汉典 è）；氏→zhī（汉典 shì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z30-04",
+      "word": "右",
+      "reading": "佑",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx8fhwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z30-05",
+      "word": "放",
+      "reading": "仿",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx94hwxbe.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z30-05",
+      "word": "牙",
+      "reading": "芽",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwx89hwx99.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z31-04",
+      "word": "宿留",
+      "reading": "xiù liù",
+      "han": "留→liù（汉典 liú）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z32-01",
+      "word": "牙",
+      "reading": "芽",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwx89hwx99.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z32-06",
+      "word": "欧",
+      "reading": "驱",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwxachwxa7.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z35-02",
+      "word": "厌",
+      "reading": "yā",
+      "han": "厌→yā（汉典 yàn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z36-03",
+      "word": "填",
+      "reading": "镇",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxa1hwxab.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z36-04",
+      "word": "填",
+      "reading": "镇",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxa1hwxab.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z36-05",
+      "word": "亢",
+      "reading": "抗",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxbahwxa2.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z36-06",
+      "word": "匮",
+      "reading": "guì",
+      "han": "匮→guì（汉典 kuì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z37-01",
+      "word": "黾",
+      "reading": "miǎn",
+      "han": "黾→miǎn（汉典 mǐn、měng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z37-01",
+      "word": "缪",
+      "reading": "谬",
+      "han": "http://wyw.hwxnet.com/view/hwxe7hwxbchwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z37-06",
+      "word": "队",
+      "reading": "suì",
+      "han": "队→suì（汉典 duì、zhuì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z39-02",
+      "word": "邪",
+      "reading": "揶",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx82hwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z41-02",
+      "word": "傥",
+      "reading": "倘",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx82hwxa5.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z42-02",
+      "word": "况",
+      "reading": "贶",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwx86hwxb5.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z43-01",
+      "word": "忽",
+      "reading": "勿",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxbfhwxbd.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z43-01",
+      "word": "阳",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx98hwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z43-08",
+      "word": "峤",
+      "reading": "jiào",
+      "han": "峤→jiào（汉典 qiáo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z43-08",
+      "word": "挺",
+      "reading": "铤",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwx8chwxba.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z43-09",
+      "word": "辨",
+      "reading": "办",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxbehwxa8.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z43-10",
+      "word": "保",
+      "reading": "堡",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxbfhwx9d.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z43-11",
+      "word": "龟兹",
+      "reading": "qiū cí",
+      "han": "龟→qiū（汉典 guī、jūn）；兹→cí（汉典 zī）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z43-11",
+      "word": "幕",
+      "reading": "漠",
+      "han": "http://wyw.hwxnet.com/view/hwxe5hwxb9hwx95.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z44-01",
+      "word": "谷蠡",
+      "reading": "lù lí",
+      "han": "谷→lù（汉典 gǔ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z44-03",
+      "word": "涂",
+      "reading": "途",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwxb6hwx82.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z44-04",
+      "word": "阏氏",
+      "reading": "yān zhī",
+      "han": "阏→yān（汉典 è）；氏→zhī（汉典 shì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z44-08",
+      "word": "禅",
+      "reading": "shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z45-12",
+      "word": "祭",
+      "reading": "zhài",
+      "han": "祭→zhài（汉典 jì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z45-14",
+      "word": "龟",
+      "reading": "qiū",
+      "han": "龟→qiū（汉典 guī、jūn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z46-05",
+      "word": "氏",
+      "reading": "zhī",
+      "han": "氏→zhī（汉典 shì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z46-05",
+      "word": "番",
+      "reading": "pān",
+      "han": "番→pān（汉典 fān）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z46-07",
+      "word": "厌",
+      "reading": "yā",
+      "han": "厌→yā（汉典 yàn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z46-08",
+      "word": "峤",
+      "reading": "jiào",
+      "han": "峤→jiào（汉典 qiáo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z47-06",
+      "word": "阏氏",
+      "reading": "yān zhī",
+      "han": "阏→yān（汉典 è）；氏→zhī（汉典 shì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z48-01",
+      "word": "敛",
+      "reading": "liàn",
+      "han": "敛→liàn（汉典 liǎn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z48-03",
+      "word": "龟兹",
+      "reading": "qiū cí",
+      "han": "龟→qiū（汉典 guī、jūn）；兹→cí（汉典 zī）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z48-11",
+      "word": "偻",
+      "reading": "lóu",
+      "han": "偻→lóu（汉典 lǚ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z49-02",
+      "word": "僬侥",
+      "reading": "jiāo yáo",
+      "han": "侥→yáo（汉典 jiǎo）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z50-04",
+      "word": "氏",
+      "reading": "zhī",
+      "han": "氏→zhī（汉典 shì）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z50-06",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z51-02",
+      "word": "且",
+      "reading": "jū",
+      "han": "且→jū（汉典 qiě）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z52-03",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z52-05",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z52-12",
+      "word": "详",
+      "reading": "祥",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxafhwxa6.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z53-10",
+      "word": "且",
+      "reading": "jū",
+      "han": "且→jū（汉典 qiě）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z53-10",
+      "word": "龟",
+      "reading": "qiū",
+      "han": "龟→qiū（汉典 guī、jūn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z54-01",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z55-01",
+      "word": "衣",
+      "reading": "yì",
+      "han": "衣→yì（汉典 yī）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z55-01",
+      "word": "涂",
+      "reading": "途",
+      "han": "http://wyw.hwxnet.com/view/hwxe6hwxb6hwx82.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z55-01",
+      "word": "丐",
+      "reading": "匄",
+      "han": "http://wyw.hwxnet.com/view/hwxe4hwxb8hwx90.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z55-02",
+      "word": "卒",
+      "reading": "cù",
+      "han": "卒→cù（汉典 zú、cǜ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z56-03",
+      "word": "养",
+      "reading": "yàng",
+      "han": "养→yàng（汉典 yǎng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z56-04",
+      "word": "龟",
+      "reading": "qiū",
+      "han": "龟→qiū（汉典 guī、jūn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z56-05",
+      "word": "养",
+      "reading": "yàng",
+      "han": "养→yàng（汉典 yǎng）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z57-04",
+      "word": "而已",
+      "reading": "éryǐ",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z57-06",
+      "word": "若乃",
+      "reading": "ruònǎi",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "虚词",
+      "id": "z57-08",
+      "word": "既而",
+      "reading": "jì'ér",
+      "han": "",
+      "detail": "读音音节数和字数不一致，无法逐字对照汉典。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z65-03",
+      "word": "禅",
+      "reading": "shàn",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z68-02",
+      "word": "桑乾",
+      "reading": "sāng qián",
+      "han": "乾→qián（汉典 gàn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z69-01",
+      "word": "禅位",
+      "reading": "shàn wèi",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z71-03",
+      "word": "于邑",
+      "reading": "yū yì",
+      "han": "于→yū（汉典 yú）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z74-05",
+      "word": "降杀",
+      "reading": "jiàng shài",
+      "han": "杀→shài（汉典 shā）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z77-02",
+      "word": "禅代",
+      "reading": "shàn dài",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z79-01",
+      "word": "禅位",
+      "reading": "shàn wèi",
+      "han": "禅→shàn（汉典 chàn、chán）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z79-03",
+      "word": "甔石",
+      "reading": "dān dàn",
+      "han": "石→dàn（汉典 shí）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z79-08",
+      "word": "式乾殿",
+      "reading": "shì qián diàn",
+      "han": "乾→qián（汉典 gàn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z80-02",
+      "word": "谅暗",
+      "reading": "liàng ān",
+      "han": "暗→ān（汉典 àn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z80-02",
+      "word": "阳",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx98hwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z80-06",
+      "word": "阳",
+      "reading": "佯",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx98hwxb3.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z80-07",
+      "word": "九石",
+      "reading": "jiǔ dàn",
+      "han": "石→dàn（汉典 shí）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z81-06",
+      "word": "沃沮",
+      "reading": "wò jū",
+      "han": "沮→jū（汉典 jǔ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z82-02",
+      "word": "谅暗",
+      "reading": "liàng ān",
+      "han": "暗→ān（汉典 àn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z82-02",
+      "word": "返",
+      "reading": "反",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxbfhwx94.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z82-03",
+      "word": "返",
+      "reading": "反",
+      "han": "http://wyw.hwxnet.com/view/hwxe8hwxbfhwx94.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z82-04",
+      "word": "厌劾",
+      "reading": "yā hé",
+      "han": "厌→yā（汉典 yàn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z82-05",
+      "word": "雨雹",
+      "reading": "yù báo",
+      "han": "雨→yù（汉典 yǔ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z83-01",
+      "word": "式乾",
+      "reading": "shì qián",
+      "han": "乾→qián（汉典 gàn）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    },
+    {
+      "kind": "loan",
+      "where": "通假",
+      "id": "z83-01",
+      "word": "邪",
+      "reading": "斜",
+      "han": "http://wyw.hwxnet.com/view/hwxe9hwx82hwxaa.html",
+      "detail": "汉典这一字头的释文里没有写明通这些字。通假保持原注，标为未核定。"
+    },
+    {
+      "kind": "reading",
+      "where": "实词",
+      "id": "z84-02",
+      "word": "朱提",
+      "reading": "shū shí",
+      "han": "朱→shū（汉典 zhū）；提→shí（汉典 tí、dǐ）",
+      "detail": "课注这一读音不在汉典缓存里，也不是说文默认音。未改课注。"
+    }
+  ]
+}
