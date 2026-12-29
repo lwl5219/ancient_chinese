@@ -1,6 +1,8 @@
-import { HALLS } from '../data/index.js'
+import { getLang, t, localizeHall } from '../i18n.js'
+import { HALLS as halls } from '../data/index.js'
 
 export function mount(root, ui, hallId, exhibitId) {
+  const HALLS = halls.map(localizeHall)
   const $ = (s) => root.querySelector(s)
   const star = (e) => 'exhibit/' + e.id
   let stage,
@@ -12,15 +14,15 @@ export function mount(root, ui, hallId, exhibitId) {
       <aside class="panel hall-info"></aside>
       <section>
         <div id="hall-frame">
-          <canvas aria-label="三维展品，拖动旋转，滚轮或双指缩放"></canvas>
+          <canvas aria-label="${t("三维展品，拖动旋转，滚轮或双指缩放", "3D exhibit. Drag to rotate, scroll or pinch to zoom.")}"></canvas>
           <div id="hall-labels"></div><span id="hall-stamp"></span>
-          <div id="hall-zoom"><button aria-label="放大">＋</button><button aria-label="缩小">−</button></div>
+          <div id="hall-zoom"><button aria-label="${t("放大", "Zoom in")}">＋</button><button aria-label="${t("缩小", "Zoom out")}">−</button></div>
           <div id="hall-loader" role="status"><i></i><span></span></div>
         </div>
-        <div class="row stage-controls"><small>拖动旋转 · 滚轮或双指缩放</small>
-          <button class="reset">重置视角</button><button class="egg" hidden></button>
+        <div class="row stage-controls"><small>${t("拖动旋转 · 滚轮或双指缩放", "Drag to turn · Scroll or pinch to zoom")}</small>
+          <button class="reset">${t("重置视角", "Reset view")}</button><button class="egg" hidden></button>
         </div>
-        <div class="panel"><h3>厅内展品</h3><div class="row exhibits"></div></div>
+        <div class="panel"><h3>${t("厅内展品", "Exhibits in this hall")}</h3><div class="row exhibits"></div></div>
       </section>
     </div>`
   const loader = $('#hall-loader'),
@@ -47,12 +49,12 @@ export function mount(root, ui, hallId, exhibitId) {
     const e = exhibit
     $('.hall-info').innerHTML = `<small style="color:${hall.color}">${hall.name} · ${hall.subtitle}</small>
       <h2>${e.name}</h2><strong>${e.years}</strong>
-      <button class="locate" data-locate="${e.yearsAgo}">在时间长河定位 →</button>
-      ${ui.hook(star(e), e.hook, answers[e.id] ?? e.kidLine)}
-      <p>${e.kidLine}</p><details><summary>给家长</summary>${e.parentDetail}</details>
-      <h3>同一时间的中国与世界</h3>${ui.contemporaryStrip(e.yearsAgo, true)}
-      <h3>学科足迹</h3>${ui.subjects(e.disciplines)}
-      ${e.astroLink || hall.track === 'cosmos' || e.id === 'apollo_space' ? '<a href="/astro/index.html">去天文馆继续探索 →</a>' : ''}`
+      <button class="locate" data-locate="${e.yearsAgo}">${t("在时间长河定位 →", "Find it on the river →")}</button>
+      ${ui.hook(star(e), e.hook, e.answer ?? answers[e.id] ?? e.kidLine)}
+      <p>${e.kidLine}</p><details><summary>${t("给家长", "For grown-ups")}</summary>${e.parentDetail}</details>
+      <h3>${t("同一时间的中国与世界", "China and the world at this time")}</h3>${ui.contemporaryStrip(e.yearsAgo, true)}
+      <h3>${t("学科足迹", "Subjects")}</h3>${ui.subjects(e.disciplines)}
+      ${e.astroLink || hall.track === 'cosmos' || e.id === 'apollo_space' ? `<a href="/astro/index.html?lang=${getLang()}">${t("去天文馆继续探索 →","Explore the Planetarium →")}</a>` : ''}`
     $('#hall-stamp').textContent = e.name
     refreshStars()
   }
@@ -69,7 +71,7 @@ export function mount(root, ui, hallId, exhibitId) {
     egg.hidden = true
     $('.reset').disabled = true
     $('#hall-zoom').hidden = true
-    status('正在打开' + hall.name + '…')
+    status(t("正在打开", "Opening ") + hall.name + '…')
     try {
       const [{ createMuseumStage }, module] = await Promise.all([
         import('../scenes/stage.js'),
@@ -79,11 +81,11 @@ export function mount(root, ui, hallId, exhibitId) {
       stage ??= createMuseumStage({
         canvas: $('canvas'),
         labelLayer: $('#hall-labels'),
-        onProgress: (value) => status(value === 1 ? '展品就绪' : '正在布置展品…'),
+        onProgress: (value) => status(value === 1 ? t("展品就绪", "Ready!") : t("正在布置展品…", "Setting up the exhibit…")),
       })
       if (!stage.isWebGLAvailable()) {
         loader.classList.add('fallback')
-        status('这里需要支持 WebGL 的浏览器来显示 3D 模型。你还可以阅读展签，点亮时间星。')
+        status(t("这里需要支持 WebGL 的浏览器来显示 3D 模型。你还可以阅读展签，点亮时间星。", "3D models need WebGL. You can still explore the stories and light up stars."))
         return
       }
       const { hasEasterEgg, easterEggHint } = await stage.loadExhibit(module, exhibit.id)
@@ -92,12 +94,12 @@ export function mount(root, ui, hallId, exhibitId) {
       $('.reset').disabled = false
       $('#hall-zoom').hidden = false
       egg.hidden = !hasEasterEgg
-      egg.textContent = '✦ ' + (exhibit.easterEggLabel ?? easterEggHint ?? '找找小彩蛋')
+      egg.textContent = '✦ ' + (exhibit.easterEggLabel ?? easterEggHint ?? t("找找小彩蛋", "Find a surprise"))
     } catch (error) {
       if (ticket !== version) return
       console.error(error)
       loader.classList.add('fallback')
-      status('展品没有加载成功。点一下下方的展品再试试。')
+      status(t("展品没有加载成功。点一下下方的展品再试试。", "The model couldn’t open. Choose an exhibit below to try again."))
     }
   }
   root.addEventListener('click', (e) => {
@@ -111,7 +113,7 @@ export function mount(root, ui, hallId, exhibitId) {
       else location.hash = hash
       if ($('#hall-frame').getBoundingClientRect().top < 0) $('.hall-list').scrollIntoView()
     }
-    if (b === egg) ui.toast(stage.triggerEasterEgg() || '你发现了一个小秘密！')
+    if (b === egg) ui.toast(stage.triggerEasterEgg() || t("你发现了一个小秘密！", "You found a secret!"))
     if (b.matches('.reset')) stage.resetView()
     if (b.closest('#hall-zoom')) stage.zoom(b === $('#hall-zoom button') ? 1.3 : 1 / 1.3)
   })
@@ -143,37 +145,31 @@ const answers = {
   mass_extinctions: '沉积岩一层层留下记录。大灭绝之后，有些种类再也没有出现。',
   trex: '两根！和你的一只手比一比，少了三根。',
   triceratops: '鼻子上那根短，眼睛上方的两根长。',
-  diplodocus: '先用模型的标尺估计长度，再除以自己的步长。步子越小，要走的步数越多。',
-  stegosaurus: '两排骨板一左一右，彼此错开。',
   dino_china: '云南有禄丰龙，四川有马门溪龙，辽宁有中华龙鸟。',
   dino_not_dinos: '翼龙和蛇颈龙都不是恐龙。要看它们在演化家谱上属于哪一支。',
-  dino_size_compare: '迅猛龙从头到尾也只有两米左右，比一辆公交车短多了。',
+  dino_size_compare: '这里的霸王龙比三角龙长约 3.3 米。',
   dino_impact: '鸟类！窗外的小鸟就是今天还活着的恐龙。',
   out_of_africa: '有些水道在海平面降低时露出了陆桥，另一些地方，先民得设法渡海。',
   human_lineup: '露西更早。她生活在约 320 万年前，比北京人早了几百万年。',
   cave_fire: '可以。顺着鼓起的石面画一条线，动物的背就有了立体感。',
   oracle_bone: '刻字往往排成行，受热产生的裂纹会向旁边分叉。',
-  bronze_ding: '藏在鼎的内壁，上面刻着「后母戊」。',
-  bianzhong: '敲钟的正面和侧面，会让钟以不同的方式振动，发出两个音。',
-  terracotta: '观察手臂和手指的动作。一位像在张弓，另一位像在握缰绳。',
-  great_wall: '远处的守卫要看见烟或火，才能把消息一站站传下去。',
+  bronze_ding: '成对的大眼睛拼出一张对称的兽面，叫饕餮纹。',
+  winged_beast: '背上的翅膀让走兽也有了鸟的本领。',
   silk_road: '沙漠边上有绿洲。人和骆驼都要喝水，走远路也得沿途补给。',
   zhaozhou_bridge: '一共五个拱！四个小拱能分流洪水，还能减轻桥身的重量。',
   changan_grid: '朱雀大街。它沿着城市中轴线，把长安分为东西两边。',
   four_inventions: '纸能写，活字能印，磁针能辨方向，火药燃烧会迅速放出气体。',
   qingming_river: '桥洞不够高时，船工要赶紧放倒桅杆，才能安全过桥。',
-  zhenghe_ship: '一道道隔板把船舱分开。一个舱进水，水不容易一下子漫到整条船。',
   forbidden_city: '沿中轴线走，一道门后又是一重院落。试着数一数模型里经过了几道门。',
-  pyramids: '从正上方看，底面是正方形，塔顶在中间，四条棱通向四个角。',
   ziggurat: '高台一层层升高，长阶梯把地面和上面的平台连在一起。',
-  parthenon: '仔细看，柱身有很轻的弧度，中间一带微微鼓起。',
-  colosseum: '从地面的拱门进场，再沿通道和楼梯分流，走到不同高度的座位。',
+  greek_kylix: '杯子的两边各有一个像耳朵的把手。',
+  roman_bust: '人物从一块石板上凸出来，这就是浮雕。',
   caesar_rome: '卢比孔河。凯撒带军队跨过这条边界，罗马内战爆发了。',
   galileo_telescope: '物镜在朝向天空的那头，目镜就在眼睛前面。',
   newton_prism: '常说七色，仔细看，颜色之间其实连续变化，没有清楚的分界。',
-  gutenberg_press: '纸和字模面对面压在一起，左右会翻转一次，反字就印成了正字。',
-  steam_engine: '连杆推拉轮子上偏离中心的一点，把来回运动变成转动。',
-  wright_flyer: '没有座椅！飞行员趴在下层机翼上驾驶。',
-  apollo_space: '上升段点火飞走，和轨道上的指令舱会合，下降段留在了月面。',
+  gutenberg_press: '压板把纸均匀地压向涂了墨的活字。',
+  davenport_motor: '电流让线圈变成磁铁，磁力推动转轴。',
+  wright_flyer: '从左翼尖到右翼尖，比从机头到机尾更长。',
+  apollo_space: '三位宇航员乘哥伦比亚号指令舱返回地球。',
   internet_earth: '消息可以变成光信号，顺着海底光缆穿越大洋。',
 }

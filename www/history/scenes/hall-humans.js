@@ -1,3 +1,4 @@
+import { t, localizeMigrationSite } from '../i18n.js'
 import * as THREE from 'three'
 import { MIGRATION_SITES } from '../data/entries-cosmos-life.js'
 import {
@@ -23,7 +24,7 @@ function migration(ctx) {
   const s = exhibit([0, 1.28, 8.21]),
     earth = globe(s.group, true)
   const sites = new Map()
-  for (const { id, name, lat, lon } of MIGRATION_SITES) {
+  for (const { id, name, lat, lon } of MIGRATION_SITES.map(localizeMigrationSite)) {
     const pos = globePoint(lat, lon, 2.04)
     const pin = ball(earth, pos, 0.065, lit(0xff5c17))
     const tag = label(name, pos.clone().multiplyScalar(1.17).toArray(), id === 'arabia', earth)
@@ -57,7 +58,7 @@ function migration(ctx) {
 
 function lineup() {
   const s = exhibit([1.8, 2.19, 6.66], [0, 1.12, 0])
-  const people = ['露西 · 1.1 米', '能人', '直立人 · 北京人', '尼安德特人', '智人']
+  const people = [t("露西 · 1.1 米", "Lucy · 1.1 m"), t("能人", "Homo habilis"), t("直立人 · 北京人", "Homo erectus · Peking Man"), t("尼安德特人", "Neanderthal"), t("智人", "Homo sapiens")]
   let flame
   people.forEach((name, i) => {
     const x = (i - 2) * 1.22,

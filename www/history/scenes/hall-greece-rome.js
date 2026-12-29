@@ -1,9 +1,9 @@
+import { t } from '../i18n.js'
 import {
   exhibit,
   loadGLB,
   group,
   box,
-  drum,
   ball,
   rod,
   slab,
@@ -11,42 +11,15 @@ import {
   label,
   lit,
   makeMuseumPedestal,
+  displayScan,
 } from './stage.js'
 
-async function parthenon() {
-  const s = exhibit([5.8, 4.42, 8.74], [0, 0.93, 0])
-  const temple = await loadGLB('./assets/models/parthenon.glb')
-  temple.scale.setScalar(7)
-  s.group.add(temple)
-  drum(s.group, [0, -0.255, 0], 4.1, 3.86, 0.51, 0xc3a57a, 16)
-  const olive = group(s.group, [2.69, 0, 1.85])
-  tube(
-    olive,
-    [
-      [0, 0, 0],
-      [0.09, 0.65, 0],
-      [-0.12, 1.24, 0],
-    ],
-    0.11,
-    0x81522b,
-  )
-  for (let i = 0; i < 11; i++) {
-    const a = i * 2.4
-    const end = [0.47 * Math.sin(a), 1.24 + 0.36 * Math.sin(i), 0.49 * Math.cos(a)]
-    rod(olive, [0, 0.59, 0], end, 0.055, 0x825627, 0.024)
-    ball(olive, end, [0.37, 0.31, 0.38], i % 2 ? 0xe1ad37 : 0xbbae35, 9)
-  }
-  s.labels = [label('多立克柱', [0.19, 1.24, 3.26], true), label('三角山花', [0, 2.84, 3.3])]
-  return s
+async function kylix() {
+  return displayScan(await loadGLB('./assets/models/greek_kylix.glb'), 4.2)
 }
 
-async function arena() {
-  const s = exhibit([4.13, 6.46, 7.37], [0, 0.73, 0])
-  const arena = await loadGLB('./assets/models/colosseum.glb')
-  arena.scale.setScalar(7.2)
-  s.group.add(arena)
-  s.labels = [label('沙地竞技场', [0, 0.25, 0], true), label('三层拱廊', [2.96, 2.76, 0.25])]
-  return s
+async function bust() {
+  return displayScan(await loadGLB('./assets/models/roman_bust.glb'), 0.8, 0.12)
 }
 
 function caesar() {
@@ -62,7 +35,7 @@ function caesar() {
   tube(s.group, route, 0.042, lit(0xfff1a9))
   route.forEach((p, i) => {
     ball(s.group, p, 0.139, 0xc93923)
-    s.labels.push(label(['罗马', '高卢', '埃及'][i], [p[0], 0.55, p[2]]))
+    s.labels.push(label([t("罗马", "Rome"), t("高卢", "Gaul"), t("埃及", "Egypt")][i], [p[0], 0.55, p[2]]))
   })
   const standard = group(s.group, [-1, 0, 0])
   rod(standard, [0, 0, 0], [0, 2.71, 0], 0.063, 0x864528)
@@ -93,8 +66,8 @@ function caesar() {
     }
   const base = placeWreath(s.group)
   s.labels.push(
-    label('卢比孔河', [2.45, 0.35, -0.23], true),
-    label('金鹰军旗', [0, 3.67, 0], false, standard),
+    label(t("卢比孔河", "Rubicon River"), [2.45, 0.35, -0.23], true),
+    label(t("金鹰军旗", "Golden eagle standard"), [0, 3.67, 0], false, standard),
   )
   s.update = (t) => {
     standard.position.z = 1.33 * Math.sin(t * 0.56)
@@ -114,5 +87,5 @@ function placeWreath(parent) {
 }
 
 export async function buildExhibit(exhibitId, ctx) {
-  return { parthenon, colosseum: arena, caesar_rome: caesar }[exhibitId](ctx)
+  return { greek_kylix: kylix, roman_bust: bust, caesar_rome: caesar }[exhibitId](ctx)
 }

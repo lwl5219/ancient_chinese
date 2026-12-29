@@ -1,98 +1,5 @@
-import * as THREE from 'three'
-import { exhibit, group, mesh, finish, box, ball, rod, slab, roof, label, loadGLB } from './stage.js'
-
-async function ships() {
-  const s = exhibit([3.42, 3.33, 9.55], [0, 1.62, 0])
-  const waves = mesh(
-    s.group,
-    new THREE.PlaneGeometry(7.68, 5.15, 60, 38),
-    finish(0x318da8, { roughness: 0.32 }),
-  )
-  waves.rotation.x = -Math.PI / 2
-  const flagship = await loadGLB('./assets/models/zhenghe_ship.glb')
-  flagship.scale.setScalar(5.85)
-  flagship.position.set(0, -0.16, -0.69)
-  const ship = group(s.group)
-  ship.add(flagship)
-  const boat = group(s.group, [0.94, 0, 1.54])
-  const wood = 0x423329, trim = 0x966849
-  boat.scale.setScalar(0.36)
-  slab(
-    boat,
-    [
-      [-3.47, 1.06],
-      [-2.82, -0.11],
-      [2.67, -0.11],
-      [3.46, 1.25],
-      [2.6, 0.81],
-      [-2.52, 0.81],
-    ],
-    1.21,
-    wood,
-  )
-  for (const d of [-1, 1]) {
-    box(boat, [0, 0.62, 0.61 * d], [6.1, 0.075, 0.041], trim)
-    for (let j = 0; j < 18; j++) ball(boat, [-2.71 + j * 0.32, 0.4, d * 0.61], 0.071, 0x302321, 9)
-  }
-  box(boat, [-2.42, 1, 0], [1.14, 0.6, 1.13], wood)
-  const masts = [[-1.9, 0], [0, 0], [1.94, 0]]
-  for (const [x, z] of masts) {
-    const h = 3.81 - Math.abs(x) * 0.45,
-      w = 1.42
-    rod(boat, [x, 0.72, z], [x, h + 0.23, z], 0.047, 0x683818, 0.029)
-    const sail = group(boat, [x, h, z])
-    sail.rotation.y = -0.29
-    const l = Math.min(h - 1.55, 2.31)
-    slab(
-      sail,
-      [
-        [-w * 0.47, -l],
-        [w * 0.47, -l],
-        [w * 0.38, -0.14],
-        [-w * 0.32, 0],
-      ],
-      0.04,
-      0xd6c3a0,
-    )
-    for (let j = 0; j <= 6; j++) {
-      const f = j / 6
-      rod(
-        sail,
-        [-w * (0.32 + 0.15 * f), -l * f, 0.029],
-        [w * (0.38 + 0.09 * f), -l * f - 0.14 * (1 - f), 0.029],
-        0.019,
-        wood,
-      )
-    }
-    slab(
-      sail,
-      [
-        [0, 0.26],
-        [0.46, 0.16],
-        [0, 0.046],
-      ],
-      0.03,
-      0xc02e18,
-    )
-  }
-  const fleet = [ship, boat]
-  s.labels = [
-    label('郑和宝船 · 九桅复原示意', [-1.17, 4.72, -0.68], true),
-    label('圣玛利亚号 · 比例示意', [1.25, 1.69, 1.57]),
-  ]
-  const p = waves.geometry.attributes.position
-  s.update = (t) => {
-    for (let i = 0; i < p.count; i++)
-      p.setZ(i, 0.064 * Math.sin(p.getY(i) * 7 + t * 2 + p.getX(i)) + 0.031 * Math.cos(p.getX(i) * 4 - t))
-    p.needsUpdate = true
-    waves.geometry.computeVertexNormals()
-    fleet.forEach((ship, i) => {
-      ship.rotation.z = 0.019 * Math.sin(t + i)
-      ship.position.y = 0.039 * Math.sin(t * 2 + i)
-    })
-  }
-  return s
-}
+import { t } from '../i18n.js'
+import { exhibit, group, box, rod, roof, label } from './stage.js'
 
 function forbiddenCity() {
   const s = exhibit([3.25, 7.24, 9.89], [0, 0.46, 0]),
@@ -146,13 +53,13 @@ function forbiddenCity() {
     box(s.group, [d * 3.29, 0.33, -0.93], [0.21, 0.66, 6.42], red)
   }
   s.labels = [
-    label('午门', [0, 2.13, 3.32]),
-    label('金水桥', [-1.79, 0.67, 1.13]),
-    label('太和殿', [0, 2.96, -1.96], true),
+    label(t("午门", "Meridian Gate"), [0, 2.13, 3.32]),
+    label(t("金水桥", "Golden Water Bridges"), [-1.79, 0.67, 1.13]),
+    label(t("太和殿", "Hall of Supreme Harmony"), [0, 2.96, -1.96], true),
   ]
   return s
 }
 
 export async function buildExhibit(exhibitId, ctx) {
-  return { zhenghe_ship: ships, forbidden_city: forbiddenCity }[exhibitId](ctx)
+  return { forbidden_city: forbiddenCity }[exhibitId](ctx)
 }

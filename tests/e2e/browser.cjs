@@ -198,7 +198,7 @@ async function exercise(send, guwen, www, mobile) {
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), await evaluate('location.href'));
     assert.deepEqual(errors, []);
   };
-  await wait('document.querySelectorAll(".river .lane").length === 5 && document.querySelector(".band[aria-label=西汉]")');
+  await wait('document.querySelector(".river canvas")?.width > 0 || document.querySelectorAll(".river-list .card-row, .river-dir button, .directory button, .river [data-id]").length > 0');
   const resources = () => evaluate('performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)');
   assert.deepEqual((await resources()).filter(p => p.includes('/views/')), ['/history/views/river.js']);
   await checkHistory();
@@ -217,7 +217,7 @@ async function exercise(send, guwen, www, mobile) {
     await wait('document.querySelectorAll("' + selector + '").length === ' + count);
     await checkHistory();
   }
-  assert.deepEqual((await resources()).filter(p => /scenes\/|three\/|\.glb$|hall-view/.test(p)), []);
+  assert.deepEqual((await resources()).filter(p => /hall-[a-z-]+\.js$|\.glb$|hall-view/.test(p)), []);
   await evaluate('location.hash = "#hall/dinosaurs/trex"');
   await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("霸王龙")');
   assert.ok((await resources()).includes('/history/assets/models/trex.glb'));

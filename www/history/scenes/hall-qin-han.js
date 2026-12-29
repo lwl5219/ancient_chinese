@@ -1,99 +1,23 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import {
   exhibit,
   group,
-  place,
   box,
   ball,
   rod,
   drum,
   tube,
   label,
-  glass,
   glow,
   lit,
   loadGLB,
   instances,
+  displayScan,
 } from './stage.js'
 
-async function pit() {
-  const s = exhibit([3.25, 4.5, 9.61], [0, 0.79, 0])
-  const general = await loadGLB('./assets/models/terracotta_warrior.glb')
-  general.scale.setScalar(2.79)
-  place(s.group, general, [0, 0, 1.62])
-  box(s.group, [0, -0.24, 0], [7.1, 0.44, 5.7], 0xa47250)
-  for (const d of [-1, 1]) {
-    box(s.group, [3.37 * d, 0.33, 0], [0.42, 0.79, 5.7], 0xbb865b)
-    box(s.group, [1.09 * d, 0.16, 0], [0.26, 0.32, 5.7], 0xd5a975)
-  }
-  box(s.group, [0, 0.33, -2.76], [7, 0.71, 0.26], 0xb98559)
-  for (let i = 0; i < 15; i++)
-    box(s.group, [0, 0, i * 0.37 - 2.53], [6.55, 0.03, 0.345], i % 2 ? 0xdab894 : 0xe4bf98)
-  const ranks = []
-  for (const x of [-2.58, -1.68, 0, 1.68, 2.58])
-    for (let i = 0; i < 5; i++) {
-      if (x !== 0 || i <= 2) ranks.push([x, 0.01, i * 1.03 - 2.07])
-    }
-  /* Batch the ranks by Blender mesh. The general retains the original hierarchy. */
-  general.updateMatrixWorld(true)
-  const inverse = general.matrixWorld.clone().invert()
-  general.traverse((node) => {
-    if (!node.isMesh) return
-    const local = inverse.clone().multiply(node.matrixWorld)
-    const batch = new THREE.InstancedMesh(node.geometry, node.material, ranks.length)
-    ranks.forEach((pos, i) => {
-      const transform = new THREE.Matrix4().makeScale(1.49, 1.49, 1.49).setPosition(...pos)
-      batch.setMatrixAt(i, transform.multiply(local))
-    })
-    s.group.add(batch)
-  })
-  s.labels = [label('将军俑', [0, 3.14, 1.62], true), label('陶俑方阵', [-2.29, 1.95, -1.32])]
-  return s
-}
-
-async function wall() {
-  const s = exhibit([3.14, 5.14, 9.91], [0, 1.64, 0])
-  const wall = await loadGLB('./assets/models/great_wall.glb')
-  wall.scale.setScalar(7.5)
-  s.group.add(wall)
-  const scene = wall.children[0]
-  const tower = group(scene)
-  for (const part of [...scene.children]) {
-    if (/^(beacon|watchtower)/.test(part.name)) tower.add(part)
-  }
-  const first = tower.clone()
-  first.position.set(-2.23, -0.63, -0.4)
-  scene.add(first)
-  wall.updateMatrixWorld(true)
-  const fires = [first, tower].map((station) => {
-    const flame = station.getObjectByName('beacon').children.find((part) => part.material.name === 'ff7824e')
-    const bounds = new THREE.Box3().setFromObject(flame, true)
-    const fire = group(s.group, bounds.getCenter(new THREE.Vector3()))
-    fire.position.y = bounds.min.y
-    fire.attach(flame)
-    glow(fire, [0, 0.22, 0], 1.2, 0xff9027)
-    const smoke = Array.from({ length: 9 }, () => ball(fire, [0, 0, 0], 0.17, glass(0x545357, 0.62), 9))
-    fire.visible = false
-    return { fire, smoke }
-  })
-  let age = Infinity
-  s.easterEggHint = '点燃烽火'
-  s.onEasterEgg = () => {
-    age = 0
-    return '看！第二座烽火台收到信号了！'
-  }
-  s.update = (t, dt) => {
-    age += dt
-    fires.forEach(({ fire, smoke }, j) => {
-      fire.visible = age > j * 1.2 && age < 8 + j
-      smoke.forEach((p, i) => {
-        const f = (i / 9 + t * 0.69) % 1
-        p.position.set(0.54 * f, 0.36 + f * 1.25, 0.08 * Math.sin(i))
-        p.material.opacity = 0.62 * (1 - f)
-      })
-    })
-  }
-  return s
+async function guardian() {
+  return displayScan(await loadGLB('./assets/models/winged_monster.glb'), 1.1)
 }
 
 function silkRoad() {
@@ -129,7 +53,7 @@ function silkRoad() {
   stops.forEach(([x, y, z], i) => {
     drum(s.group, [x, y - 0.06, z], 0.16, 0.22, 0.19, 0x478448)
     ball(s.group, [x, y + 0.03, z], 0.095, lit(0xff8725))
-    s.labels.push(label(['长安', '河西走廊', '敦煌', '撒马尔罕', '罗马'][i], [x, y + 0.46, z], i === 2))
+    s.labels.push(label([t("长安", "Chang’an"), t("河西走廊", "Hexi Corridor"), t("敦煌", "Dunhuang"), t("撒马尔罕", "Samarkand"), t("罗马", "Rome")][i], [x, y + 0.46, z], i === 2))
   })
   const caravan = group(s.group)
   glow(caravan, [0, 0.24, 0], 1.05, 0xffb51b)
@@ -151,5 +75,5 @@ function silkRoad() {
   return s
 }
 export async function buildExhibit(exhibitId, ctx) {
-  return { terracotta: pit, great_wall: wall, silk_road: silkRoad }[exhibitId](ctx)
+  return { winged_beast: guardian, silk_road: silkRoad }[exhibitId](ctx)
 }

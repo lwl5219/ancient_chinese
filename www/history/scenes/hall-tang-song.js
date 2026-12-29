@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import {
   exhibit,
@@ -93,11 +94,11 @@ function zhaozhou() {
   })
   flood.visible = false
   let age = Infinity
-  s.labels = [label('敞肩小拱 · 两边各两个', [-2.17, 1.96, 0], true), label('主拱', [0, 0.66, 0.66])]
-  s.easterEggHint = '让洪水穿过四个小拱'
+  s.labels = [label(t("敞肩小拱 · 两边各两个", "Two small arches per side"), [-2.17, 1.96, 0], true), label(t("主拱", "Main arch"), [0, 0.66, 0.66])]
+  s.easterEggHint = t("让洪水穿过四个小拱", "Send water through the little arches")
   s.onEasterEgg = () => {
     age = 0
-    return '四个小拱一起排水，帮大桥减轻压力！'
+    return t("四个小拱一起排水，帮大桥减轻压力！", "Four little arches let water through and ease the pressure!")
   }
   s.update = (t, dt) => {
     age += dt
@@ -144,11 +145,11 @@ function changan() {
     const x = 1.535 * d
     box(s.group, [x, 0.27, 0.61], [1.05, 0.24, 1.07], 0xb2522d)
     roof(s.group, [x, 0.4, 0.61], 1.2, 1.2, 0.25, 0xca9239)
-    s.labels.push(label(d < 0 ? '西市' : '东市', [x, 0.91, 0.61]))
+    s.labels.push(label(d < 0 ? t("西市", "West Market") : t("东市", "East Market"), [x, 0.91, 0.61]))
   }
   for (const [x, z, w, name] of [
-    [0, -2.54, 2.48, '宫城 · 皇城'],
-    [2.19, -2.83, 1.55, '大明宫'],
+    [0, -2.54, 2.48, t("宫城 · 皇城", "Palace and Imperial City")],
+    [2.19, -2.83, 1.55, t("大明宫", "Daming Palace")],
   ]) {
     box(s.group, [x, 0.27, z], [w, 0.54, 0.95], 0xad3d27)
     roof(s.group, [x, 0.55, z], w + 0.23, 1.2, 0.44, 0xdb9a2a)
@@ -159,7 +160,7 @@ function changan() {
     box(s.group, [1.32, 0.33 + i * 0.19, 2.36], [w, 0.19, w], 0xe5c493)
     box(s.group, [1.32, 0.43 + i * 0.19, 2.36], [w + 0.09, 0.048, w + 0.09], 0x956240)
   }
-  s.labels.push(label('大雁塔', [1.32, 1.97, 2.36]), label('朱雀大街', [0, 0.12, 2.43], true))
+  s.labels.push(label(t("大雁塔", "Giant Wild Goose Pagoda"), [1.32, 1.97, 2.36]), label(t("朱雀大街", "Zhuque Avenue"), [0, 0.12, 2.43], true))
   return s
 }
 
@@ -177,7 +178,7 @@ function inventions() {
   for (const d of [-1, 1]) box(screen, [0, 0, d * 0.49], [1.34, 0.08, 0.09], 0x8f552c)
   const tray = group(table, [1.17, 0.39, -1.18])
   box(tray, [0, 0.07, 0], [1.76, 0.14, 1.36], 0x73432a)
-  Array.from('日月星辰天地山水风雨春秋').forEach((ch, i) => {
+  Array.from(t("日月星辰天地山水风雨春秋", "SUNMOONSTARS")).forEach((ch, i) => {
     const tile = group(tray, [((i % 4) - 1.5) * 0.4, 0.22, (Math.floor(i / 4) - 1) * 0.41])
     box(tile, [0, 0, 0], [0.36, 0.26, 0.37], 0xc3794e)
     const map = texture((c) => {
@@ -213,14 +214,14 @@ function inventions() {
   )
   let age = Infinity
   s.labels = [
-    label('造纸', [0, 1.47, 0], false, vat),
-    label('活字', [0, 0.95, 0], false, tray),
-    label('司南', [0, 0.52, 0.87], true, compass),
-    label('火药', [0, 0.24, 0.92], false, rocket),
+    label(t("造纸", "Papermaking"), [0, 1.47, 0], false, vat),
+    label(t("活字", "Movable type"), [0, 0.95, 0], false, tray),
+    label(t("司南", "Compass"), [0, 0.52, 0.87], true, compass),
+    label(t("火药", "Gunpowder"), [0, 0.24, 0.92], false, rocket),
   ]
   s.onEasterEgg = () => {
     age = 0
-    return '司南转起来，小烟花开花啦！'
+    return t("司南转起来，小烟花开花啦！", "The compass spins and a firework blooms!")
   }
   s.update = (t, dt) => {
     table.rotation.y = 0.13 * t
@@ -291,7 +292,7 @@ function rainbowBridge() {
     box(boat, [0, 0.72, 0], [0.61, 0.76, 0.045], 0xffe6b4).rotation.y = 0.37
     return boat
   })
-  s.labels = [label('虹桥 · 无水中桥墩', [0, 2.56, 0], true), label('汴河', [-1, 0.07, 2.21])]
+  s.labels = [label(t("虹桥 · 无水中桥墩", "Rainbow Bridge · No river piers"), [0, 2.56, 0], true), label(t("汴河", "Bian River"), [-1, 0.07, 2.21])]
   s.update = (t) =>
     boats.forEach((b, i) => {
       b.position.z = (i ? 1 : -1) * 1.84 * Math.sin(t * 0.48)

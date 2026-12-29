@@ -1,3 +1,4 @@
+import { englishText } from '../i18n.js'
 import { CHINA_DYNASTIES } from './dynasties.js'
 import { WORLD_ERAS } from './world-eras.js'
 import { COSMOS_LIFE_ENTRIES } from './entries-cosmos-life.js'
@@ -8,7 +9,7 @@ import { HALLS } from './halls.js'
 
 export { CHINA_DYNASTIES, WORLD_ERAS, COSMOS_LIFE_ENTRIES, CHINA_ENTRIES, WORLD_MODERN_ENTRIES }
 export { TRACKS, TURNING_POINTS, HALLS }
-export { DISCIPLINES, DISCIPLINE_MAP } from '../../shared/disciplines.js'
+export { DISCIPLINES, DISCIPLINE_MAP } from './disciplines.js'
 export { DINOSAUR_SPECS, SIZE_REFS, MIGRATION_SITES } from './entries-cosmos-life.js'
 export { WHICH_FIRST_PAIRS, SORT_CHALLENGES, QUIZ_QUESTIONS } from './games.js'
 
@@ -48,10 +49,17 @@ export function getContemporaries(yearsAgo, excludeId) {
 
 // 英文忽略大小写和重音，中英文都忽略标点、全半角和空格。
 const normalize = value => value.normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
-const searchIndex = [...ALL_CARDS, ...ALL_ERAS].map(row => ({
-  row, name: normalize(row.name), aliases: row.aliases.map(normalize),
-  summary: normalize(row.oneLiner ?? row.whoSummary), years: normalize(row.years),
-}))
+function indexText(fields) {
+  const text = [fields.hook, fields.oneLiner, fields.whoSummary, fields.kidStory, fields.parentDetail,
+    fields.parentNote, fields.statusNote, fields.founder, fields.capitals, fields.ending, fields.region,
+    ...(fields.bullets ?? []), ...(fields.highlights ?? []).flatMap(h => [h.title, h.kid, h.parent])]
+  return {
+    name: normalize(fields.name), years: normalize(fields.years),
+    aliases: (fields.aliases ?? []).map(normalize),
+    summary: text.filter(Boolean).map(normalize).join(' '),
+  }
+}
+const searchIndex = [...ALL_CARDS, ...ALL_ERAS].map(row => ({ row, ...indexText(row) }))
 
 // 可省掉少数字（如“秦俑”），不把相隔很远的零散字母拼成另一个人名。
 function closeMatch(term, field) {
@@ -68,7 +76,15 @@ function closeMatch(term, field) {
   return false
 }
 
+// Build the second index on the first search after the lazy import.
+function englishIndex(entry) {
+  const fields = englishText(entry.row)
+  if (!fields) return
+  return entry.en ??= indexText(fields)
+}
+
 function rank(entry, term) {
+  if (!entry) return 0
   const { name, aliases, summary, years } = entry
   if (name === term) return 100
   if (aliases.includes(term)) return name.startsWith(term) ? 96 : 95
@@ -85,11 +101,11 @@ function rank(entry, term) {
 export function searchTimeline(query) {
   const term = normalize(String(query ?? ''))
   if (!term) return []
-  const matches = searchIndex.map(entry => ({ row: entry.row, score: rank(entry, term) }))
+  const matches = searchIndex.map(entry => ({ row: entry.row, score: Math.max(rank(entry, term), rank(englishIndex(entry), term)) }))
     .filter(hit => hit.score > 0)
   if (!matches.length) {
-    return searchIndex.filter(({ name, aliases }) =>
-      closeMatch(term, name) || aliases.some(alias => closeMatch(term, alias))
+    return searchIndex.filter(({ name, aliases, en }) =>
+      closeMatch(term, name) || (en && closeMatch(term, en.name)) || aliases.some(alias => closeMatch(term, alias))
     ).map(entry => entry.row)
   }
   return matches

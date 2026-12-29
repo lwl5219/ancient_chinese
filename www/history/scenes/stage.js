@@ -4,7 +4,8 @@ import { GLTFLoader } from '/shared/three/addons/loaders/GLTFLoader.js'
 
 export const SPACE = 0x0e1628,
   OCEAN = 0x123244,
-  IVORY = 0xeee6d8
+  GALLERY = 0x151a24,
+  IVORY = GALLERY
 export const TAU = Math.PI * 2
 export const vec = (p) => (p.isVector3 ? p.clone() : new THREE.Vector3(...p))
 export const label = (text, pos, accent = false, anchor) => ({ text, pos, accent, anchor })
@@ -117,20 +118,38 @@ export function instances(parent, geometry, color, count, transform) {
   return batch
 }
 
-export function makeMuseumPedestal(radius, height, color = 0xe1cbae) {
+export function makeMuseumPedestal(radius, height, color = 0x202937) {
   const base = group()
-  drum(base, [0, height * 0.46, 0], radius * 0.97, radius, height * 0.92, color, 80)
-  drum(base, [0, height * 0.95, 0], radius * 0.98, radius * 0.99, height * 0.1, 0xfbf0d8, 80)
+  drum(base, [0, height * 0.46, 0], radius * 0.97, radius, height * 0.92, 0x29313e, 80)
+  drum(base, [0, height * 0.95, 0], radius * 0.98, radius * 0.99, height * 0.1, color, 80)
   ring(
     base,
     [0, height * 0.8, 0],
     radius * 0.98,
     height * 0.048,
-    finish(0xdfa84c, { metalness: 0.46, roughness: 0.32 }),
+    finish(0xdfa84c, { metalness: 0.86, roughness: 0.39 }),
   )
+  base.children.forEach((part) => {
+    part.receiveShadow = true
+  })
   return base
 }
 
+// The scan origin is the center of its footprint at the lowest vertex.
+export function displayScan(model, elevation = 2.9, azimuth = 0.32) {
+  model.scale.setScalar(4)
+  const size = new THREE.Box3().setFromObject(model, true).getSize(new THREE.Vector3())
+  const radius = Math.hypot(size.x, size.z) * 0.54
+  const center = 0.25 + size.y / 2
+  const distance = Math.max(7.8, 3.15 * radius)
+  const s = exhibit([distance * Math.sin(azimuth), center + elevation, distance * Math.cos(azimuth)], [0, center, 0])
+  s.group.add(makeMuseumPedestal(radius, 0.25))
+  place(s.group, model, [0, 0.25, 0])
+  return s
+}
+
+// Lazy hall modules share a single active museum renderer.
+let maxAnisotropy = 1
 const models = new Map()
 export async function loadGLB(url) {
   const key = new URL(url, new URL('../', import.meta.url)).href
@@ -144,10 +163,11 @@ export async function loadGLB(url) {
           const center = bounds.getCenter(new THREE.Vector3())
           center.y = bounds.min.y
           const scale = 1 / Math.max(...bounds.getSize(new THREE.Vector3()).toArray())
-          scene.position.copy(center).multiplyScalar(-scale)
-          scene.scale.setScalar(scale)
           const root = group()
-          root.add(scene)
+          const normalized = group(root)
+          normalized.position.copy(center).multiplyScalar(-scale)
+          normalized.scale.setScalar(scale)
+          normalized.add(scene)
           return root
         })
         .catch((error) => {
@@ -156,15 +176,29 @@ export async function loadGLB(url) {
         }),
     )
   }
-  // The six static Blender assets have untextured materials. Each exhibit owns
-  // its GPU resources, so a disposed exhibit cannot invalidate another clone.
+  // Exhibit animations mutate geometry and materials independently.
   const copy = (await models.get(key)).clone(true)
   const materials = new Map()
+  const textures = new Map()
+  function cloneMaterial(source) {
+    if (materials.has(source)) return materials.get(source)
+    const mat = source.clone()
+    for (const [slot, map] of Object.entries(mat)) {
+      if (!map?.isTexture) continue
+      if (!textures.has(map)) textures.set(map, map.clone())
+      mat[slot] = textures.get(map)
+      mat[slot].anisotropy = maxAnisotropy
+    }
+    materials.set(source, mat)
+    return mat
+  }
   copy.traverse((node) => {
     if (!node.isMesh) return
     node.geometry = node.geometry.clone()
-    if (!materials.has(node.material)) materials.set(node.material, node.material.clone())
-    node.material = materials.get(node.material)
+    node.castShadow = node.receiveShadow = true
+    node.material = Array.isArray(node.material)
+      ? node.material.map(cloneMaterial)
+      : cloneMaterial(node.material)
   })
   return copy
 }
@@ -195,7 +229,7 @@ export function playGentleChime(freq = 660) {
   }
 }
 
-function release(item) {
+export function release(item) {
   if (!item) return
   item.dispose?.()
   item.group.removeFromParent()
@@ -227,9 +261,9 @@ function createLabels(layer, labels = []) {
         font: 'bold 12px/1.45 system-ui,sans-serif',
         padding: '4px 9px',
         borderRadius: '12px',
-        background: info.accent ? '#ffd080' : '#fffaf0ee',
-        color: '#392d24',
-        boxShadow: '0 1px 5px #291b1226',
+        background: info.accent ? '#ffd080' : '#fffaf0f2',
+        color: '#241d19',
+        boxShadow: '0 2px 8px #070a1255',
         visibility: 'hidden',
       })
       return { info, el }
@@ -273,6 +307,26 @@ function createLabels(layer, labels = []) {
   }
 }
 
+function galleryEnvironment(renderer) {
+  const room = new THREE.Scene()
+  room.background = new THREE.Color(0x454959)
+  const panel = (pos, size, color, power) =>
+    box(room, pos, size, lit(new THREE.Color(color).multiplyScalar(power)))
+  for (const side of [-1, 1]) {
+    panel([side * 3, 7, 0], [4, 0.1, 10], 0xffe6bf, 5)
+    panel([side * 9, 2, 2], [0.1, 5, 6], 0xbfdcff, 2)
+  }
+  panel([0, 3, -8], [10, 1, 0.1], 0xffdfb0, 3)
+  panel([0, -4, 0], [24, 0.1, 24], 0x413834, 1)
+  const generator = new THREE.PMREMGenerator(renderer)
+  try {
+    return generator.fromScene(room, 0.03)
+  } finally {
+    generator.dispose()
+    release({ group: room })
+  }
+}
+
 export function createMuseumStage({ canvas, labelLayer, onProgress }) {
   const empty = { hasEasterEgg: false }
   const noop = () => {}
@@ -299,19 +353,47 @@ export function createMuseumStage({ canvas, labelLayer, onProgress }) {
       isWebGLAvailable: () => false,
     }
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.18
+  renderer.toneMappingExposure = 1.15
   renderer.outputColorSpace = THREE.SRGBColorSpace
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(IVORY)
-  scene.add(new THREE.HemisphereLight(0xfff9f0, 0x8d8274, 1.35))
-  const key = place(scene, new THREE.DirectionalLight(0xfff6e8, 1.65), [5, 8, 6])
+  const environment = galleryEnvironment(renderer)
+  scene.environment = environment.texture
+  scene.environmentIntensity = 0.85
+  maxAnisotropy = renderer.capabilities.getMaxAnisotropy()
+  scene.add(new THREE.HemisphereLight(0xfff9f0, 0x706252, 0.62))
+  const key = place(scene, new THREE.DirectionalLight(0xffe6c5, 2.25), [9, 14, 10])
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
-  key.shadow.mapSize.set(1024, 1024)
-  key.shadow.bias = -0.00045
-  key.shadow.normalBias = 0.019
-  place(scene, new THREE.DirectionalLight(0xcfe0ff, 0.75), [-6, 3, 4])
-  place(scene, new THREE.DirectionalLight(0xffe1b8, 0.65), [1, 5, -6])
+  key.castShadow = true
+  Object.assign(key.shadow.camera, { left: -12, right: 12, top: 12, bottom: -12, near: 1, far: 40 })
+  key.shadow.camera.updateProjectionMatrix()
+  key.shadow.mapSize.set(2048, 2048)
+  key.shadow.radius = 4
+  key.shadow.bias = -0.00025
+  key.shadow.normalBias = 0.012
+  place(scene, new THREE.DirectionalLight(0xbad6ff, 1.5), [-6, 4, -5])
+  const spot = place(scene, new THREE.SpotLight(0xffebca, 150, 22, 0.83, 0.65), [-2, 10, 3])
+  spot.shadow.mapSize.set(2048, 2048)
+  spot.shadow.bias = -0.0002
+  spot.shadow.normalBias = 0.006
+  const shadow = mesh(
+    scene,
+    new THREE.PlaneGeometry(2, 2),
+    lit(0x000000, {
+      transparent: true,
+      depthWrite: false,
+      map: texture((c) => {
+        const fade = c.createRadialGradient(64, 64, 0, 64, 64, 64)
+        fade.addColorStop(0, '#ffffffba')
+        fade.addColorStop(1, '#ffffff00')
+        c.fillStyle = fade
+        c.fillRect(0, 0, 128, 128)
+      }, 128),
+    }),
+  )
+  shadow.rotation.x = -Math.PI / 2
+  shadow.position.y = -0.015
   const camera = new THREE.PerspectiveCamera(40, 1, 0.02, 300)
   camera.position.set(0, 2, 8)
   const controls = new OrbitControls(camera, canvas)
@@ -412,25 +494,20 @@ export function createMuseumStage({ canvas, labelLayer, onProgress }) {
     release(current)
     current = item
     elapsed = 0
-    // Keep the key light's direction fixed when moving from tabletop models to
-    // the full-size dinosaur lineup. Only solid objects cast shadows.
-    key.castShadow = item.bg !== SPACE
-    if (key.castShadow) {
-      const extent = Math.max(5.6, vec(item.cameraPos).distanceTo(vec(item.target)) * 0.57)
-      key.position.set(5, 8, 6).setLength(extent * 2)
-      Object.assign(key.shadow.camera, {
-        left: -extent,
-        right: extent,
-        top: extent,
-        bottom: -extent,
-        far: extent * 4,
-      })
-      key.shadow.camera.updateProjectionMatrix()
-      item.group.traverse((node) => {
-        if (!node.isMesh || node.material.isMeshBasicMaterial || node.material.transparent) return
+    spot.visible = shadow.visible = (item.bg ?? IVORY) === GALLERY
+    shadow.scale.setScalar(vec(item.cameraPos).distanceTo(vec(item.target)) * 0.52)
+    spot.castShadow = spot.visible
+    key.intensity = spot.visible ? 1.4 : 2.25
+    key.castShadow = !spot.visible && item.bg !== SPACE
+    item.group.traverse((node) => {
+      if (!node.isMesh) return
+      for (const mat of [].concat(node.material)) {
+        // Bundled Three r160 reads environment intensity from the material.
+        if (mat.isMeshStandardMaterial) mat.envMapIntensity = scene.environmentIntensity
+        if (mat.isMeshBasicMaterial || mat.transparent) continue
         node.castShadow = node.receiveShadow = true
-      })
-    }
+      }
+    })
     scene.add(item.group)
     scene.background.set(item.bg ?? IVORY)
     project = createLabels(labelLayer, item.labels)
@@ -456,6 +533,9 @@ export function createMuseumStage({ canvas, labelLayer, onProgress }) {
     release(current)
     current = null
     labelLayer?.replaceChildren()
+    release({ group: shadow })
+    environment.dispose()
+    spot.shadow.dispose()
     key.shadow.dispose()
     renderer.dispose()
   }
