@@ -253,10 +253,13 @@ async function exercise(send, guwen, www, mobile) {
     await wait('document.querySelectorAll("' + selector + '").length === ' + count);
     await checkHistory();
   }
-  assert.deepEqual((await resources()).filter(p => /hall-[a-z-]+\.js$|\.glb$|hall-view/.test(p)), []);
+  assert.deepEqual((await resources()).filter(p => /hall-[a-z-]+\.js$|\.glb$|hall-view|meshopt_decoder/.test(p)), []);
   await evaluate('location.hash = "#hall/dinosaurs/trex"');
   await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("霸王龙")');
   assert.ok((await resources()).includes('/history/assets/models/trex.glb'));
+  await evaluate('location.hash = "#hall/dinosaurs/stegosaurus"');
+  await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("剑龙")');
+  assert.ok((await resources()).includes('/history/assets/models/stegosaurus.glb'));
   await wait('document.querySelector("#hall-frame canvas").getContext("webgl2")?.drawingBufferWidth > 0');
   await checkHistory();
 

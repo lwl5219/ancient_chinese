@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; script-src 'self' 'sha256-UlhC4R/EGW/Qgy9qJzKUhQ4pmF68aJidKuln03S/dyc=' 'sha256-5sWv8SAY4Y4i5vaLYPGSh7AaK3YbLmBNsb3VOCJU0Lg='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; script-src 'self' 'sha256-UlhC4R/EGW/Qgy9qJzKUhQ4pmF68aJidKuln03S/dyc=' 'sha256-5sWv8SAY4Y4i5vaLYPGSh7AaK3YbLmBNsb3VOCJU0Lg=' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" />
     <title>Lucca 时间长河 · 从宇宙大爆炸到今天</title>
     <meta name="description" content="从宇宙诞生到今天，沿六个时代发现同时代的世界，走进十二座 3D 展厅。" />
     <link rel="icon" href="/favicon.ico" />
@@ -123,6 +123,23 @@
         <p>史密森学会开放的十一件扫描模型，包括化石骨架、礼器、雕刻、印刷机、电动机、飞机与阿波罗11号指令舱。</p>
         <h3>NASA 3D Resources · Public Domain</h3>
         <p>土星五号运载火箭模型 · 美国政府公共领域作品。</p>
+        <h3 id="sketchfab-title">Sketchfab 模型</h3>
+        <p>CC BY 4.0 · freyjona, artfletch, DroneScan China, ianicolo, Nick G. Gizelis, eyesCloud3D, Virtual Museums of Małopolska, Artec 3D, Harvard Art Museums, Ingmar Franz, Fitzwilliam Museum</p>
+        <p>CC0 · Cleveland Museum of Art（商代青铜鼎）</p>
+        <ul id="sketchfab-credits">
+          <li><a href="https://sketchfab.com/3d-models/ca4082fc248641daa1c2b039e18ab8a3" target="_blank" rel="noopener">Terracotta Archer</a> — by freyjona — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7" target="_blank" rel="noopener">Bronze Bo Bell</a> — by artfletch — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/af15e7980f9b4f718094fc2e16205d89" target="_blank" rel="noopener">1962.281 Tripod (Ding)</a> — by Cleveland Museum of Art — <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/405928f2624742d18408896d26fc0d28" target="_blank" rel="noopener">14th century Great Wall</a> — by DroneScan China — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/4a251113722f4d969b6cf2ca5f35c502" target="_blank" rel="noopener">The Great Pyramid of Giza</a> — by ianicolo — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/d5cc54ccd57a4bdeb3c164a96c677b59" target="_blank" rel="noopener">Parthenon - Acropolis, Athens Greece</a> — by Nick G. Gizelis — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/4577eb4b21ac48ecba43e7944b4e1baf" target="_blank" rel="noopener">Rome's Colosseum</a> — by eyesCloud3D — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/36e57c231b6546b7bdd19bf4dba8063d" target="_blank" rel="noopener">Model of the Watt Steam Engine with animation</a> — by Virtual Museums of Małopolska — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/dc6e1c748484449587b81426d41da6cb" target="_blank" rel="noopener">Stegosaurus Skeleton</a> — by Artec 3D — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/495e835bbb214120958dbcd730f48fb5" target="_blank" rel="noopener">Kylix (drinking cup): Eye Cup</a> — by Harvard Art Museums — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/c6265f2f00df486385e557c290ee60c2" target="_blank" rel="noopener">The Sumerian King List</a> — by Ingmar Franz — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+          <li><a href="https://sketchfab.com/3d-models/37128a12fc4d4c5e842a872f4085664d" target="_blank" rel="noopener">Shabti of Ramose</a> — by Fitzwilliam Museum — <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></li>
+        </ul>
         <h3>Blender 4.5 LTS</h3>
         <p>本馆使用 Blender 优化扫描模型与火箭模型。</p>
         <a href="./assets/CREDITS.md" download>下载完整来源清单 ↓</a>

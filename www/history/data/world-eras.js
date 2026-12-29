@@ -45,7 +45,7 @@ export const WORLD_ERAS = [
     ],
     disciplines: ['geography', 'engineering', 'art'],
     hallId: 'hall_egypt',
-    exhibitId: 'ziggurat',
+    exhibitId: 'giza_pyramid',
   },
   {
     id: 'india',
@@ -166,7 +166,7 @@ export const WORLD_ERAS = [
     ],
     disciplines: ['philosophy', 'art', 'math'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'greek_kylix',
+    exhibitId: 'parthenon',
   },
   {
     id: 'rome',
@@ -190,7 +190,7 @@ export const WORLD_ERAS = [
     ],
     disciplines: ['history', 'engineering', 'language'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'caesar_rome',
+    exhibitId: 'colosseum',
   },
   {
     id: 'medieval',
@@ -286,7 +286,7 @@ export const WORLD_ERAS = [
     ],
     disciplines: ['engineering', 'economics', 'physics'],
     hallId: 'hall_modern',
-    exhibitId: 'davenport_motor',
+    exhibitId: 'steam_engine',
   },
   {
     id: 'modern',

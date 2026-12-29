@@ -1,6 +1,6 @@
 import { t } from '../i18n.js'
 import * as THREE from 'three'
-import { exhibit, group, drum, box, rod, label, instances } from './stage.js'
+import { exhibit, group, drum, box, rod, label, instances, displayScan, loadGLB } from './stage.js'
 
 function ziggurat() {
   const s = exhibit([4, 4.52, 9.34], [0, 1, 0])
@@ -56,5 +56,8 @@ function ziggurat() {
   return s
 }
 export async function buildExhibit(exhibitId, ctx) {
+  if (exhibitId === 'giza_pyramid') return displayScan(await loadGLB('./assets/models/giza_pyramid.glb'), 4.6, 0.62)
+  if (exhibitId === 'king_list') return displayScan(await loadGLB('./assets/models/king_list.glb'), 1.1, 0.48)
+  if (exhibitId === 'shabti') return displayScan(await loadGLB('./assets/models/shabti.glb'), 1.0, 0.2)
   return { ziggurat }[exhibitId](ctx)
 }

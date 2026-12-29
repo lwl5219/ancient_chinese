@@ -1312,6 +1312,14 @@ export const exhibits = {
     kidLine: "Turn the skull until you see all three.",
     parentDetail: "Horn shape changed as animals grew."
   },
+  stegosaurus: {
+    name: "Stegosaurus Skeleton",
+    years: "About 150 million years ago, Late Jurassic",
+    hook: "Do the plates run all the way to the tip of the tail?",
+    answer: "Near the tip, sharp spikes take the place of broad plates.",
+    kidLine: "Start at the little head and follow the backbone to the tail.",
+    parentDetail: "This scan shows a skeleton at the Denver Museum of Nature & Science. Stegosaurus lived in the Late Jurassic and may have used its tail spikes for defense."
+  },
   dino_china: {
     name: "Dinosaurs of China",
     years: "About 200–125 million years ago",
@@ -1377,6 +1385,14 @@ export const exhibits = {
     kidLine: "Trace one branching crack.",
     parentDetail: "Heating prepared bones produced cracks used in divination."
   },
+  tripod_ding: {
+    name: "Shang Bronze Tripod Ding",
+    years: "Shang dynasty",
+    hook: "How many legs support this round vessel?",
+    answer: "Three legs spread out under its round belly.",
+    kidLine: "Look underneath. What shape do the feet make together?",
+    parentDetail: "This Shang ding belongs to the Cleveland Museum of Art (1962.281). Compare its three legs with the four legs of the rectangular Houmuwu Ding on the river."
+  },
   bronze_ding: {
     name: "Shang Ritual Bronze Fangyi",
     years: "Shang dynasty",
@@ -1384,6 +1400,22 @@ export const exhibits = {
     answer: "Two eyes form a symmetrical animal mask called a taotie.",
     kidLine: "Find one eye, then look across for its twin.",
     parentDetail: "This ritual wine vessel has masks on its sides. The Houmuwu Ding is another masterpiece of bronze casting from the same period."
+  },
+  bo_bell: {
+    name: "Bronze Bo Bell",
+    years: "Eastern Zhou dynasty",
+    hook: "What is perched on top of the bell?",
+    answer: "A little animal crowns the bell.",
+    kidLine: "Look up from the rim and trace the animal’s head and back.",
+    parentDetail: "This Eastern Zhou bell is in the British Museum. Musicians struck the outside of a bo bell with a mallet, making the bronze vibrate and ring."
+  },
+  terracotta_archer: {
+    name: "Kneeling Terracotta Archer",
+    years: "Late 3rd century BCE",
+    hook: "Are the archer’s knees at the same height?",
+    answer: "One knee rests on the ground while the other is raised.",
+    kidLine: "Turn to the side. Which foot rests flat on the ground?",
+    parentDetail: "Kneeling archers from the pits at the First Emperor’s tomb are posed to hold crossbows. The sculptors even modeled the individual plates of their armor in clay."
   },
   winged_beast: {
     name: "Carved Winged Guardian Beast",
@@ -1400,6 +1432,14 @@ export const exhibits = {
     answer: "People and camels needed water at oases.",
     kidLine: "Choose the next safe stop.",
     parentDetail: "The routes formed a shifting network across Eurasia."
+  },
+  great_wall_scan: {
+    name: "Great Wall Watchtower and Wall",
+    years: "Ming dynasty, from the 14th century",
+    hook: "Where could a guard get a higher view?",
+    answer: "The watchtower rises above the wall so guards could see farther.",
+    kidLine: "Follow the ridge to the tower. Where does the wall meet it?",
+    parentDetail: "This drone scan shows a surviving Ming section in Hebei. States built long walls during the Warring States period. The Qin joined and extended some of them, and later dynasties rebuilt stretches of wall."
   },
   zhaozhou_bridge: {
     name: "Zhaozhou Bridge",
@@ -1441,6 +1481,14 @@ export const exhibits = {
     kidLine: "Count the gates along the middle path.",
     parentDetail: "The model simplifies the central axis and ceremonial halls."
   },
+  giza_pyramid: {
+    name: "Great Pyramid of Giza",
+    years: "Around the 26th century BCE",
+    hook: "Does the Great Pyramid have little neighbors?",
+    answer: "Several smaller pyramids stand nearby.",
+    kidLine: "Look down from above and follow the edges of the base.",
+    parentDetail: "The Great Pyramid at Giza was built as a tomb for Pharaoh Khufu. The model includes the surrounding terrain so you can see where the smaller pyramids stand."
+  },
   ziggurat: {
     name: "Ziggurat of Ur",
     years: "c. 2100 BCE",
@@ -1449,6 +1497,22 @@ export const exhibits = {
     kidLine: "Follow a staircase to its landing.",
     parentDetail: "Upper levels are hypothetical reconstructions."
   },
+  king_list: {
+    name: "Sumerian King List Prism",
+    years: "Around 1800 BCE",
+    hook: "Where can you look for more writing after reading one side?",
+    answer: "Turn the prism. Writing covers all four sides.",
+    kidLine: "Spot the tiny wedge-shaped marks, then look around the back.",
+    parentDetail: "This clay prism at the Ashmolean Museum lists rulers and the lengths of their reigns in cuneiform. It mixes legendary reigns of extraordinary length with rulers known from historical records."
+  },
+  shabti: {
+    name: "Shabti of Ramose",
+    years: "New Kingdom, around 1300 BCE",
+    hook: "What job did people hope this little helper would do?",
+    answer: "They hoped it would work for the person buried in the tomb in the afterlife.",
+    kidLine: "Look from head to toe for traces of paint on the wood.",
+    parentDetail: "This painted wooden figure from Egypt’s New Kingdom belongs to the Fitzwilliam Museum. Egyptians placed shabtis in tombs so that when someone like Ramose was called to work in the afterlife, a figure could answer for him."
+  },
   greek_kylix: {
     name: "Ancient Greek Kylix",
     years: "c. 800 BCE",
@@ -1456,6 +1520,30 @@ export const exhibits = {
     answer: "A handle sticks out on each side.",
     kidLine: "Look down into the bowl and pretend to lift it.",
     parentDetail: "The broad bowl and paired handles of this Greek drinking cup made it easy to pass between people."
+  },
+  eye_cup: {
+    name: "Greek Eye Cup",
+    years: "Around 530 BCE",
+    hook: "Whose eyes would a friend see as you took a sip?",
+    answer: "Big painted eyes on the outside make the raised cup look like a mask.",
+    kidLine: "Find the two handles and look at the space between them.",
+    parentDetail: "This Attic black-figure cup at Harvard Art Museums dates to around 530 BCE. It is over two centuries younger than the Geometric drinking cup in this hall."
+  },
+  parthenon: {
+    name: "Parthenon",
+    years: "447–432 BCE",
+    hook: "Where is the great rock beneath the temple?",
+    answer: "The temple stands on top of the rocky hill of the Acropolis in Athens.",
+    kidLine: "Follow the rock face upward until you find a row of columns.",
+    parentDetail: "In the 5th century BCE, Pericles championed a building program on the Acropolis. The Parthenon was dedicated to Athena."
+  },
+  colosseum: {
+    name: "Colosseum",
+    years: "70–80 CE",
+    hook: "From above, does the arena look round or oval?",
+    answer: "The stands form a long oval.",
+    kidLine: "Circle the outer wall and follow the rows of arches.",
+    parentDetail: "Built under the Flavian dynasty, Rome’s Colosseum opened in 80 CE. Arches supported the stands, and passages and stairs led spectators to different seating areas."
   },
   roman_bust: {
     name: "Palmyra Roman Relief Bust",
@@ -1496,6 +1584,14 @@ export const exhibits = {
     answer: "A flat plate presses paper evenly against inked type.",
     kidLine: "Find the bed for the paper and the plate above it.",
     parentDetail: "Gutenberg’s screw press brought a flat plate down onto type. The Smithsonian’s iron Albion hand press uses a lever to apply that pressure."
+  },
+  steam_engine: {
+    name: "Watt Steam Engine Model",
+    years: "Teaching model, 1835",
+    hook: "Which rod connects to the big wheel?",
+    answer: "A connecting rod turns back-and-forth motion into the spin of the wheel.",
+    kidLine: "Start at the center of the wheel and look for the point where the rod joins it.",
+    parentDetail: "This teaching model at the Jagiellonian University Museum in Poland was made in 1835 to show how the parts work together. Watt made his improvements to the steam engine earlier, in the 18th century."
   },
   davenport_motor: {
     name: "1837 Davenport Electric Motor",
@@ -2348,5 +2444,7 @@ export const sites = {
 export const credits = [
   "Eleven Smithsonian scans include fossil skeletons, ritual objects, sculpture, a printing press, a motor, an airplane and the Apollo 11 command module.",
   "Saturn V rocket model, a US government work in the public domain.",
+  "CC BY 4.0 · freyjona, artfletch, DroneScan China, ianicolo, Nick G. Gizelis, eyesCloud3D, Virtual Museums of Małopolska, Artec 3D, Harvard Art Museums, Ingmar Franz, Fitzwilliam Museum",
+  "CC0 · Cleveland Museum of Art (Shang Bronze Tripod Ding)",
   "We optimized the scans and rocket model in Blender."
 ]

@@ -18,6 +18,7 @@ import {
   globe,
   globePoint,
   loadGLB,
+  displayScan,
   makeMuseumPedestal,
 } from './stage.js'
 
@@ -277,5 +278,6 @@ const builds = {
   dino_impact: impact,
 }
 export async function buildExhibit(exhibitId, ctx = {}) {
+  if (exhibitId === 'stegosaurus') return displayScan(await loadGLB('./assets/models/stegosaurus.glb'), 1.5, 1.55)
   return Object.hasOwn(lengths, exhibitId) ? portrait(exhibitId) : builds[exhibitId](ctx)
 }

@@ -933,7 +933,7 @@ export const COSMOS_LIFE_ENTRIES = [
     disciplines: ['biology', 'physics'],
     related: ['diplodocus', 'triceratops', 'ankylosaurus'],
     hallId: 'hall_dinosaurs',
-    exhibitId: 'dino_size_compare',
+    exhibitId: 'stegosaurus',
   },
   {
     id: 'plesiosaur',

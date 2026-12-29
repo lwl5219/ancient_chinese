@@ -18,7 +18,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['language', 'economics', 'math'],
     related: ['oracle_bone', 'hammurabi'],
     hallId: 'hall_egypt',
-    exhibitId: 'ziggurat',
+    exhibitId: 'king_list',
   },
   {
     id: 'hammurabi',
@@ -60,7 +60,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['engineering', 'math', 'geography'],
     related: ['harappa', 'maya_calendar', 'great_wall'],
     hallId: 'hall_egypt',
-    exhibitId: 'ziggurat',
+    exhibitId: 'giza_pyramid',
   },
   {
     id: 'harappa',
@@ -144,7 +144,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'philosophy', 'art'],
     related: ['socrates', 'confucius'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'greek_kylix',
+    exhibitId: 'parthenon',
   },
   {
     id: 'socrates',
@@ -312,7 +312,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['engineering', 'history', 'art'],
     related: ['augustus', 'terracotta'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'roman_bust',
+    exhibitId: 'colosseum',
   },
   {
     id: 'christianity',
@@ -606,7 +606,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['physics', 'engineering', 'economics'],
     related: ['electricity', 'song_yingxing'],
     hallId: 'hall_modern',
-    exhibitId: 'davenport_motor',
+    exhibitId: 'steam_engine',
   },
   {
     id: 'revolutions',
@@ -944,7 +944,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'engineering'],
     related: ['athens', 'socrates'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'greek_kylix',
+    exhibitId: 'parthenon',
   },
   {
     id: 'herodotus',
