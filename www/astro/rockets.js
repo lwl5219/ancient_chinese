@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { vec, tau, label, line, focus, onPick } from './view.js';
 import { rockets, personHeight } from './data.js';
@@ -140,7 +141,7 @@ export function launchPad(root) {
   const scale = mount(human, 0, 0.9, 0);
   const close = () => focus(scale, 5, vec(-0.42, 0.13, 1));
   onPick(human, close);
-  label(scale, '人 · ' + personHeight + ' m', close, -39);
+  label(scale, tr('人 · ') + personHeight + ' m', close, -39);
   for (const height of [0, rockets.cz5.height, rockets.saturn5.height]) {
     line(root, [vec(-51, height, -1), vec(48, height, -1)], 0xfad395, 0.74).name = 'height-guide';
     label(mount(root, -46, height, 0), height + ' m', null, -15).className = 'belt';

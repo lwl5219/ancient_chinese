@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import {
   world,
@@ -124,7 +125,7 @@ function crab(root) {
   const torus = group(root);
   torus.rotation.x = 0.47;
   for (const r of [0.31, 0.47, 0.66]) orbit(torus, r, 0x9ceaff, 0.47);
-  label(star, '脉冲星', null, -51);
+  label(star, tr('脉冲星'), null, -51);
   return (t) => (star.material.opacity = 3.4 + 1.65 * sin(t * 7));
 }
 
@@ -262,10 +263,10 @@ function web(root, local) {
 }
 function localGroup() {
   for (const [name, x, y, z, r, tilt] of [
-    ['银河系', -1.27, -0.32, 0.03, 0.55, 0.64],
-    ['仙女座 M31', 1.21, 0.57, 0.46, 1.05, 0.32],
-    ['三角座 M33', 1.48, -0.54, -0.16, 0.32, 1.13],
-    ['大麦哲伦星云', -1.69, 0.28, 0.19, 0.17, 0.9],
+    [tr('银河系'), -1.27, -0.32, 0.03, 0.55, 0.64],
+    [tr('仙女座 M31'), 1.21, 0.57, 0.46, 1.05, 0.32],
+    [tr('三角座 M33'), 1.48, -0.54, -0.16, 0.32, 1.13],
+    [tr('大麦哲伦星云'), -1.69, 0.28, 0.19, 0.17, 0.9],
   ]) {
     const disk = group(world);
     disk.rotation.set(tilt, 0.34, 0);
@@ -332,7 +333,7 @@ export function cosmicWeb(scale) {
     );
     sphere.renderOrder = -1;
     const observer = glow(world, 0xffb750, 0.6, 2);
-    label(observer, '观测者 · 地球', null, -30);
+    label(observer, tr('观测者 · 地球'), null, -30);
   }
 }
 

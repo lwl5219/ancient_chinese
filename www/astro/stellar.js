@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import {
   vec,
@@ -529,8 +530,8 @@ export function stellar(id, inspect, state = {}) {
     dwarf.position.x = -1.38;
     earth.position.x = 1.38;
     earth.sun.subVectors(dwarf.position, earth.position).normalize();
-    label(dwarf, '白矮星 · 直径约 12,800 km');
-    label(earth, '地球大小对比');
+    label(dwarf, tr('白矮星 · 直径约 12,800 km'));
+    label(earth, tr('地球大小对比'));
     animate = (t) => (earth.spin.rotation.y = -2.44 + t * 0.056);
   } else {
     const [type, size] = {

@@ -1210,7 +1210,7 @@ aside .choices button {
   font-size: 15px;
 }
 .exploration aside::before {
-  content: '人类探索宇宙';
+  content: attr(data-hall);
   display: block;
   color: var(--accent);
   font-size: 13px;
@@ -1406,4 +1406,90 @@ main > #scene-loader {
 .unavailable #labels,
 .unavailable #inset {
   display: none;
+}
+
+.language {
+  display: flex;
+  margin-left: auto;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.language button {
+  padding: 4px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.language [aria-pressed=true] {
+  color: white;
+  background: #873321;
+}
+.brand .museum-links { margin-left: 8px }
+html:lang(en) nav { justify-content: space-between; gap: 6px }
+html:lang(en) :is(nav, .selector, .ladder) button,
+html:lang(en) .exploration table th,
+html:lang(en) #inset small {
+  white-space: normal;
+  line-height: 1.3;
+}
+html:lang(en) :is(button, h2, th, td, dd, dt) { overflow-wrap: anywhere }
+html:lang(en) dt { flex: 0 1 auto; max-width: 50% }
+html:lang(en) dd { min-width: 0 }
+html:lang(en) #stamp { max-width: 92%; letter-spacing: .3px }
+html:lang(en) #frame:has(#inset:not([hidden])) #stamp { max-width: 48% }
+html:lang(en) #inset { max-width: 42%; line-height: 1.25 }
+html:lang(en) #labels :is(span,button) {
+  white-space: normal;
+  width: max-content;
+  max-width: min(185px, 42%);
+  text-align: center;
+  line-height: 1.25;
+  padding-block: 4px;
+}
+@media (max-width: 900px) {
+  .brand { flex-wrap: wrap }
+  .brand .museum-links { margin-left: auto }
+  html:lang(en) nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+@media (max-width: 600px) {
+  .brand h1 { flex: 1; font-size: 19px }
+  .brand .museum-links { width: 100%; flex-direction: row; justify-content: space-between }
+  .brand a { margin: 0; padding: 4px }
+  html:lang(en) nav button { gap: 3px; font-size: 13px; overflow-wrap: normal }
+  html:lang(en) nav svg { display: none }
+  html:lang(en) #controls .selector { width: 100% }
+  html:lang(en) #inset { padding: 5px; font-size: 12px }
+  html:lang(en) #modes .hall { grid-template-columns: repeat(2,minmax(0,1fr)) }
+}
+html:lang(en) .panel .navgroup button:not(.primary) {
+  padding: 5px 6px;
+  font-size: 14px;
+  line-height: 1.35;
+  gap: 6px;
+  text-align: left;
+}
+html:lang(en) .navgroup .row { grid-template-columns: repeat(2, minmax(0,1fr)) }
+html:lang(en) .moon-chips { margin-top: 8px }
+html:lang(en) :is(h1, h2, #loader strong) { font-family: Georgia, serif }
+html:lang(en) .measure { min-height: 44px; height: auto; line-height: 1.3 }
+html:lang(en) .measure b { overflow-wrap: anywhere }
+@media (max-width: 800px) {
+  html:lang(en) .measure { grid-template-columns: 86px 1fr 104px }
+  html:lang(en) .axis { margin-inline: 96px 114px; font-size: 12px }
+}
+@media (max-width: 800px) {
+  html:lang(en) #modes:has(.hall) {
+    grid-template-columns: repeat(2, minmax(0,1fr)) 60px;
+  }
+}
+@media (max-width: 600px) {
+  html:lang(en) #modes:has([data-testid='overview']) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  html:lang(en) #modes:has([data-testid='overview']) button {
+    line-height: 1.3;
+    margin: 0;
+  }
 }

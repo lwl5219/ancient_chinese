@@ -88,7 +88,7 @@ function devtools(child) {
   } };
 }
 
-async function exercise(send, guwen, www, mobile) {
+function controls(send) {
   const evaluate = async expression => {
     const result = await send('Runtime.evaluate', { expression, returnByValue: true });
     assert(!result.exceptionDetails, result.exceptionDetails?.exception?.description);
@@ -104,6 +104,11 @@ async function exercise(send, guwen, www, mobile) {
   };
   const click = selector => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()');
   const navigate = url => send('Page.navigate', { url });
+  return { evaluate, wait, click, navigate };
+}
+
+async function exercise(send, guwen, www, mobile) {
+  const { evaluate, wait, click, navigate } = controls(send);
   await send('Emulation.setDeviceMetricsOverride', { width: mobile ? 390 : 1366, height: 844, mobile, deviceScaleFactor: 1 });
   await send('Storage.clearDataForOrigin', { origin: guwen, storageTypes: 'all' });
   requests.length = 0;
@@ -444,7 +449,7 @@ async function exercise(send, guwen, www, mobile) {
   assert.deepEqual(errors, []);
 }
 
-async function run() {
+async function run(scenario = exercise) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-chrome-'));
   const child = spawn(chrome, ['--headless', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage', '--disable-background-networking',
     '--no-first-run', '--remote-debugging-pipe', '--user-data-dir=' + profile],
@@ -457,7 +462,7 @@ async function run() {
     const www = await serve(path.resolve(__dirname, '../../www'));
     const driver = devtools(child);
     await driver.attach();
-    for (const mobile of [false, true]) await exercise(driver.send, guwen, www, mobile);
+    for (const mobile of [false, true]) await scenario(driver.send, guwen, www, mobile);
   } catch (error) {
     console.error(stderr.slice(-1500));
     throw error;
@@ -479,4 +484,5 @@ async function run() {
     }
   }
 }
-run().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { run, controls };
+if (require.main === module) run().catch(error => { console.error(error); process.exitCode = 1; });

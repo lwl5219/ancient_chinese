@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { world, globe, tau, vec, label, focus } from './view.js';
 import { missions } from './data.js';
@@ -48,8 +49,8 @@ function horizons(root) {
   rod(camera, graphite, 0.17, [0, 0, 0.27], [0, 0, 0.29], 32);
   ring(camera, silver, 0.18, 0.014, 0, 0, 0.292);
   mark(camera, 'LORRI', [0, 0, 0.24], 1.8, 43);
-  mark(root, '2.1 m 天线', [0, 0.85, 0], 4, -48);
-  mark(root, '核电池', [2, -0.22, -0.58], 2.7, 43);
+  mark(root, tr('2.1 m 天线'), [0, 0.85, 0], 4, -48);
+  mark(root, tr('核电池'), [2, -0.22, -0.58], 2.7, 43);
   const pluto = globe(world, 9, 1.53);
   pluto.position.set(-3.64, -1.15, -6);
   pluto.sun.set(0.82, 0.38, 0.52).normalize();
@@ -93,7 +94,7 @@ function cassini(root) {
   ring(lander, silver, 1.24, 0.075, 0, 0, 0.48);
   const cap = part(lander, new T.SphereGeometry(1.2, 48, 24), foil(), [0, 0, 0.46]);
   cap.scale.z = 0.37;
-  mark(lander, '惠更斯号', [0, 0, 0.7], 5, 64);
+  mark(lander, tr('惠更斯号'), [0, 0, 0.7], 5, 64);
   const boom = mount(root, 1, 0.65, 0, 'magnetometer');
   boom.rotation.z = 0.18;
   for (const s of sides) rod(boom, silver, 0.025, [0, s * 0.11, 0], [9, s * 0.11, 0]);
@@ -106,7 +107,7 @@ function cassini(root) {
       [(i + 1) * 0.4, (-1) ** (i + 1) * 0.11, 0],
     );
   box(boom, graphite, [0.38, 0.39, 0.42], 9, 0, 0);
-  mark(boom, '磁强计', [9, 0, 0], 4);
+  mark(boom, tr('磁强计'), [9, 0, 0], 4);
   const saturn = globe(world, 6, 5.5);
   saturn.position.set(7, -7, -13);
   saturn.tilted.rotation.x = 0.08;
@@ -136,9 +137,9 @@ function parker(root) {
   }
   antenna(root, 0.62, 0, -0.47, 0.56);
   const shield = mount(root, 0, 1.12, 0);
-  label(shield, '热防护盾 TPS', () => focus(shield, 4.5, vec(-0.55, 0.4, 0.8)), -62).className =
+  label(shield, tr('热防护盾 TPS'), () => focus(shield, 4.5, vec(-0.55, 0.4, 0.8)), -62).className =
     'arm';
-  mark(root, '电场天线', [0, -2.72, 0], 5, 54);
+  mark(root, tr('电场天线'), [0, -2.72, 0], 5, 54);
 }
 export function deepProbe(root, key) {
   ({ newhorizons: horizons, cassini, parker })[key](root);

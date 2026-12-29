@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { world, setup, vec, group, globe, label, focus, line, tau, limitZoom } from './view.js';
 import { graphite, silver, white, gold, part, box, rod, mark, panel, foil } from './parts.js';
@@ -50,7 +51,7 @@ function probe(root) {
       line(boom, [vec(...point(j / 2, i)), vec(...point((j + 1) / 2, i + 1))], 0xd7dceb, 0.91);
   }
   for (const x of [6.5, 13]) box(boom, white, [0.3, 0.32, 0.32], x, 0, 0);
-  mark(boom, '磁强计 · 13 m', [12.9, 0, 0], 5);
+  mark(boom, tr('磁强计 · 13 m'), [12.9, 0, 0], 5);
   const rtg = group(root);
   rtg.rotation.z = -0.47;
   rtg.position.z = -0.85;
@@ -61,22 +62,22 @@ function probe(root) {
     for (let j = 0; j < 8; j++)
       box(rtg, silver, [0.52, 0.81, 0.019], x + 0.27, 0, 0).rotation.x = (j * tau) / 16;
   }
-  mark(rtg, '核电池 RTG', [4, 0, 0], 4.7, 36);
+  mark(rtg, tr('核电池 RTG'), [4, 0, 0], 4.7, 36);
   for (const y of [-0.17, 0.17]) rod(root, gold, 0.036, [0, y, -0.6], [3.38, 1.42 + y, -0.6]);
   box(root, graphite, [1, 0.79, 0.66], 3.45, 1.44, -0.56);
   for (const x of [3.21, 3.7]) {
     rod(root, white, 0.201, [x, 1.44, -0.26], [x, 1.44, 0.44]);
     rod(root, graphite, 0.169, [x, 1.44, 0.44], [x, 1.44, 0.5]);
   }
-  mark(root, '科学扫描平台', [3.42, 1.48, 0], 4.8);
+  mark(root, tr('科学扫描平台'), [3.42, 1.48, 0], 4.8);
   const record = group(root);
   record.position.set(0.41, -1.02, -0.72);
   record.rotation.x = 1.05;
   rod(record, gold, 0.26, [0, 0, 0], [0, 0, 0.06], 64);
   for (const r of [0.04, 0.11, 0.15, 0.2, 0.24])
     part(record, new T.TorusGeometry(r, 0.004, 6, 58), 0x976421, [0, 0, 0.061]);
-  label(record, '金唱片', () => focus(record, 1.56, vec(0, -1, 0.17)), 58).className = 'belt';
-  mark(dish, '高增益天线', [0, 1.66, 0.5], 7.8);
+  label(record, tr('金唱片'), () => focus(record, 1.56, vec(0, -1, 0.17)), 58).className = 'belt';
+  mark(dish, tr('高增益天线'), [0, 1.66, 0.5], 7.8);
 }
 
 function webb(root) {
@@ -125,8 +126,8 @@ function webb(root) {
   ])
     rod(mirror, graphite, 0.058, p, secondary);
   rod(mirror, silver, 0.39, secondary, [0, 0, 7], 32);
-  mark(mirror, '次镜', secondary, 6, 32);
-  mark(mirror, '18 块镀金镜片', [-1.2, 2.68, 0], 12.4);
+  mark(mirror, tr('次镜'), secondary, 6, 32);
+  mark(mirror, tr('18 块镀金镜片'), [-1.2, 2.68, 0], 12.4);
   box(root, graphite, [2.3, 4, 1.4], 0, 1, -1.1);
   box(root, foil(gold), [3, 1.75, 3.6], 0, -3.1, 0);
   for (let i = -1; i <= 1; i++) box(root, silver, [0.8, 0.58, 1.1], i, -3.1, -1.7);
@@ -167,7 +168,7 @@ function webb(root) {
       0.7,
     );
   }
-  mark(root, '五层遮阳板', [6, -1.6, -1], 13, 40);
+  mark(root, tr('五层遮阳板'), [6, -1.6, -1], 13, 40);
 }
 // Camera direction, vertical fit, horizontal fit. Spacecraft dimensions use
 // metres within each exhibit. Distant scenery is independently scaled.
