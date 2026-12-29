@@ -34,7 +34,7 @@ async function pit() {
     for (let i = 0; i < 5; i++) {
       if (x !== 0 || i <= 2) ranks.push([x, 0.01, i * 1.03 - 2.07])
     }
-  // Batch the ranks by Blender mesh. The general retains the original hierarchy.
+  /* Batch the ranks by Blender mesh. The general retains the original hierarchy. */
   general.updateMatrixWorld(true)
   const inverse = general.matrixWorld.clone().invert()
   general.traverse((node) => {
@@ -51,48 +51,31 @@ async function pit() {
   return s
 }
 
-function wall() {
-  const s = exhibit([3.14, 5.14, 9.91], [0, 1.26, 0]),
-    fires = []
-  box(s.group, [0, -0.34, 0], [7.53, 0.48, 4.87], 0x758446)
-  const route = (u) => [7 * u - 3.5, 1.31 + 0.38 * Math.cos(u * 9.5), 1.02 * Math.sin(u * 8.5)]
-  for (let j = 0; j < 17; j++) {
-    const [x, y, z] = route(j / 16)
-    for (let i = 0; i < 4; i++) {
-      const r = (1.25 - i * 0.24) * Math.min(1, 0.48 + Math.min(j, 16 - j) * 0.22)
-      ball(
-        s.group,
-        [x, (y * (i + 1)) / 4 - 0.59, z],
-        [r * 0.78, 0.45, r * 1.33],
-        [0x597546, 0x698843, 0x829947, 0x9fa953][i],
-        12,
-      )
-    }
+async function wall() {
+  const s = exhibit([3.14, 5.14, 9.91], [0, 1.64, 0])
+  const wall = await loadGLB('./assets/models/great_wall.glb')
+  wall.scale.setScalar(7.5)
+  s.group.add(wall)
+  const scene = wall.children[0]
+  const tower = group(scene)
+  for (const part of [...scene.children]) {
+    if (/^(beacon|watchtower)/.test(part.name)) tower.add(part)
   }
-  for (let j = 0; j < 64; j++) {
-    const [x, y, z] = route(j / 64),
-      [a, b, c] = route((j + 1) / 64)
-    const segment = group(s.group, [(x + a) / 2, (y + b) / 2, (z + c) / 2])
-    segment.rotation.y = -Math.atan2(c - z, a - x)
-    const length = Math.hypot(c - z, a - x) + 0.052
-    box(segment, [0, -0.31, 0], [length, 0.78, 0.52], j % 2 ? 0xb4a891 : 0xc1b59b)
-    for (const d of [-1, 1]) box(segment, [0, 0.13, 0.22 * d], [length, j % 2 ? 0.12 : 0.29, 0.09], 0xdacbad)
-  }
-  for (const u of [0.09, 0.72]) {
-    const tower = group(s.group, route(u))
-    box(tower, [0, 0.28, 0], [0.96, 1.18, 0.94], 0xaf9472)
-    box(tower, [0, 0.88, 0], [1.09, 0.14, 1.07], 0xe2c499)
-    for (const d of [-1, 1]) {
-      for (let i = -1; i <= 1; i++) box(tower, [i * 0.37, 1.02, d * 0.45], [0.18, 0.19, 0.16], 0xd1b58f)
-      box(tower, [d * 0.2, 0.52, 0.48], [0.16, 0.25, 0.024], 0x4d3929)
-    }
-    const fire = group(tower, [0, 0.96, 0])
-    drum(fire, [0, 0.24, 0], 0, 0.21, 0.55, lit(0xff7d14), 9)
+  const first = tower.clone()
+  first.position.set(-2.23, -0.63, -0.4)
+  scene.add(first)
+  wall.updateMatrixWorld(true)
+  const fires = [first, tower].map((station) => {
+    const flame = station.getObjectByName('beacon').children.find((part) => part.material.name === 'ff7824e')
+    const bounds = new THREE.Box3().setFromObject(flame, true)
+    const fire = group(s.group, bounds.getCenter(new THREE.Vector3()))
+    fire.position.y = bounds.min.y
+    fire.attach(flame)
     glow(fire, [0, 0.22, 0], 1.2, 0xff9027)
     const smoke = Array.from({ length: 9 }, () => ball(fire, [0, 0, 0], 0.17, glass(0x545357, 0.62), 9))
     fire.visible = false
-    fires.push({ fire, smoke })
-  }
+    return { fire, smoke }
+  })
   let age = Infinity
   s.easterEggHint = '点燃烽火'
   s.onEasterEgg = () => {
@@ -105,7 +88,7 @@ function wall() {
       fire.visible = age > j * 1.2 && age < 8 + j
       smoke.forEach((p, i) => {
         const f = (i / 9 + t * 0.69) % 1
-        p.position.set(0.54 * f, 0.36 + f * 1.5, 0.08 * Math.sin(i))
+        p.position.set(0.54 * f, 0.36 + f * 1.25, 0.08 * Math.sin(i))
         p.material.opacity = 0.62 * (1 - f)
       })
     })
