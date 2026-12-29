@@ -383,6 +383,9 @@ details {
   color: var(--accent);
 }
 #credits {
+  max-height: 85dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
   width: min(92vw, 530px);
   background: var(--paper);
   border: none;
@@ -402,6 +405,17 @@ details {
 }
 #credits p {
   font-size: 15px;
+}
+#sketchfab-credits {
+  padding-inline-start: 1.25em;
+  font-size: 14px;
+  line-height: 1.6;
+}
+#sketchfab-credits li + li {
+  margin-top: 4px;
+}
+#sketchfab-credits a {
+  color: var(--accent);
 }
 .contemporaries {
   display: grid;

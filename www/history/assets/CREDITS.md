@@ -1,6 +1,6 @@
 # 3D Models & Museum Scan Credits
 
-All 3D models in `www/history/assets/models/` are real museum or space-agency digitizations released under CC0 or Public Domain, decimated and texture-packed in Blender 4.5 LTS, and self-hosted with zero runtime external URLs.
+The models in `www/history/assets/models/` are available under CC BY 4.0, CC0 or public domain terms as listed below. All models and textures are hosted locally.
 
 ## Smithsonian Institution Open Access 3D Digitization (CC0 1.0 Public Domain Dedication)
 - **Tyrannosaurus rex Skeleton** (`models/trex.glb`): *Nation's T. rex* (National Museum of Natural History). Source: `3d_package:d8c62d28-4ebc-11ea-b77f-2e728ce88125` (https://3d.si.edu/object/3d/tyrannosaurus-rex:d8c62d28-4ebc-11ea-b77f-2e728ce88125).
@@ -17,3 +17,20 @@ All 3D models in `www/history/assets/models/` are real museum or space-agency di
 
 ## NASA 3D Resources (Public Domain — U.S. Government Work)
 - **Saturn V Launch Vehicle** (`models/saturn_v.glb`): NASA 3D Resources (`https://github.com/nasa/NASA-3D-Resources`, `3D Models/Saturn V/Saturn V.glb`). Optimized in Blender 4.5.
+
+## Sketchfab (CC BY 4.0 and CC0)
+
+We used Blender 4.5 LTS to decimate and compress these models with meshopt and to encode textures as WebP where present.
+
+- `models/terracotta.glb` — [Terracotta Archer](https://sketchfab.com/3d-models/ca4082fc248641daa1c2b039e18ab8a3) by freyjona — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/bo_bell.glb` — [Bronze Bo Bell](https://sketchfab.com/3d-models/fc83df984c3848d98138fd52fc368bc7) by artfletch — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/ding.glb` — [1962.281 Tripod (Ding)](https://sketchfab.com/3d-models/af15e7980f9b4f718094fc2e16205d89) by Cleveland Museum of Art — [CC0](https://creativecommons.org/publicdomain/zero/1.0/).
+- `models/great_wall.glb` — [14th century Great Wall](https://sketchfab.com/3d-models/405928f2624742d18408896d26fc0d28) by DroneScan China — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/giza_pyramid.glb` — [The Great Pyramid of Giza](https://sketchfab.com/3d-models/4a251113722f4d969b6cf2ca5f35c502) by ianicolo — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/parthenon.glb` — [Parthenon - Acropolis, Athens Greece](https://sketchfab.com/3d-models/d5cc54ccd57a4bdeb3c164a96c677b59) by Nick G. Gizelis — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/colosseum.glb` — [Rome's Colosseum](https://sketchfab.com/3d-models/4577eb4b21ac48ecba43e7944b4e1baf) by eyesCloud3D — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/steam_engine.glb` — [Model of the Watt Steam Engine with animation](https://sketchfab.com/3d-models/36e57c231b6546b7bdd19bf4dba8063d) by Virtual Museums of Małopolska — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/stegosaurus.glb` — [Stegosaurus Skeleton](https://sketchfab.com/3d-models/dc6e1c748484449587b81426d41da6cb) by Artec 3D — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/eye_cup.glb` — [Kylix (drinking cup): Eye Cup](https://sketchfab.com/3d-models/495e835bbb214120958dbcd730f48fb5) by Harvard Art Museums — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/king_list.glb` — [The Sumerian King List](https://sketchfab.com/3d-models/c6265f2f00df486385e557c290ee60c2) by Ingmar Franz — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- `models/shabti.glb` — [Shabti of Ramose](https://sketchfab.com/3d-models/37128a12fc4d4c5e842a872f4085664d) by Fitzwilliam Museum — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

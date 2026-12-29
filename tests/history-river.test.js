@@ -40,7 +40,7 @@ test('五条时间线、展品、学科和小游戏齐全', async () => {
   assert.equal(Object.keys(d.CARD_MAP).length, d.ALL_CARDS.length);
   assert.equal(d.TURNING_POINTS.length, 13);
   assert.equal(d.HALLS.length, 12);
-  assert.equal(d.HALLS.flatMap(h => h.exhibits).length, 40);
+  assert.equal(d.HALLS.flatMap(h => h.exhibits).length, 52);
   assert.equal(d.DISCIPLINES.length, 13);
   for (const rounds of [d.WHICH_FIRST_PAIRS, d.SORT_CHALLENGES, d.QUIZ_QUESTIONS]) {
     assert.ok(Array.isArray(rounds) && rounds.length);
@@ -92,11 +92,22 @@ test('严格限制脚本来源，importmap 哈希匹配，所有资源均在本�
   const hashes = scripts.map(([, code]) => "'sha256-" + createHash('sha256').update(code).digest('base64') + "'");
   const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
   const directives = csp.split(';').map(s => s.trim());
-  for (const rule of ["default-src 'self'", "script-src 'self' " + hashes.join(" "), "object-src 'none'", "base-uri 'none'"]) {
+  for (const rule of ["default-src 'self'", "script-src 'self' " + hashes.join(" ") + " 'wasm-unsafe-eval'", "object-src 'none'", "base-uri 'none'"]) {
     assert.ok(directives.includes(rule), rule);
   }
+  // Attribution links navigate away from the page without loading remote assets.
+  const credits = read(path.join(root, 'assets/CREDITS.md'));
+  const models = [...credits.matchAll(/ — \[(.*?)\]\((https:\/\/sketchfab\.com\/.*?)\) by (.*?) — \[(.*?)\]\((.*?)\)/g)];
+  assert.equal(models.length, 12);
+  const link = (text, url) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+  const items = models.map(([, title, source, author, license, url]) =>
+    `<li>${link(title, source)} — by ${author} — ${link(license, url)}</li>`);
+  const list = html.match(/<ul id="sketchfab-credits">([\s\S]*?)<\/ul>/);
+  assert.deepEqual(list[1].trim().split(/\s*\n\s*/), items);
   for (const file of [...files, path.join(shared, 'disciplines.js')]) {
-    if (/\.(html|js|css)$/.test(file)) assert.doesNotMatch(read(file), /https?:\/\/|["'`(][ \t]*\/\//i, file);
+    if (!/\.(html|js|css)$/.test(file)) continue;
+    const code = file === path.join(root, 'index.html') ? html.replace(list[0], '') : read(file);
+    assert.doesNotMatch(code, /https?:\/\/|["'`(][ \t]*\/\//i, file);
   }
 });
 
@@ -119,7 +130,7 @@ test('all scans are lazy hall assets with distinct source credits', async () => 
   const halls = new Set((await data).HALLS.map(h => path.resolve(root, h.modulePath)));
   const credits = read(path.join(root, 'assets/CREDITS.md'));
   const models = files.filter(file => file.endsWith('.glb'));
-  assert.equal(models.length, 12);
+  assert.equal(models.length, 24);
   const referenced = new Set();
   for (const file of files.filter(f => /\.(html|js|css)$/.test(f))) {
     const code = read(file);
@@ -129,11 +140,31 @@ test('all scans are lazy hall assets with distinct source credits', async () => 
     }
   }
   assert.deepEqual(referenced, new Set(models));
+  const sketchfab = {
+    'terracotta.glb': ['ca4082fc248641daa1c2b039e18ab8a3', 'CC BY 4.0'],
+    'bo_bell.glb': ['fc83df984c3848d98138fd52fc368bc7', 'CC BY 4.0'],
+    'ding.glb': ['af15e7980f9b4f718094fc2e16205d89', 'CC0'],
+    'great_wall.glb': ['405928f2624742d18408896d26fc0d28', 'CC BY 4.0'],
+    'giza_pyramid.glb': ['4a251113722f4d969b6cf2ca5f35c502', 'CC BY 4.0'],
+    'parthenon.glb': ['d5cc54ccd57a4bdeb3c164a96c677b59', 'CC BY 4.0'],
+    'colosseum.glb': ['4577eb4b21ac48ecba43e7944b4e1baf', 'CC BY 4.0'],
+    'steam_engine.glb': ['36e57c231b6546b7bdd19bf4dba8063d', 'CC BY 4.0'],
+    'stegosaurus.glb': ['dc6e1c748484449587b81426d41da6cb', 'CC BY 4.0'],
+    'eye_cup.glb': ['495e835bbb214120958dbcd730f48fb5', 'CC BY 4.0'],
+    'king_list.glb': ['c6265f2f00df486385e557c290ee60c2', 'CC BY 4.0'],
+    'shabti.glb': ['37128a12fc4d4c5e842a872f4085664d', 'CC BY 4.0'],
+  };
   const ids = new Set();
   for (const file of models) {
     const name = path.basename(file);
     const line = credits.split('\n').find(row => row.includes('`models/' + name + '`'));
     assert.ok(line, name);
+    if (sketchfab[name]) {
+      const [uid, license] = sketchfab[name];
+      assert.ok(line.includes('https://sketchfab.com/3d-models/' + uid), name);
+      assert.ok(line.includes('[' + license + ']'), name);
+      continue;
+    }
     if (name === 'saturn_v.glb') {
       assert.match(line, /NASA/);
       continue;
@@ -142,6 +173,7 @@ test('all scans are lazy hall assets with distinct source credits', async () => 
     assert.ok(id && !ids.has(id), name);
     ids.add(id);
   }
+  assert.equal(ids.size, 11);
   assert.equal(ids.size, [...credits.matchAll(/3d_package:/g)].length);
 });
 
@@ -178,7 +210,7 @@ test('history assets stay within the page and model budgets', () => {
     // Include English data and lazy hall modules as an upper bound on the initial page.
     if (/\.(html|js|css)$/.test(file)) pageBytes += size;
   }
-  assert.ok(modelBytes <= 22_000_000, String(modelBytes));
+  assert.ok(modelBytes <= 40_000_000, String(modelBytes));
   assert.ok(pageBytes <= 1_200_000, String(pageBytes));
 });
 

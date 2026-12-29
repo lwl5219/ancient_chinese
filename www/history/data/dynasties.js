@@ -135,7 +135,7 @@ export const CHINA_DYNASTIES = [
     ],
     disciplines: ['history', 'philosophy'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bronze_ding',
+    exhibitId: 'bo_bell',
   },
   {
     id: 'warring',
@@ -162,7 +162,7 @@ export const CHINA_DYNASTIES = [
     ],
     disciplines: ['engineering', 'philosophy', 'history'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bronze_ding',
+    exhibitId: 'bo_bell',
   },
   {
     id: 'qin',
@@ -189,7 +189,7 @@ export const CHINA_DYNASTIES = [
     ],
     disciplines: ['history', 'engineering', 'language'],
     hallId: 'hall_qin_han',
-    exhibitId: 'winged_beast',
+    exhibitId: 'terracotta_archer',
   },
   {
     id: 'han_w',

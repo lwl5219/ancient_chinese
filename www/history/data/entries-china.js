@@ -85,7 +85,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['chemistry', 'engineering', 'art'],
     related: ['oracle_bone', 'bianzhong', 'jiang_ziya'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bronze_ding',
+    exhibitId: 'tripod_ding',
   },
   {
     id: 'jiang_ziya',
@@ -236,7 +236,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['physics', 'art', 'math'],
     related: ['bronze_ding', 'confucius'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bronze_ding',
+    exhibitId: 'bo_bell',
   },
   {
     id: 'qu_yuan',
@@ -280,7 +280,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'engineering', 'language'],
     related: ['shang_yang', 'great_wall', 'terracotta'],
     hallId: 'hall_qin_han',
-    exhibitId: 'winged_beast',
+    exhibitId: 'terracotta_archer',
   },
   {
     id: 'great_wall',
@@ -301,7 +301,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'engineering', 'geography'],
     related: ['qin_emperor', 'forbidden_city'],
     hallId: 'hall_qin_han',
-    exhibitId: 'silk_road',
+    exhibitId: 'great_wall_scan',
   },
   {
     id: 'terracotta',
@@ -322,7 +322,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['art', 'engineering', 'history'],
     related: ['qin_emperor', 'bronze_ding'],
     hallId: 'hall_qin_han',
-    exhibitId: 'winged_beast',
+    exhibitId: 'terracotta_archer',
   },
   {
     id: 'liu_bang',

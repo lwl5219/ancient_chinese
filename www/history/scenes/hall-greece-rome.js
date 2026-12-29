@@ -87,5 +87,8 @@ function placeWreath(parent) {
 }
 
 export async function buildExhibit(exhibitId, ctx) {
+  if (exhibitId === 'eye_cup') return displayScan(await loadGLB('./assets/models/eye_cup.glb'), 1.3, -0.22)
+  if (exhibitId === 'parthenon') return displayScan(await loadGLB('./assets/models/parthenon.glb'), 5.0, 1.05)
+  if (exhibitId === 'colosseum') return displayScan(await loadGLB('./assets/models/colosseum.glb'), 4.8, 0.54)
   return { greek_kylix: kylix, roman_bust: bust, caesar_rome: caesar }[exhibitId](ctx)
 }

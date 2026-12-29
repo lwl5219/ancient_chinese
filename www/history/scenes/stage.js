@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { OrbitControls } from '../../shared/three/addons/controls/OrbitControls.js'
+import { MeshoptDecoder } from '/shared/three/addons/libs/meshopt_decoder.module.js'
 import { GLTFLoader } from '/shared/three/addons/loaders/GLTFLoader.js'
 
 export const SPACE = 0x0e1628,
@@ -157,6 +158,7 @@ export async function loadGLB(url) {
     models.set(
       key,
       new GLTFLoader()
+        .setMeshoptDecoder(MeshoptDecoder)
         .loadAsync(key)
         .then(({ scene }) => {
           const bounds = new THREE.Box3().setFromObject(scene, true)

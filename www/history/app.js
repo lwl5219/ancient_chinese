@@ -13,7 +13,8 @@ const labels = [
   ['h1', "Lucca's River of Time"], ['.links a:first-child', 'Planetarium'], ['.links a:last-child', 'Home'],
   ['#reference-year', 'LUCCA / River of Time · Dates relative to 2026'],
   ['#credits-open', 'Model credits'], ['#credits-title', 'Model credits'],
-  ['#credits a', 'Download the full source list ↓'], ['footer summary', 'Dates and production notes'],
+  ['#sketchfab-title', 'Sketchfab models'],
+  ['#credits a[download]', 'Download the full source list ↓'], ['footer summary', 'Dates and production notes'],
   ['footer details p:first-of-type', 'Deep time uses scientific estimates. Legends, disputed dates and hypotheses are marked. Dynasties can overlap and their boundaries vary by source.'],
   ['footer details p:nth-of-type(2)', 'Long events use a representative date. The scale changes along the river. BCE years use negative numbers, so intervals across eras are approximate.'],
 ]

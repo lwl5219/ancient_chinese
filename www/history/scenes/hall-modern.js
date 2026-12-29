@@ -105,6 +105,7 @@ function internet() {
 }
 
 export async function buildExhibit(exhibitId, ctx) {
+  if (exhibitId === 'steam_engine') return displayScan(await loadGLB('./assets/models/steam_engine.glb'), 2.2, 0.52)
   return { davenport_motor: motor, wright_flyer: flyer, apollo_space: apollo, internet_earth: internet }[
     exhibitId
   ](ctx)

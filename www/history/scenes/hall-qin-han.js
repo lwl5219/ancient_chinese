@@ -75,5 +75,7 @@ function silkRoad() {
   return s
 }
 export async function buildExhibit(exhibitId, ctx) {
+  if (exhibitId === 'terracotta_archer') return displayScan(await loadGLB('./assets/models/terracotta.glb'), 1.4, 0.5)
+  if (exhibitId === 'great_wall_scan') return displayScan(await loadGLB('./assets/models/great_wall.glb'), 4.2, 1.55)
   return { winged_beast: guardian, silk_road: silkRoad }[exhibitId](ctx)
 }
