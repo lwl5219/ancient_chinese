@@ -330,3 +330,55 @@ test('six river bands partition the archive and contain 56 distinct highlights',
   assert.equal(bands[0].ids[0], 'bigbang');
   assert.equal(bands.at(-1).ids.at(-1), 'ai');
 });
+
+const scale = import('../www/history/views/river-scale.js');
+
+test('continuous river is monotone across linear and logarithmic boundaries', async () => {
+  const { SEGMENTS, ageToU, yearToU, ERA_PRESETS } = await scale;
+  assert.equal(SEGMENTS.length, 6);
+  assert.equal(ageToU(14e9), 0);
+  assert.equal(yearToU(2027), 1);
+  let previous = 0;
+  for (const { older, younger, u0, u1, log } of SEGMENTS) {
+    assert.equal(previous, u0);
+    assert.equal(ageToU(older), u0);
+    for (let i = 1; i <= 1000; i++) {
+      const u = ageToU(older - (older - younger) * i / 1000);
+      assert.ok(previous < u && u <= 1);
+      previous = u;
+    }
+    assert.equal(previous, u1);
+    const mid = log ? Math.sqrt(older * younger) : (older + younger) / 2;
+    assert.ok(Math.abs(ageToU(mid) - (u0 + u1) / 2) < 1e-12);
+  }
+  assert.deepEqual([-2070, -221, 1368, 2026].map(yearToU), [.38, .56, .82, 1]);
+  const { bands } = await import('../www/history/data/highlights.js');
+  const { CARD_MAP } = await data;
+  bands.forEach(({ ids }, i) => {
+    const { u0, u1 } = ERA_PRESETS[i];
+    for (const id of ids) {
+      const u = ageToU(CARD_MAP[id].yearsAgo);
+      assert.ok(u0 <= u && u <= u1, id);
+    }
+  });
+});
+
+test('dynasty and world lanes are disjoint and both contain Caesar', async () => {
+  const { packLanes, ageToU, ERA_PRESETS } = await scale;
+  const { CHINA_DYNASTIES, WORLD_ERAS, CARD_MAP } = await data;
+  const u = ageToU(CARD_MAP.caesar.yearsAgo);
+  for (const [items, count, id] of [[CHINA_DYNASTIES, 24, 'han_w'], [WORLD_ERAS, 13, 'rome']]) {
+    const rows = packLanes(items);
+    assert.equal(rows.length, count);
+    for (const a of rows) {
+      assert.ok(a.u0 >= (id === 'han_w' ? ERA_PRESETS.dynasties.u0 : 0) && a.u0 < a.u1 && a.u1 <= 1);
+      assert.ok(Number.isInteger(a.lane) && a.lane >= 0);
+      if (id === 'han_w') assert.ok(a.lane < 2);
+      for (const b of rows) {
+        if (a !== b && a.lane === b.lane) assert.ok(a.u1 <= b.u0 || b.u1 <= a.u0, a.id + b.id);
+      }
+    }
+    const span = rows.find(row => row.id === id);
+    assert.ok(span.u0 < u && u < span.u1);
+  }
+});
