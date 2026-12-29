@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { mesh, group, vec, label, line, rad } from './view.js';
 
@@ -73,8 +74,8 @@ export function shadowCone(parent, r, lunar, annular) {
   layer(0, Math.min(apex, length), r, Math.max(0, r * (1 - length / apex)), false);
   if (annular) layer(apex, length, 0, r * (length / apex - 1), false);
   for (const [name, y, z, dy] of [
-    ['本影锥', 1.17, 0, -33],
-    ['半影锥', 1.88, r * 1.3, 31],
+    [tr('本影锥'), 1.17, 0, -33],
+    [tr('半影锥'), 1.88, r * 1.3, 31],
   ]) {
     const mark = group(cone);
     mark.position.set(0, y, z);
@@ -147,10 +148,10 @@ export function solarPreview(c, angle, annular) {
     c.fill();
   }
   return total
-    ? '日全食 · 日冕'
+    ? tr('日全食 · 日冕')
     : ring
-      ? '日环食 · 金环'
+      ? tr('日环食 · 金环')
       : Math.abs(x - 90) < radius + 60
-        ? '日偏食'
-        : '太阳';
+        ? tr('日偏食')
+        : tr('太阳');
 }

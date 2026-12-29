@@ -1,3 +1,4 @@
+import { english, tr } from './i18n.js';
 import { reset } from './view.js';
 import { bodies } from './data.js';
 const $ = (q) => document.querySelector(q);
@@ -38,7 +39,7 @@ function button(parent, title, click, active = false, id = '') {
 export function backTo(name, action, id = 'back') {
   const trail = $('#trail');
   trail.replaceChildren();
-  button(trail, '← 返回' + name, action, false, id);
+  button(trail, tr('← 返回') + name, action, false, id);
 }
 function row(parent, cls = 'row') {
   const el = document.createElement('div');
@@ -60,9 +61,9 @@ function stamp(text) {
   $('#stamp').innerHTML = '<i></i>' + text;
 }
 function resetButton() {
-  button(modes, icon('reset') + '重置视角', reset, false, 'reset').className = 'reset';
+  button(modes, icon('reset') + tr('重置视角'), reset, false, 'reset').className = 'reset';
 }
-function player(parent, state, yes = '暂停', no = '播放') {
+function player(parent, state, yes = tr('暂停'), no = tr('播放')) {
   const b = button(
     parent,
     '',
@@ -89,11 +90,12 @@ function dataCard(parent, heading, pairs, notes) {
     '</dl>' +
     notes.map((t) => '<p>' + t + '</p>').join('');
 }
-function dimensions(b, prefix = '平均') {
+function dimensions(b, prefix = tr('平均')) {
+  const label = (name) => english && prefix ? prefix + ' ' + name.toLowerCase() : prefix + name;
   return [
-    [prefix + '半径', fmt(b.radius) + ' km'],
-    [prefix + '直径', fmt(b.diameter) + ' km'],
-    ['大小比', b.ratio || '地球的 ' + +(b.radius / bodies[3].radius).toPrecision(3) + ' 倍'],
+    [label(tr('半径')), fmt(b.radius) + ' km'],
+    [label(tr('直径')), fmt(b.diameter) + ' km'],
+    [tr('大小比'), b.ratio || tr('地球的 {n} 倍').replace('{n}', +(b.radius / bodies[3].radius).toPrecision(3))],
   ];
 }
 export {

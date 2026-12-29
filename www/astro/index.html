@@ -4,8 +4,8 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-UlhC4R/EGW/Qgy9qJzKUhQ4pmF68aJidKuln03S/dyc='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" />
-    <title>Lucca 3D 天文馆 · 互动天文图集</title>
-    <meta name="description" content="近看行星和卫星，模拟日食与月食，探索恒星一生、黑洞、星座纵深、银河与宇宙，漫游系外行星、星云和人类探索宇宙的历程，挑战天文闯关。" />
+    <title data-en="Lucca 3D Space Museum · Interactive Astronomy Atlas">Lucca 3D 天文馆 · 互动天文图集</title>
+    <meta name="description" data-en="Meet planets and moons in 3D. Try eclipses, follow a star’s life, explore black holes, constellations, galaxies, distant planets and nebulae, discover space missions and play the quiz." content="近看行星和卫星，模拟日食与月食，探索恒星一生、黑洞、星座纵深、银河与宇宙，漫游系外行星、星云和人类探索宇宙的历程，挑战天文闯关。" />
     <link rel="icon" href="../favicon.ico" />
     <script type="importmap">
       { "imports": { "three": "/shared/three/three.module.js" } }
@@ -18,6 +18,8 @@
     <link rel="preload" href="./assets/textures/preview_sun.webp" as="image" crossorigin />
     <link rel="preload" href="./assets/textures/preview_earth.webp" as="image" crossorigin />
     <link rel="preload" href="./assets/textures/preview_sky.webp" as="image" crossorigin />
+    <link rel="preload" href="./language.js" as="script" />
+    <link rel="modulepreload" href="./i18n.js" />
     <script type="module" src="./boot.js"></script>
     <style>
       #loader {
@@ -32,6 +34,10 @@
         background: radial-gradient(ellipse at 50% 41%, #fffdf6, #f7f3eb 66%, #f3ede2);
         font: 16px/1.6 'PingFang SC', 'Microsoft YaHei', sans-serif;
         transition: opacity .6s ease;
+      }
+      /* Keep the illustration visible while the small language script loads. */
+      @media (scripting: enabled) {
+        html:not(.localized) #loader [data-en] { visibility: hidden }
       }
       #loader.done { opacity: 0; pointer-events: none }
       #loader[hidden] { display: none }
@@ -90,7 +96,7 @@
   </head>
   <body>
     <div id="loader">
-      <a href="/">← 返回首页</a>
+      <a href="/" data-en="← Home">← 返回首页</a>
       <svg viewBox="-230 -130 460 260" aria-hidden="true">
         <defs>
           <radialGradient id="daystar" cx=".35" cy=".3" r=".71">
@@ -147,21 +153,23 @@
           </g>
         </g>
       </svg>
-      <strong>Lucca 3D 天文馆</strong>
-      <div class="loading-meter" role="progressbar" aria-label="加载太阳系">
+      <strong data-en="Lucca 3D Space Museum">Lucca 3D 天文馆</strong>
+      <div class="loading-meter" role="progressbar" aria-label="加载太阳系" data-en="Loading the solar system">
         <div><i></i></div><span id="loader-pct">···</span>
       </div>
       <div class="sky-facts">
-        <span>太阳光到达地球大约要 8 分 20 秒</span>
-        <span>木星的体积是地球的 1,300 多倍</span>
-        <span>土星的平均密度比水还小</span>
-        <span>月球每年远离地球约 3.8 厘米</span>
-        <span>光从太阳出发到海王星大约要 4 小时</span>
+        <span data-en="Sunlight takes about 8 minutes and 20 seconds to reach Earth.">太阳光到达地球大约要 8 分 20 秒</span>
+        <span data-en="Jupiter’s volume is more than 1,300 times Earth’s.">木星的体积是地球的 1,300 多倍</span>
+        <span data-en="Saturn’s average density is lower than water’s.">土星的平均密度比水还小</span>
+        <span data-en="The Moon moves about 3.8 cm farther from Earth each year.">月球每年远离地球约 3.8 厘米</span>
+        <span data-en="Light takes about 4 hours to travel from the Sun to Neptune.">光从太阳出发到海王星大约要 4 小时</span>
       </div>
     </div>
+    <script src="./language.js"></script>
     <noscript>
       <style>#loader { display: none }</style>
       <p>请启用 JavaScript 后刷新页面，以便查看三维天体模型。</p>
+      <p lang="en">Turn on JavaScript and refresh the page to see the 3D models.</p>
     </noscript>
     <link rel="stylesheet" href="./atlas.css" />
     <header>
@@ -175,13 +183,17 @@
             </g>
             <path fill="currentColor" d="M41 0q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7" />
           </svg>
-          <h1>Lucca 3D 天文馆</h1>
+          <h1 data-en="Lucca 3D Space Museum">Lucca 3D 天文馆</h1>
+          <div class="language" role="group" aria-label="语言" data-en="Language">
+            <button data-lang="zh" aria-label="切换到中文" data-en="Switch to Chinese">中</button>
+            <button data-lang="en" aria-label="Switch to English">EN</button>
+          </div>
           <div class="museum-links">
-            <a href="/history/index.html">时间长河 →</a>
-            <a href="/">← 返回首页</a>
+            <a href="/history/index.html" data-en="River of Time →">时间长河 →</a>
+            <a href="/" data-en="← Home">← 返回首页</a>
           </div>
         </div>
-        <nav aria-label="展馆"></nav>
+        <nav aria-label="展馆" data-en="Museum halls"></nav>
       </div>
     </header>
     <main class="wrap">
@@ -191,18 +203,18 @@
         <aside class="panel"></aside>
         <section id="stage">
           <div id="frame">
-            <canvas id="sky" aria-label="三维天体模型"></canvas>
+            <canvas id="sky" aria-label="三维天体模型" data-en="3D space models"></canvas>
             <div id="labels"></div>
             <div id="stamp"></div>
             <div id="inset" hidden>
-              <canvas width="180" height="180"></canvas><b></b><small>北半球视角</small>
+              <canvas width="180" height="180"></canvas><b></b><small data-en="Northern Hemisphere">北半球视角</small>
             </div>
             <div id="zoom">
-              <button aria-label="放大" data-testid="zoom-in">＋</button><button aria-label="缩小">−</button>
+              <button aria-label="放大" data-en="Zoom in" data-testid="zoom-in">＋</button><button aria-label="缩小" data-en="Zoom out">−</button>
             </div>
-            <div id="hint">拖动旋转 · 滚轮或双指缩放 · 右键或双指平移</div>
-            <div id="scene-loader" role="status" hidden>正在加载 <span></span></div>
-            <div id="fallback" class="panel" hidden>
+            <div id="hint" data-en="Drag to turn · Scroll or pinch to zoom · Right-drag or use two fingers to pan">拖动旋转 · 滚轮或双指缩放 · 右键或双指平移</div>
+            <div id="scene-loader" data-en="Loading " role="status" hidden>正在加载 <span></span></div>
+            <div id="fallback" data-en="You need WebGL to see the 3D models. Try a browser that supports WebGL. You can still explore the facts and play the quiz." class="panel" hidden>
               这里需要 WebGL 才能显示 3D 模型。请换用支持 WebGL 的浏览器。你还可以查看天体数据和闯关。
             </div>
           </div>
@@ -211,25 +223,25 @@
       </div>
       <div id="extra"></div>
     </main>
-    <footer class="wrap">
+    <footer class="wrap" data-en="LUCCA / Astronomy Atlas · Colors and motion are for illustration ">
       LUCCA　/　天文图集　·　天体颜色和运动为示意
       <details>
-        <summary>图像来源与制作</summary>
-        <p>
+        <summary data-en="Image credits and how we made the models">图像来源与制作</summary>
+        <p data-en="We resized, compressed and tinted textures of the Sun, planets, rings and sky from Solar System Scope (CC BY 4.0).">
           太阳、行星、光环与星空纹理选自
           Solar System Scope
           （CC BY 4.0），经过缩放、压缩和着色处理。
         </p>
-        <p>
+        <p data-en="NASA · Moon LRO / SVS CGI Moon Kit, Mars MOLA, Pluto New Horizons / JHUAPL / SwRI, Ceres Dawn / DLR / USGS. Moon textures and the Bennu and Eros models come from NASA 3D Resources.">
           NASA · 月球 LRO / SVS CGI Moon Kit，火星 MOLA，冥王星 New Horizons / JHUAPL / SwRI， 谷神星 Dawn /
           DLR / USGS。卫星纹理及贝努、爱神星模型来自 NASA 3D Resources。
         </p>
-        <p>
+        <p data-en="We filled unmapped areas in southern Pluto with nearby colors and simulated terrain. Eris, Makemake, Haumea, Vesta, Halley’s Comet and exoplanets use simulated terrain or colors. We raised landforms a little and estimated some surface bumps from light and shade.">
           冥王星南部未测绘的区域由相邻色彩和模拟地貌补全。阋神星、鸟神星、妊神星、灶神星、哈雷彗星和系外行星使用模拟地貌或着色。
           地形起伏经适度放大，部分天体的凹凸纹理由明暗推算。
         </p>
-        <p>火卫一为雕刻模型。部分冰卫星、星云和航天器为三维示意。卫星轨道参考 JPL，系外行星数据参考 Agol 等（2021）。</p>
-        <p>模型与烘焙使用 Blender / Cycles，实时渲染使用 <a href="./vendor/LICENSE">Three.js · MIT</a>。</p>
+        <p data-en="Phobos is a sculpted model. Some icy moons, nebulae and spacecraft are 3D illustrations. Moon orbits follow JPL data. Exoplanet data follow Agol and colleagues (2021).">火卫一为雕刻模型。部分冰卫星、星云和航天器为三维示意。卫星轨道参考 JPL，系外行星数据参考 Agol 等（2021）。</p>
+        <p data-en="We used Blender / Cycles for modeling and baking. Real-time rendering uses ">模型与烘焙使用 Blender / Cycles，实时渲染使用 <a href="./vendor/LICENSE">Three.js · MIT</a>.</p>
       </details>
     </footer>
   </body>

@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { famousStars, scales, systems, constellations } from './data.js';
 import { gasMap, glowMap } from './textures.js';
@@ -93,9 +94,9 @@ export function famous(mode, state, select = () => {}) {
     );
     const guides = [];
     for (const [name, au, color, angle] of [
-      ['地球', 1, 0x76ecff, 0.34],
-      ['火星', 1.52, 0xffbd87, 2.78],
-      ['木星', 5.2, 0xffedb1, 5.5],
+      [tr('地球'), 1, 0x76ecff, 0.34],
+      [tr('火星'), 1.52, 0xffbd87, 2.78],
+      [tr('木星'), 5.2, 0xffedb1, 5.5],
     ]) {
       const radius = (star.radius * au * 149600000) / famousStars.betelgeuse.radius;
       const ring = orbit(world, radius, color, 1);
@@ -162,7 +163,7 @@ export function famous(mode, state, select = () => {}) {
       orbit(companion, 1.3, 0xa2ffce, 0.6);
       const mark = group(companion);
       mark.position.z = -1.52;
-      label(mark, '宜居带', null, -24).className = 'arm';
+      label(mark, tr('宜居带'), null, -24).className = 'arm';
     }
     let years = 0,
       angle = 0.58;
@@ -205,7 +206,7 @@ export function constellation(key, state = {}, select) {
         n.position.lerpVectors(rays[i].flat, rays[i].deep, depth);
         n.scale.setScalar((1 - 0.47 * depth) * (1 + 0.05 * Math.sin(t * 2 + i)));
         const s = chart.stars[i];
-        const title = s.name + (state.depth ? ' · ' + s.distance + ' 光年' : '');
+        const title = s.name + (state.depth ? ' · ' + s.distance + tr(' 光年') : '');
         if (captions[i].textContent !== title) captions[i].textContent = title;
       });
       lines.forEach(({ path, stroke, dash }) => {
@@ -219,7 +220,7 @@ export function constellation(key, state = {}, select) {
   const root = group(world);
   const earth = globe(root, 3, key === 'summer' ? 0.014 : 0.083);
   earth.position.z = 2.77;
-  label(earth, '地球', null, 30);
+  label(earth, tr('地球'), null, 30);
   chart.stars.forEach((star, i) => {
     const { x, y, distance, color, name } = star;
     const flat = vec(x, y - yCenter, 0);
@@ -232,7 +233,7 @@ export function constellation(key, state = {}, select) {
     node.userData.overlay = true;
     nodes.push(node);
     const action = select ? () => select(i) : null;
-    const size = ['参宿四', '参宿七', '北极星', '织女星'].includes(name) ? 0.093 : 0.062;
+    const size = [tr('参宿四'), tr('参宿七'), tr('北极星'), tr('织女星')].includes(name) ? 0.093 : 0.062;
     mesh(
       node,
       new T.SphereGeometry(size, 18, 12),

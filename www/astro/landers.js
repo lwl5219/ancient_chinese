@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { vec, mesh, line, glow, tau } from './view.js';
 import {
@@ -124,8 +125,8 @@ function lander(root, eagle, sampler) {
     }
     rod(cabin, graphite, 0.06, [0.72, 2, 0], [0.72, 3.6, 0]);
     antenna(cabin, 1.14, 0.72, 3.6, 0).rotation.set(-0.66, 0.65, 0);
-    mark(cabin, '上升级', [-1, 2, 0], 6, -51);
-    mark(base, '下降级', [2, 2, 0], 7, 49);
+    mark(cabin, tr('上升级'), [-1, 2, 0], 6, -51);
+    mark(base, tr('下降级'), [2, 2, 0], 7, 49);
   } else {
     for (const s of sides) {
       rod(base, silver, 0.1, [0, 2.6, 0], [s * 3, 2.6, 0]);
@@ -222,8 +223,8 @@ function rover(root, type) {
     });
     cylinder(body, silver, 0.21, 0.22, 0.31, 1.03, 0.28, 2.11, 8);
     mark(mast, 'Mastcam-Z', [0, 1, 0], 2, -42);
-    mark(rtg, '核电池', [0, 0, -0.42], 3, -45);
-  } else mark(mast, mars ? '祝融号' : '玉兔二号', [0, 1, 0], 5, -38);
+    mark(rtg, tr('核电池'), [0, 0, -0.42], 3, -45);
+  } else mark(mast, mars ? tr('祝融号') : tr('玉兔二号'), [0, 1, 0], 5, -38);
 }
 function helicopter(root) {
   const heli = mount(root, 1.87, 2.07, -0.42, 'ingenuity');
@@ -234,7 +235,7 @@ function helicopter(root) {
   rod(heli, silver, 0.024, [0, 0.11, 0], [0, 0.56, 0]);
   panel(heli, 0.39, 0.26, 0, 0.57, 0).rotation.x = tau / 4;
   const rotors = sides.map((s) => box(heli, graphite, [1.38, 0.023, 0.106], 0, 0.36 + s * 0.08, 0));
-  mark(heli, '机智号', [0, 0.45, 0], 2.7, -39);
+  mark(heli, tr('机智号'), [0, 0.45, 0], 2.7, -39);
   return (dt, t) => {
     heli.position.y = 2.07 + 0.075 * Math.sin(2 * t);
     rotors.forEach((blade, i) => (blade.rotation.y = (i * tau) / 4 + sides[i] * t * 10));
@@ -248,7 +249,7 @@ function relay(root) {
   antenna(satellite, 0.66, 0, 0.2, 0.06).rotation.y = -0.63;
   for (const s of sides) panel(satellite, 0.76, 0.33, s * 0.56, 0, 0);
   glow(satellite, 0x62dfff, 2, 0.55);
-  mark(satellite, '鹊桥 · 地月 L2', [0, 0.41, 0], 3, -33);
+  mark(satellite, tr('鹊桥 · 地月 L2'), [0, 0.41, 0], 3, -33);
   const arc = new T.QuadraticBezierCurve3(start, vec(-0.6, 4.6, -1), end);
   line(root, arc.getPoints(60), 0x73e8ff, 1);
   const pulse = glow(root, 0x42ffff, 0.66, 1);
@@ -272,7 +273,7 @@ export function surfaceMission(root, key) {
     const base = mount(root, pair ? -1.98 : 0, 0, 0);
     base.scale.setScalar(pair ? 0.51 : 0.85);
     lander(base, false, !pair);
-    mark(base, pair ? '嫦娥四号' : '采样与上升组件', [0, 3, 0], 6, -49);
+    mark(base, pair ? tr('嫦娥四号') : tr('采样与上升组件'), [0, 3, 0], 6, -49);
     if (pair) {
       const yutu = mount(root, 1.94, 0, 1.27);
       yutu.scale.setScalar(0.68);
