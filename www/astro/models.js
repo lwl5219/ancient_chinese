@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { lunarOrbit, shadowCone, solarSpot } from './eclipses.js';
 import { satelliteSystem } from './moons.js';
 import { cometTails, heliopause } from './solar.js';
@@ -48,7 +49,7 @@ function comet() {
   nucleus.sun.set(-7.72, -1.64, 0).normalize();
   nucleus.spin.rotation.z = 0.42;
   nucleus.spin.material.uniforms.fill.value = 0.24;
-  label(nucleus, '彗核与彗发', () => focus(nucleus, 3.2, vec(-0.56, 0.2, 1)), -32);
+  label(nucleus, tr('彗核与彗发'), () => focus(nucleus, 3.2, vec(-0.56, 0.2, 1)), -32);
   glow(nucleus, 0x69e8ff, 3.96, 0.31);
   motes(
     nucleus,
@@ -100,14 +101,14 @@ export function detail(id, visit) {
     salt.position.set(0.487, 0.339, -0.812).multiplyScalar(1.003);
     glow(salt, 0xddfaff, 0.124, 0.88);
     glow(salt, 0xfff4cd, 0.044, 2.4);
-    label(salt, '奥卡托亮斑', null, -38).className = 'arm';
+    label(salt, tr('奥卡托亮斑'), null, -38).className = 'arm';
   }
   if (id === 13) {
     obj.sun.set(-0.95, 0.02, 0.34).normalize();
     const basin = group(obj.spin);
     feature = basin;
     basin.position.set(0.076, -0.87, 0.127);
-    label(basin, '南极 · 雷亚希尔维亚盆地', null, 46).className = 'belt';
+    label(basin, tr('南极 · 雷亚希尔维亚盆地'), null, 46).className = 'belt';
   }
   if (id === 3) world.position.x = -0.38;
   if (moonData[id]) system = satelliteSystem(obj, id, visit);
@@ -184,16 +185,16 @@ export function observatory(id, state, inspect) {
     anchor.position.set(...polar(r, a));
     label(anchor, text, null, -26).className = 'arm';
   };
-  if (icy) guide(3.45, '海王星轨道 · 30 AU', 0x6aaaff, 3.61, 0.77);
+  if (icy) guide(3.45, tr('海王星轨道 · 30 AU'), 0x6aaaff, 3.61, 0.77);
   else {
-    guide(2.66, '火星轨道', 0xea9462, 3.66, 0.68);
-    guide(7.33, '木星轨道', 0xffd883, 5.32, 0.68);
+    guide(2.66, tr('火星轨道'), 0xea9462, 3.66, 0.68);
+    guide(7.33, tr('木星轨道'), 0xffd883, 5.32, 0.68);
     gaps.forEach(([au, ratio], i) =>
-      guide(radius(au), ratio + ' 空隙', 0xe9b486, 4.38 - i * 0.74, 0.37),
+      guide(radius(au), ratio + tr(' 空隙'), 0xe9b486, 4.38 - i * 0.74, 0.37),
     );
   }
   const sun = globe(world, 0, 0.54);
-  label(sun, '太阳');
+  label(sun, tr('太阳'));
   const nodes = {};
   data.members.forEach((key, i) => {
     const au = key === 12 ? 38 : bodies[key].au;
@@ -207,7 +208,7 @@ export function observatory(id, state, inspect) {
       charon.position.x = -0.71;
       charon.sun.copy(obj.sun);
     }
-    label(obj, key === 9 ? '冥王星与卡戎' : bodies[key].name, () => inspect(key), -34);
+    label(obj, key === 9 ? tr('冥王星与卡戎') : bodies[key].name, () => inspect(key), -34);
   });
 
   return (key) => {
@@ -225,11 +226,11 @@ export function outer(id) {
   system = group(world);
   const boundary = heliopause(system, cloud ? 2.1 : 5.25);
   const sun = globe(system, 0, cloud ? 0.33 : 0.58);
-  label(sun, '太阳', () => focus(sun, sun.radius * 6));
+  label(sun, tr('太阳'), () => focus(sun, sun.radius * 6));
   for (const r of [0.88, 1.34, 1.78]) orbit(system, r, 0xb5d7ff, 0.15);
   const anchor = group(system);
   anchor.position.set(cloud ? -2.54 : -6.6, 0.36, 0);
-  label(anchor, '太阳风层顶', () => focus(boundary, cloud ? 9 : 20), -26).className = 'arm';
+  label(anchor, tr('太阳风层顶'), () => focus(boundary, cloud ? 9 : 20), -26).className = 'arm';
   if (cloud) {
     motes(
       system,
@@ -255,10 +256,10 @@ export function outer(id) {
     );
     const marker = group(belt);
     marker.position.set(1.88, 0, 0);
-    label(marker, '柯伊伯带', null, 32).className = 'belt';
+    label(marker, tr('柯伊伯带'), null, 32).className = 'belt';
     const edge = group(system);
     edge.position.set(3.82, 4.23, 0);
-    label(edge, '奥尔特云 · 假想球壳', null, -30).className = 'arm';
+    label(edge, tr('奥尔特云 · 假想球壳'), null, -30).className = 'arm';
   } else {
     wind = motes(
       system,
@@ -272,7 +273,7 @@ export function outer(id) {
     probe.position.set(5.52, 2.64, 0);
     glow(probe, 0x98eaff, 0.64, 1.4);
     line(system, [vec(), probe.position], 0xede9b4, 0.44);
-    label(probe, '旅行者 1 号', () => focus(probe, 8), -24).className = 'belt';
+    label(probe, tr('旅行者 1 号'), () => focus(probe, 8), -24).className = 'belt';
   }
 }
 export function compare(select) {
@@ -525,7 +526,7 @@ export function milky(state, select) {
   }
   const bar = group(galaxy);
   bar.position.set(-2.18, 0, 0);
-  label(bar, '中央棒', () => select(1), -129).className = 'arm';
+  label(bar, tr('中央棒'), () => select(1), -129).className = 'arm';
   const halo = [];
   for (let i = 0; i < 17; i++) {
     const cluster = group(galaxy);
@@ -592,7 +593,7 @@ export function milky(state, select) {
       if (i !== 3)
         label(
           n,
-          ['银心', '核球', '太阳系', '', '球状星团'][i],
+          [tr('银心'), tr('核球'), tr('太阳系'), '', tr('球状星团')][i],
           () => select(i),
           [104, -111, 79, 0, -36][i],
         ).className = i === 2 ? 'belt' : 'hotspot';
@@ -606,7 +607,7 @@ export function milky(state, select) {
       return n;
     },
   );
-  for (const [i, name] of ['英仙臂', '人马臂', '矩尺臂', '盾牌–半人马臂'].entries()) {
+  for (const [i, name] of [tr('英仙臂'), tr('人马臂'), tr('矩尺臂'), tr('盾牌–半人马臂')].entries()) {
     const n = group(galaxy);
     arms.push(n);
     n.position.copy(center(i, [7.35, 6.8, 7.4, 6.64][i]));
@@ -662,7 +663,7 @@ function tiltGuide(earth) {
   }
   const anchor = group(earth);
   anchor.position.set(0.39 * r, 1.64 * r, 0);
-  label(anchor, '地轴 23.5°', null, -17).className = 'belt';
+  label(anchor, tr('地轴 23.5°'), null, -17).className = 'belt';
 }
 export function earthSystem(state, tick, select) {
   const season = state.mode === 'season',
@@ -721,8 +722,8 @@ export function earthSystem(state, tick, select) {
   sun.position.x = season ? 0 : -6.55;
   const earth = globe(world, 3, season ? 1.54 : 1.34);
   earth.sun.set(-1, 0, 0);
-  label(sun, '太阳', () => select(0), 30);
-  label(earth, '地球', () => select(3), season ? 30 : -30);
+  label(sun, tr('太阳'), () => select(0), 30);
+  label(earth, tr('地球'), () => select(3), season ? 30 : -30);
   if (season) {
     orbit(world, orbitRadius, 0xffdd92, 0.6);
     latitudeGrid(earth);
@@ -736,7 +737,7 @@ export function earthSystem(state, tick, select) {
     if (phase) orbit(world, orbitRadius).rotation.z = -5.1 * rad;
     moon = globe(world, 10, phase || solar ? 0.55 : 0.48);
     moon.sun.set(-1, 0, 0);
-    label(moon, '月球', () => select(10), phase || solar ? 31 : 64);
+    label(moon, tr('月球'), () => select(10), phase || solar ? 31 : 64);
     for (const z of [-1.26, 1.26])
       world.add(new T.ArrowHelper(vec(1, 0, 0), vec(-5.2, 0, z), 1.08, 0xffdc7c, 0.26, 0.135));
     if (solar) {

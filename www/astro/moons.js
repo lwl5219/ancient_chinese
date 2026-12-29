@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { moons } from './data.js';
 import { surface, glowMap, gasMap } from './textures.js';
@@ -185,7 +186,7 @@ export function moonCloseup(m) {
     body.spin.rotation.y = -1.74;
     crater = group(body.spin);
     crater.position.set(0.71, 0.215, -0.3);
-    label(crater, '斯蒂克尼撞击坑', null, -68).className = 'arm';
+    label(crater, tr('斯蒂克尼撞击坑'), null, -68).className = 'arm';
   }
   if (m.key === 'io' || m.key === 'enceladus') {
     plume = fountain(body, m.key === 'io');

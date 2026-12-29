@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import { onProgress, ready } from './textures.js';
 import { available } from './view.js';
 
@@ -34,7 +35,7 @@ function stopWaiting() {
 function errorMessage() {
   stopWaiting();
   document.querySelector('#layout').hidden = false;
-  fallback.textContent = '有些资源未能加载，请检查网络后重试。';
+  fallback.textContent = tr('有些资源未能加载，请检查网络后重试。');
   fallback.hidden = false;
 }
 function report(value, failed) {

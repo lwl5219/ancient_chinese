@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { vec, mesh, line, tau, label, focus } from './view.js';
 import {
@@ -74,7 +75,7 @@ export function optical(root, key) {
     rod(door, foil(silver), r, [0, r, 0], [0, r, 0.13], 80);
     ring(door, white, r, 0.046, 0, r, 0.14);
     rod(door, graphite, r * 0.91, [0, r, 0.13], [0, r, 0.16], 80);
-    mark(door, '舱门', [0, r * 1.6, 0], 7);
+    mark(door, tr('舱门'), [0, r * 1.6, 0], 7);
   } else {
     tube(graphite, 1.69, -end - 0.3, -end);
     ring(root, gold, 1.41, 0.18, 0, 0, -end - 0.3).name = 'docking-ring';
@@ -88,16 +89,16 @@ export function optical(root, key) {
         -end - 0.42,
       );
     const dock = mount(root, 0, 0, -end);
-    label(dock, '对接环', () => focus(dock, 9, vec(0.4, 0.1, -1)), -54);
+    label(dock, tr('对接环'), () => focus(dock, 9, vec(0.4, 0.1, -1)), -54);
   }
   const target = mount(root, 0, 0, 3.12);
   label(
     target,
-    scope.diameter.toFixed(1) + ' m 主镜',
+    scope.diameter.toFixed(1) + tr(' m 主镜'),
     () => focus(target, 7, vec(0, 0, 1).transformDirection(root.matrixWorld)),
     65,
   );
-  mark(root, '太阳翼', [7, 1, 0], 10);
+  mark(root, tr('太阳翼'), [7, 1, 0], 10);
 }
 
 export function fast(root) {
@@ -155,8 +156,8 @@ export function fast(root) {
       line(root, [vec(x, rim + 91, z), vec(x * 1.24, rim, z * 1.24 + s * 33)], white, 0.8);
     }
   }
-  mark(root, '500 m 反射面', [150, 40, 10], 550, 55);
-  mark(cabin, '馈源舱', [0, 0, 0], 92, -48);
+  mark(root, tr('500 m 反射面'), [150, 40, 10], 550, 55);
+  mark(cabin, tr('馈源舱'), [0, 0, 0], 92, -48);
 }
 
 function module(parent, start, end, r, name) {
@@ -219,9 +220,9 @@ function tiangong(root, single) {
   });
   module(root, [0, 0, -10], [0, 0, -14], 1.25, ships[0]);
   rod(root, foil(silver), 1.45, [0, 0, -14], [0, 0, -16.3], 24);
-  module(root, [0, 0, -16.3], [0, 0, -18.5], 1.36, '推进舱');
+  module(root, [0, 0, -16.3], [0, 0, -18.5], 1.36, tr('推进舱'));
   module(root, [0, 0, 6], [0, 0, 14], 1.78, ships[1]);
-  module(root, [0, 0, 14], [0, 0, 18.5], 1.37, '货船推进舱');
+  module(root, [0, 0, 14], [0, 0, 18.5], 1.37, tr('货船推进舱'));
   for (const s of sides)
     for (const z of [-17.4, 16]) {
       rod(root, silver, 0.1, [s, 0, z], [s * 3, 0, z]);
@@ -260,15 +261,15 @@ function iss(root, single) {
         for (const k of sides) panel(wing, 5.7, 32, k * 3.33, t * 18, 0, true);
       }
     }
-    module(root, [0, 0, 6], [s * 11, 0, 6], 2.2, '实验舱');
-    module(root, [0, s * 2, 0], [0, s * 8, 0], 2, '节点舱');
+    module(root, [0, 0, 6], [s * 11, 0, 6], 2.2, tr('实验舱'));
+    module(root, [0, s * 2, 0], [0, s * 8, 0], 2, tr('节点舱'));
   }
-  for (let i = 0; i < 7; i++) module(root, [0, 0, i * 7 - 22], [0, 0, i * 7 - 15], 2.27, '加压舱');
+  for (let i = 0; i < 7; i++) module(root, [0, 0, i * 7 - 22], [0, 0, i * 7 - 15], 2.27, tr('加压舱'));
   for (const s of sides) panel(root, 8, 3.6, s * 6, 0, 23).rotation.x = -0.72;
   if (single) {
-    mark(root, '太阳翼', [-40, 18, -8], 50, -47);
-    mark(root, '散热板', [19, 14, 3], 36, -38);
-    mark(root, '加压舱', [0, 0, 11], 28, 65);
+    mark(root, tr('太阳翼'), [-40, 18, -8], 50, -47);
+    mark(root, tr('散热板'), [19, 14, 3], 36, -38);
+    mark(root, tr('加压舱'), [0, 0, 11], 28, 65);
   }
 }
 export function station(root, key) {

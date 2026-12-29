@@ -1,3 +1,4 @@
+import { tr } from './i18n.js';
 import * as T from 'three';
 import { halleyPosition, eccentricAnomaly } from './orbit.js';
 import { rocks } from './assets.js';
@@ -148,11 +149,11 @@ export function solar(state, select) {
   windLabel = group(world);
   windLabel.position.set(20, 20.5, 1);
   if (linear) windLabel.position.multiplyScalar(2);
-  label(windLabel, '太阳风层顶', null, -22).className = 'arm';
+  label(windLabel, tr('太阳风层顶'), null, -22).className = 'arm';
   shellLabel = group(world);
   shellLabel.position.set(-23, 24, 1);
   if (linear) shellLabel.position.multiplyScalar(2);
-  label(shellLabel, '奥尔特云 · 假想球壳', null, -26).className = 'arm';
+  label(shellLabel, tr('奥尔特云 · 假想球壳'), null, -26).className = 'arm';
   nodes.main = belt(linear ? 2.2 : 10.05, linear ? 1 : 2.1, linear ? 220 : 2650, 0xab896c);
   nodes.kuiper = belt(linear ? 30 : 23.5, linear ? 20 : 4.1, 4400, 0x6690b0);
   cloud = particles(
@@ -194,8 +195,8 @@ export function solar(state, select) {
   }
   addBodies();
   for (const [k, a, r, title] of [
-    ['main', 2, 11, '主小行星带'],
-    ['kuiper', 3.58, 25, '柯伊伯带'],
+    ['main', 2, 11, tr('主小行星带')],
+    ['kuiper', 3.58, 25, tr('柯伊伯带')],
   ]) {
     const anchor = (anchors[k] = group(world));
     anchor.position.set(...polar(linear ? (k === 'main' ? 2.7 : 38) : r, a));
@@ -256,7 +257,7 @@ export function cometTails(nucleus, age, close) {
     if (!close) continue;
     const anchor = group(nucleus);
     anchor.position.set(4.95, dust ? -1.22 : 1.05, 0);
-    label(anchor, dust ? '尘埃尾' : '离子尾', null, dust ? 40 : -36).className = dust
+    label(anchor, dust ? tr('尘埃尾') : tr('离子尾'), null, dust ? 40 : -36).className = dust
       ? 'belt'
       : 'arm';
   }
