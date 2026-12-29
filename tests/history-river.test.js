@@ -13,7 +13,7 @@ const files = fs.readdirSync(root, { recursive: true }).map(name => path.join(ro
 const data = import('../www/history/data/index.js');
 
 test('中国朝代顺序、年代和史料标记', async () => {
-  const { CHINA_DYNASTIES: eras } = await data;
+  const { CHINA_DYNASTIES: eras, ALL_CARDS } = await data;
   assert.deepEqual(eras.map(e => e.name), [
     '三皇五帝', '夏', '商', '西周', '东周·春秋', '东周·战国', '秦', '西汉', '新', '东汉', '三国', '西晋',
     '东晋十六国', '南北朝', '隋', '唐', '五代十国', '北宋', '南宋', '元', '明', '清', '中华民国', '中华人民共和国',
@@ -25,6 +25,9 @@ test('中国朝代顺序、年代和史料标记', async () => {
     assert.ok(Array.isArray(era.keyEvents) && era.keyEvents.length, era.name);
     assert.ok(Number.isInteger(era.yearStart) && Number.isInteger(era.yearEnd), era.name);
     assert.ok(era.yearStart <= era.yearEnd && (!i || eras[i - 1].yearStart <= era.yearStart), era.name);
+    const cards = ALL_CARDS.filter(c => c.track === 'china' &&
+      era.yearsAgoEnd <= c.yearsAgo && c.yearsAgo <= era.yearsAgoStart);
+    assert.ok(cards.length >= 3, era.name + ' 卡片数 ' + cards.length);
   }
 });
 
@@ -32,7 +35,7 @@ test('五条时间线、展品、学科和小游戏齐全', async () => {
   const d = await data;
   assert.equal(d.TRACKS.length, 5);
   assert.equal(d.WORLD_ERAS.length, 13);
-  assert.ok(d.ALL_CARDS.length >= 120);
+  assert.ok(d.ALL_CARDS.length >= 350);
   assert.equal(Object.keys(d.CARD_MAP).length, d.ALL_CARDS.length);
   assert.equal(d.TURNING_POINTS.length, 13);
   assert.equal(d.HALLS.length, 12);
@@ -41,6 +44,35 @@ test('五条时间线、展品、学科和小游戏齐全', async () => {
   for (const rounds of [d.WHICH_FIRST_PAIRS, d.SORT_CHALLENGES, d.QUIZ_QUESTIONS]) {
     assert.ok(Array.isArray(rounds) && rounds.length);
   }
+});
+
+test('卡片年代、层级、双层内容和关联条目有效', async () => {
+  const { ALL_CARDS, CARD_MAP, ERA_MAP, DISCIPLINE_MAP, HALL_MAP, TRACKS } = await data;
+  for (const c of ALL_CARDS) {
+    assert.ok(c.id?.trim() && CARD_MAP[c.id] === c, c.id);
+    assert.ok(TRACKS.some(t => t.id === c.track), c.id);
+    assert.ok([1, 2, 3].includes(c.tier), c.id);
+    assert.ok(Number.isFinite(c.yearsAgo) && c.yearsAgo >= 0 && c.yearsAgo <= 14e9, c.id);
+    if (c.yearStart != null && c.yearEnd != null) assert.ok(c.yearStart <= c.yearEnd, c.id);
+    for (const key of ['hook', 'oneLiner', 'kidStory', 'parentDetail']) {
+      assert.ok(c[key]?.trim(), c.id + ' ' + key);
+    }
+    assert.ok(Array.isArray(c.bullets) && c.bullets.length >= 2 && c.bullets.every(b => b.trim()), c.id);
+    assert.ok(Array.isArray(c.disciplines) && c.disciplines.length, c.id);
+    for (const id of c.disciplines) assert.ok(Object.hasOwn(DISCIPLINE_MAP, id), c.id + ' ' + id);
+    assert.ok(HALL_MAP[c.hallId]?.exhibits.some(e => e.id === c.exhibitId), c.id);
+    assert.ok(Array.isArray(c.related) && c.related.length, c.id);
+    for (const id of c.related) {
+      assert.ok(id !== c.id && (Object.hasOwn(CARD_MAP, id) || Object.hasOwn(ERA_MAP, id)), c.id + ' ' + id);
+    }
+  }
+});
+
+test('人物和化石搜索优先命中对应卡片', async () => {
+  const { searchTimeline } = await data;
+  for (const [query, id] of Object.entries({
+    王莽: 'wang_mang', 郑和: 'zhenghe_ship', 花拉子米: 'khwarizmi', 提塔利克鱼: 'land_colonization',
+  })) assert.equal(searchTimeline(query)[0]?.id, id, query);
 });
 
 test('凯撒与西汉同时代', async () => {
@@ -79,6 +111,22 @@ test('静态导入、动态导入和展厅模块均可解析', async () => {
     for (const [, name] of read(file).matchAll(/\b(?:from\s*|import\s*(?:\(\s*)?)['"]([^'"]+)['"]/g)) check(file, name);
   }
   for (const hall of (await data).HALLS) check(path.join(root, 'index.html'), hall.modulePath);
+});
+
+test('场景引用的静态模型与按展品 ID 加载的恐龙模型均存在', async () => {
+  const { HALLS, DINOSAUR_SPECS } = await data;
+  const models = new Set();
+  for (const file of files.filter(f => f.startsWith(path.join(root, 'scenes') + path.sep) && f.endsWith('.js'))) {
+    for (const [, name] of read(file).matchAll(/['"`]([^'"`\n]+\.glb)['"`]/g)) models.add(name);
+  }
+  const dinosaurs = HALLS.find(h => h.modulePath.endsWith('/hall-dinosaurs.js'));
+  for (const { id } of dinosaurs.exhibits) {
+    if (DINOSAUR_SPECS.some(d => d.id === id)) models.add('./assets/models/' + id + '.glb');
+  }
+  for (const name of models) {
+    const file = path.resolve(root, name);
+    assert.ok(files.includes(file) && fs.statSync(file).size > 0, name);
+  }
 });
 
 test('时间长河和单个模型符合体积预算', () => {

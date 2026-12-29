@@ -1,41 +1,42 @@
 import * as THREE from 'three'
-import { exhibit, group, ball, drum, box, rod, glow, label, lit, finish, instances } from './stage.js'
+import { exhibit, group, drum, box, rod, glow, label, lit, loadGLB, instances } from './stage.js'
 
-function pyramids() {
-  const s = exhibit([3.88, 4.76, 9.35], [0, 0.72, 0])
-  box(s.group, [0, -0.25, 0], [7.95, 0.49, 5.47], 0xe1b16b)
-  box(s.group, [0, 0.01, 2.16], [7.94, 0.06, 0.86], 0x248eb1)
-  const stone = finish(0xe2ac57, { transparent: true })
-  const tomb = group(s.group, [-2.16, 0, -1.12])
-  for (const [i, x, z, w, name] of [
-    [0, -2.16, -1.12, 2.94, '胡夫'],
-    [1, 0.63, -0.38, 2.52, '哈夫拉'],
-    [2, 2.83, 0.29, 1.54, '孟卡拉'],
-  ]) {
-    const h = w * 0.72
-    const pyramid = drum(s.group, [x, h / 2, z], 0, w / Math.SQRT2, h, i ? 0xd49f54 : stone, 4)
-    pyramid.rotation.y = Math.PI / 4
-    drum(s.group, [x, h * 0.944, z], 0, w * 0.081, h * 0.115, i === 1 ? 0xfff0c3 : 0xf7c878, 4).rotation.y =
-      Math.PI / 4
-    s.labels.push(label(name, [x, h + 0.39, z], i === 0))
+async function pyramids() {
+  const s = exhibit([3.63, 4.5, 8.65], [0, 0.49, 0])
+  const plateau = await loadGLB('./assets/models/giza_pyramids.glb')
+  plateau.scale.setScalar(8)
+  s.group.add(plateau)
+  s.labels = [
+    label('胡夫', [-1.57, 2.12, -0.52], true),
+    label('哈夫拉', [0.89, 2.09, -0.31]),
+    label('孟卡拉', [2.56, 1.25, 0.45]),
+    label('狮身人面像', [0.12, 1.24, 1.61]),
+  ]
+  /* The stepped courses share materials across pyramids. Split at the gap west of Khafre. */
+  const stones = []
+  const site = plateau.getObjectByName('giza_pyramids')
+  for (const part of [...site.children]) {
+    if (!['e7bb74', 'd4a15c'].includes(part.material.name)) continue
+    const { index, attributes } = part.geometry
+    const khufu = [], others = []
+    for (let i = 0; i < index.count; i += 3) {
+      const target = attributes.position.getX(index.getX(i)) < -0.34 ? khufu : others
+      target.push(index.getX(i), index.getX(i + 1), index.getX(i + 2))
+    }
+    const stone = part.material.clone()
+    stone.transparent = true
+    site.add(new THREE.Mesh(part.geometry.clone().setIndex(khufu), stone))
+    part.geometry.setIndex(others)
+    stones.push(stone)
   }
+  const tomb = group(s.group, [-1.57, 0.17, -0.52])
+  tomb.scale.setScalar(0.82)
   box(tomb, [0.03, 0.71, 0], [0.47, 0.29, 0.48], lit(0xff901f))
   for (let i = 0; i < 4; i++)
     box(tomb, [0.03, 0.88 + i * 0.076, 0], [0.63 - 0.075 * i, 0.052, 0.51], 0xfadd8b)
   rod(tomb, [0.03, 0.64, 0], [0.03, 0.18, 1.28], 0.052, lit(0xffdc58))
   const aura = glow(tomb, [0.03, 0.68, 0.25], 1.95, 0xffae22)
   tomb.visible = false
-  const sphinx = group(s.group, [0.06, 0, 1.19])
-  sphinx.rotation.y = 1.12
-  ball(sphinx, [0, 0.21, 0], [0.31, 0.24, 0.68], 0xc68e43)
-  for (const d of [-1, 1]) {
-    ball(sphinx, [d * 0.23, 0.11, 0.64], [0.104, 0.11, 0.51], 0xf3c473)
-    ball(sphinx, [d * 0.19, 0.61, 0.42], [0.11, 0.29, 0.19], 0xc9934b)
-    ball(sphinx, [d * 0.072, 0.71, 0.639], 0.025, 0x533c2b)
-  }
-  ball(sphinx, [0, 0.68, 0.49], [0.19, 0.24, 0.17], 0xe3ad5e)
-  drum(sphinx, [0, 0.83, 0.44], 0.23, 0.28, 0.19, 0xf3c576, 8)
-  s.labels.push(label('狮身人面像', [0.49, 1.23, 1.33]))
   let reveal = 0
   s.easterEggHint = '看看国王墓室'
   s.onEasterEgg = () => {
@@ -45,8 +46,10 @@ function pyramids() {
   s.update = (t, dt) => {
     reveal = Math.max(0, reveal - dt)
     tomb.visible = reveal > 0
-    stone.opacity = 1 - 0.85 * Math.min(1, reveal)
-    stone.depthWrite = !reveal
+    for (const stone of stones) {
+      stone.opacity = 1 - 0.92 * Math.min(1, reveal)
+      stone.depthWrite = !reveal
+    }
     aura.material.opacity = 0.54 + 0.23 * Math.sin(t * 4)
   }
   return s

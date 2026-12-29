@@ -1,98 +1,83 @@
 import * as THREE from 'three'
-import { exhibit, group, mesh, finish, box, ball, rod, slab, roof, label } from './stage.js'
+import { exhibit, group, mesh, finish, box, ball, rod, slab, roof, label, loadGLB } from './stage.js'
 
-function ships() {
-  const s = exhibit([3.42, 3.31, 9.35], [0, 1.42, 0])
+async function ships() {
+  const s = exhibit([3.42, 3.33, 9.55], [0, 1.62, 0])
   const waves = mesh(
     s.group,
     new THREE.PlaneGeometry(7.68, 5.15, 60, 38),
     finish(0x318da8, { roughness: 0.32 }),
   )
   waves.rotation.x = -Math.PI / 2
-  const fleet = [true, false].map((big) => {
-    const boat = group(s.group, big ? [0, 0, -0.69] : [0.94, 0, 1.54])
-    const wood = big ? 0x932f21 : 0x423329,
-      trim = big ? 0xffbe43 : 0x966849
-    if (!big) boat.scale.setScalar(0.36)
+  const flagship = await loadGLB('./assets/models/zhenghe_ship.glb')
+  flagship.scale.setScalar(5.85)
+  flagship.position.set(0, -0.16, -0.69)
+  const ship = group(s.group)
+  ship.add(flagship)
+  const boat = group(s.group, [0.94, 0, 1.54])
+  const wood = 0x423329, trim = 0x966849
+  boat.scale.setScalar(0.36)
+  slab(
+    boat,
+    [
+      [-3.47, 1.06],
+      [-2.82, -0.11],
+      [2.67, -0.11],
+      [3.46, 1.25],
+      [2.6, 0.81],
+      [-2.52, 0.81],
+    ],
+    1.21,
+    wood,
+  )
+  for (const d of [-1, 1]) {
+    box(boat, [0, 0.62, 0.61 * d], [6.1, 0.075, 0.041], trim)
+    for (let j = 0; j < 18; j++) ball(boat, [-2.71 + j * 0.32, 0.4, d * 0.61], 0.071, 0x302321, 9)
+  }
+  box(boat, [-2.42, 1, 0], [1.14, 0.6, 1.13], wood)
+  const masts = [[-1.9, 0], [0, 0], [1.94, 0]]
+  for (const [x, z] of masts) {
+    const h = 3.81 - Math.abs(x) * 0.45,
+      w = 1.42
+    rod(boat, [x, 0.72, z], [x, h + 0.23, z], 0.047, 0x683818, 0.029)
+    const sail = group(boat, [x, h, z])
+    sail.rotation.y = -0.29
+    const l = Math.min(h - 1.55, 2.31)
     slab(
-      boat,
+      sail,
       [
-        [-3.47, 1.06],
-        [-2.82, -0.11],
-        [2.67, -0.11],
-        [3.46, 1.25],
-        [2.6, 0.81],
-        [-2.52, 0.81],
+        [-w * 0.47, -l],
+        [w * 0.47, -l],
+        [w * 0.38, -0.14],
+        [-w * 0.32, 0],
       ],
-      1.21,
-      wood,
+      0.04,
+      0xd6c3a0,
     )
-    for (const d of [-1, 1]) {
-      box(boat, [0, 0.62, 0.61 * d], [6.1, 0.075, 0.041], trim)
-      for (let j = 0; j < 18; j++) ball(boat, [-2.71 + j * 0.32, 0.4, d * 0.61], 0.071, 0x302321, 9)
-    }
-    box(boat, [-2.42, 1, 0], [1.14, 0.6, 1.13], wood)
-    if (big) roof(boat, [-2.42, 1.3, 0], 1.32, 1.31, 0.32, trim)
-    const masts = big
-      ? [
-          [-2.4, 0],
-          [-1.78, -0.47],
-          [-1.2, 0.43],
-          [-0.65, -0.45],
-          [0, 0.14],
-          [0.62, -0.47],
-          [1.25, 0.47],
-          [1.84, -0.39],
-          [2.52, 0.11],
-        ]
-      : [
-          [-1.9, 0],
-          [0, 0],
-          [1.94, 0],
-        ]
-    for (const [x, z] of masts) {
-      const h = 3.81 - Math.abs(x) * 0.45 + (z < 0 ? 0.32 : 0),
-        w = big ? 0.95 : 1.42
-      rod(boat, [x, 0.72, z], [x, h + 0.23, z], 0.047, 0x683818, 0.029)
-      const sail = group(boat, [x, h, z])
-      sail.rotation.y = big ? 0.71 : -0.29
-      const l = Math.min(h - 1.55, 2.31)
-      slab(
+    for (let j = 0; j <= 6; j++) {
+      const f = j / 6
+      rod(
         sail,
-        [
-          [-w * 0.47, -l],
-          [w * 0.47, -l],
-          [w * 0.38, -0.14],
-          [-w * 0.32, 0],
-        ],
-        0.04,
-        big ? 0xffda8f : 0xd6c3a0,
-      )
-      for (let j = 0; j <= 6; j++) {
-        const f = j / 6
-        rod(
-          sail,
-          [-w * (0.32 + 0.15 * f), -l * f, 0.029],
-          [w * (0.38 + 0.09 * f), -l * f - 0.14 * (1 - f), 0.029],
-          0.019,
-          wood,
-        )
-      }
-      slab(
-        sail,
-        [
-          [0, 0.26],
-          [0.46, 0.16],
-          [0, 0.046],
-        ],
-        0.03,
-        0xc02e18,
+        [-w * (0.32 + 0.15 * f), -l * f, 0.029],
+        [w * (0.38 + 0.09 * f), -l * f - 0.14 * (1 - f), 0.029],
+        0.019,
+        wood,
       )
     }
-    return boat
-  })
+    slab(
+      sail,
+      [
+        [0, 0.26],
+        [0.46, 0.16],
+        [0, 0.046],
+      ],
+      0.03,
+      0xc02e18,
+    )
+  }
+  const fleet = [ship, boat]
   s.labels = [
-    label('郑和宝船 · 九桅复原示意', [-1.17, 4.32, -0.68], true),
+    label('郑和宝船 · 九桅复原示意', [-1.17, 4.72, -0.68], true),
     label('圣玛利亚号 · 比例示意', [1.25, 1.69, 1.57]),
   ]
   const p = waves.geometry.attributes.position

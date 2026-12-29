@@ -3,13 +3,9 @@ import {
   exhibit,
   group,
   mesh,
-  ball,
   box,
-  drum,
   ring,
-  rod,
   texture,
-  finish,
   lit,
   glow,
   label,
@@ -18,67 +14,17 @@ import {
   playGentleChime,
 } from './stage.js'
 
-// Stroke paths are centered on each inscription, independent of installed fonts.
-const glyphs = [
-  'M0 -70 C85 -70 85 70 0 70 C-85 70 -85 -70 0 -70 Z M-6 0 H6',
-  'M-30 -75 Q100 0 -30 75 Q24 0 -30 -75 Z M-10 0 H27',
-  'M-70 -38 V52 H70 V-38 M0 -84 V75',
-  'M0 -82 C50 -26 -50 26 0 82 M-61 -56 L-38 -27 M-60 24 L-38 57 M45 -64 L64 -29 M44 24 L62 57',
-  'M-66 -38 L-25 -67 L17 -58 V14 H69 L54 73 M-14 -55 V15 L-38 72 M4 18 L0 75 M17 -48 L54 -31 M17 -27 L52 -9 M-28 -63 L-24 -84 M-42 -43 L-39 -41',
-  'M-88 0 H88 M-65 -50 V50 M65 -50 V50 M-35 -34 H35 V34 H-35 Z M0 -86 V88 M-39 78 H39',
-]
-function boneMap(bright) {
-  return texture(
-    (c, w, h) => {
-      c.fillStyle = '#eac891'
-      c.fillRect(0, 0, w, h)
-      c.strokeStyle = '#93623866'
-      c.lineWidth = 5
-      c.stroke(
-        new Path2D(
-          'M512 0 V1536 M0 360 L375 420 512 355 680 420 1024 360 M0 783 L380 720 512 793 690 720 1024 783 M0 1130 L400 1190 512 1100 710 1190 1024 1130 M223 0 L147 276 208 549 137 780 199 1055 122 1320 M801 0 L888 280 816 549 895 790 821 1055 899 1360',
-        ),
-      )
-      for (let i = 0; i < 26000; i++) {
-        c.fillStyle = i % 2 ? '#79351121' : '#fff2ba47'
-        c.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 5, Math.random() * 9)
-      }
-      glyphs.forEach((path, i) => {
-        c.save()
-        c.translate(352 + (i % 2) * 320, 486 + Math.floor(i / 2) * 300)
-        c.scale(1.12, 1.12)
-        c.lineCap = 'round'
-        c.strokeStyle = bright ? '#fff27b' : '#612f19'
-        c.shadowColor = bright ? '#ff6700' : '#ffefbf'
-        c.shadowBlur = bright ? 35 : 4
-        c.lineWidth = 12
-        c.stroke(new Path2D(path))
-        c.restore()
-      })
-    },
-    1024,
-    1536,
-  )
-}
-function oracle() {
-  const s = exhibit([0.48, 2.68, 7.14], [0, 2.12, 0])
-  s.group.add(makeMuseumPedestal(1.59, 0.23))
-  const plastron = group(s.group, [0, 2.21, 0])
-  plastron.rotation.x = -0.13
-  const geo = new THREE.SphereGeometry(1, 88, 58),
-    p = geo.attributes.position,
-    uv = geo.attributes.uv
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i),
-      x = p.getX(i) * (1 + 0.12 * Math.cos(8 * y) - 0.22 * Math.exp(-((y - 0.51) ** 2) / 0.025))
-    p.setXYZ(i, x * 1.53, y * 1.98, p.getZ(i) * 0.29)
-    uv.setXY(i, 0.5 + x * 0.44, 0.5 + y * 0.5)
-  }
-  geo.computeVertexNormals()
-  const normal = boneMap(false),
-    bright = boneMap(true)
-  const mat = finish(0xffffff, { map: normal, emissiveMap: bright, emissive: 0xffb22c, emissiveIntensity: 0 })
-  mesh(plastron, geo, mat)
+async function oracle() {
+  const s = exhibit([0.48, 2.46, 7.6], [0, 1.94, 0])
+  const bone = await loadGLB('./assets/models/oracle_bone.glb')
+  bone.scale.setScalar(3.96)
+  bone.position.y = 0.23
+  s.group.add(bone, makeMuseumPedestal(1.59, 0.23))
+  const inscription = bone.getObjectByName('oracle_bone').children.find(
+    (part) => part.material.name === '503022',
+  ).material
+  inscription.emissive.set(0xffb22c)
+  inscription.emissiveIntensity = 0
   s.labels = [
     label('日　月', [-1.92, 3.34, 0]),
     label('山　水', [2.05, 2.22, 0]),
@@ -92,11 +38,9 @@ function oracle() {
   }
   s.update = (t, dt) => {
     timer = Math.max(0, timer - dt)
-    mat.map = timer ? bright : normal
-    mat.emissiveIntensity = timer ? 0.26 + 0.13 * Math.sin(t * 4) : 0
-  }
-  s.dispose = () => {
-    if (mat.map !== normal) normal.dispose()
+    const turn = Math.min(1, Math.max(0, (3 - timer) / 2.5))
+    bone.rotation.y = timer ? Math.PI * (1 - Math.cos(Math.PI * turn)) : 0
+    inscription.emissiveIntensity = timer ? 1.8 + 0.5 * Math.sin(t * 4) : 0
   }
   return s
 }
@@ -107,8 +51,8 @@ async function ding(ctx) {
   model.scale.setScalar(3.57)
   model.position.y = 0.29
   s.group.add(model, makeMuseumPedestal(2, 0.29))
-  // The source mesh has a flat top. Recess the center while preserving the
-  // Blender flanges, handles and relief bands around the outside.
+  /* The source mesh has a flat top. Recess the center while preserving the
+     Blender flanges, handles and relief bands around the outside. */
   const body = model.getObjectByName('body'),
     root = body.parent
   const bronze = body.material
@@ -156,36 +100,23 @@ async function ding(ctx) {
   return s
 }
 
-function bells() {
-  const s = exhibit([2.12, 2.42, 7.55], [0, 1.73, 0]),
-    bells = []
-  const red = 0x872821,
-    gold = 0xe7b958,
-    bronze = finish(0x487565, { metalness: 0.38, roughness: 0.45 })
-  for (const x of [-2.65, 2.65]) {
-    box(s.group, [x, 1.85, 0], [0.21, 3.7, 0.25], red)
-    box(s.group, [x, 0.12, 0], [0.49, 0.24, 1.02], 0x5f3425)
-    ball(s.group, [x, 3.74, 0], 0.16, gold)
-  }
-  for (let j = 0; j < 3; j++) {
-    const y = 1.3 + 1.09 * j
-    box(s.group, [0, y, 0], [5.96, 0.17, 0.26], red)
-    box(s.group, [0, y + 0.056, 0.132], [5.96, 0.026, 0.014], gold)
-    for (let i = 0; i < 5; i++) {
-      const g = group(s.group, [i - 2, y - 0.07, 0])
-      g.scale.setScalar(1.04 - j * 0.135 - i * 0.046)
-      rod(g, [0, 0, 0], [0, -0.24, 0], 0.056, gold)
-      const shell = group(g, [0, -0.55, 0])
-      shell.scale.z = 0.65
-      drum(shell, [0, 0, 0], 0.295, 0.42, 0.66, bronze)
-      for (const h of [-0.316, 0, 0.31]) ring(shell, [0, h, 0], 0.363 - h * 0.18, 0.022, gold)
-      for (const x of [-0.18, 0, 0.18])
-        for (const h of [-0.16, 0.15]) ball(shell, [x, h, 0.34 - Math.abs(x) * 0.32], 0.046, gold, 10)
-      const ripple = ring(g, [0, -0.83, 0], 0.51, 0.031, lit(0xffbb31, { transparent: true }))
-      ripple.visible = false
-      bells.push({ g, ripple })
-    }
-  }
+async function bells() {
+  const s = exhibit([2.12, 2.42, 7.55], [0, 1.73, 0])
+  const frame = await loadGLB('./assets/models/bianzhong.glb')
+  frame.scale.setScalar(6.1)
+  s.group.add(frame)
+  frame.updateMatrixWorld(true)
+  const rows = frame.children[0].children.filter((part) => /^(yong|niu)/.test(part.name))
+  /* Select five bells across each of the three differently sized rows. */
+  const bells = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 15, 17, 18, 20].map((index) => {
+    const bell = rows[index]
+    const bounds = new THREE.Box3().setFromObject(bell, true)
+    const g = group(s.group, [(bounds.min.x + bounds.max.x) / 2, bounds.max.y, 0])
+    g.attach(bell)
+    const ripple = ring(g, [0, bounds.min.y - bounds.max.y, 0], 0.45, 0.031, lit(0xffbb31, { transparent: true }))
+    ripple.visible = false
+    return { g, ripple }
+  })
   let time = Infinity,
     last = -1
   s.ownSound = true
@@ -207,7 +138,7 @@ function bells() {
     bells.forEach(({ g, ripple }, i) => {
       const u = time - i * 0.32
       ripple.visible = u >= 0 && u < 1.1
-      g.rotation.z = ripple.visible ? 0.22 * Math.sin(20 * u) * Math.exp(-3 * u) : 0
+      g.rotation.z = ripple.visible ? 0.045 * Math.sin(20 * u) * Math.exp(-3 * u) : 0
       if (ripple.visible) {
         ripple.scale.setScalar(0.72 + u * 1.48)
         ripple.material.opacity = 1 - u / 1.1

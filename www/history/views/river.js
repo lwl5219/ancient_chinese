@@ -137,7 +137,7 @@ function detail(row, ui) {
     related.push(
       ...ALL_CARDS.filter(
         (c) => c.track === row.track && c.yearsAgo <= row.yearsAgoStart && c.yearsAgo >= row.yearsAgoEnd,
-      ).slice(0, 5),
+      ).sort(byAge),
     )
   if (!related.length)
     related.push(...ALL_CARDS.filter((c) => c.hallId === row.hallId && c.id !== row.id).slice(0, 3))
@@ -325,8 +325,8 @@ export function mount(root, ui) {
     preset = '全景'
   const px = (unit) => (unit - left) * zoom * width
   const at = (x) => left + x / (width * zoom)
-  const matches = (row) => !subject || row.disciplines.includes(subject)
-  const dim = (row) => (matches(row) ? '' : ' dim')
+  const matches = (row) => !!subject && row.disciplines.includes(subject)
+  const dim = (row) => (subject && !matches(row) ? ' dim' : '')
   const visible = (x) => x >= -0.1 && x <= width + 0.1
   const focused = (item) => (item.id === selected ? ' chosen' : '')
 
@@ -377,19 +377,28 @@ export function mount(root, ui) {
       html += `<button class="band${dim(era)}${focused(era)}${lit ? ' lit' : ''}" data-card="${era.id}" aria-label="${era.name}" title="${era.name} · ${era.years}" style="left:${x1}px;width:${size}px;top:${85 + 17 * level}px;background:${era.color}">${lit && size > 15 ? '★' : ''}${label}</button>`
     }
     const rows = [[], []]
+    const maxTier = zoom < 2.5 ? 1 : zoom < 7 ? 2 : 3
+    const tier = (c) => c.tier ?? 3
     const priority = (c) =>
-      (selected === c.id ? 10 : 0) + (matches(c) ? 4 : 0) + (favorites.has(c.id) ? 1 : 0)
-    const cards = t.cards
+      (selected === c.id ? 16 : 0) + (matches(c) ? 8 : 0) + (favorites.has(c.id) ? 4 : 0) - tier(c)
+    t.visibleCards = t.cards
+      .filter((c) => tier(c) <= maxTier || selected === c.id || matches(c))
       .filter((c) => visible(px(position(c.yearsAgo))))
       .sort((a, b) => priority(b) - priority(a) || byAge(a, b))
-    for (const c of cards) {
+    const pinXs = []
+    for (const c of t.visibleCards) {
       const x = px(position(c.yearsAgo))
       const lit = ui.discovered.has(c.id)
       const name = zoom > 4 ? c.name : (abbreviations[c.id] ?? c.name)
       const w = Math.min(zoom < 4 ? 111 : 162, Math.max(50, name.length * 14 + (lit ? 36 : 20)))
-      const box = pack(rows, x, w, width, Math.min(width * 0.2, zoom < 3 ? 135 : 105))
+      const reach = selected === c.id ? width : Math.min(width * 0.2, zoom < 3 ? 135 : 105)
+      const box = pack(rows, x, w, width, reach)
       const cls = dim(c) + focused(c)
-      pins += `<circle cx="${x}" cy="43" r="${box ? 4 : 2.4}" class="${cls}"/>`
+      // Nearby dates share a marker and remain individually selectable in the picker.
+      if (!pinXs.some((p) => Math.abs(p - x) < 8)) {
+        pinXs.push(x)
+        pins += `<circle cx="${x}" cy="43" r="${box ? 4 : 2.4}" class="${cls}"/>`
+      }
       if (!box) continue
       const y = box.index ? 64 : 22
       pins += `<path d="M${x} 43L${box.l + w / 2} ${y}" class="${cls}"/>`
@@ -662,7 +671,7 @@ export function mount(root, ui) {
       const isAxis = lane.matches('.axis')
       const offset = e.clientY - lane.getBoundingClientRect().top
       if (Math.abs(offset - (isAxis ? 40 : 43)) < 7) {
-        const rows = isAxis ? TURNING_POINTS : tracks[lanes.indexOf(lane.querySelector('.marks'))].cards
+        const rows = isAxis ? TURNING_POINTS : tracks[lanes.indexOf(lane.querySelector('.marks'))].visibleCards
         const nearby = rows.filter((c) => Math.abs(px(position(c.yearsAgo)) - x) < 8)
         if (nearby.length === 1) return showCard(nearby[0].id)
         if (nearby.length) return directory(isAxis ? '大转折' : '附近的时间档案', nearby)

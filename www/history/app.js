@@ -87,7 +87,7 @@ function contemporaryStrip(age, compact = false) {
   return `<div class="contemporaries ${compact ? 'compact' : ''}">${tracks
     .map((track) => {
       const eras = byTrack[track.id] ?? []
-      const near = cards.filter((c) => c.track === track.id).slice(0, compact ? 1 : 2)
+      const near = cards.filter((c) => c.track === track.id).slice(0, compact ? 1 : 3)
       const context = {
         cosmos: age > 4.54e9 ? '地球还未形成' : '地球绕太阳公转',
         life: age > 3.7e9 ? '寻找最早的生命痕迹' : age < 11000 ? '智人与农作物' : '生命在演化',

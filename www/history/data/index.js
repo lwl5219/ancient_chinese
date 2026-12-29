@@ -71,7 +71,7 @@ function closeMatch(term, field) {
 function rank(entry, term) {
   const { name, aliases, summary, years } = entry
   if (name === term) return 100
-  if (aliases.includes(term)) return 95
+  if (aliases.includes(term)) return name.startsWith(term) ? 96 : 95
   if (name.startsWith(term)) return 90
   if (name.includes(term)) return 85
   if (aliases.some(alias => alias.startsWith(term))) return 80
