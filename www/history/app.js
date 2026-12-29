@@ -64,6 +64,7 @@ const { searchTimeline, ALL_CARDS, TRACKS, getContemporaries } = catalogue
 renderHeader(translations)
 progress(60, t("正在连接六个时代…", "Linking six eras…"))
 const pages = {
+  dynasty: () => import('./views/dynasty-view.js'),
   river: () => import('./views/river.js'),
   halls: () => import('./views/hall-view.js'),
   calendar: () => import('./views/calendar.js'),
@@ -153,7 +154,7 @@ async function route(restore = null) {
   $('#toast').textContent = ''
   const [page, hall, exhibit] = location.hash.slice(1).split('/')
   const next = page === 'hall' ? 'halls' : Object.hasOwn(pages, page) ? page : 'river'
-  if (!restore && active === next) {
+  if (!restore && active === next && next !== 'dynasty') {
     if (next === 'halls') view.open(hall, exhibit)
     if (next === 'river' && hall) view.showCard(hall)
     return view
@@ -163,7 +164,7 @@ async function route(restore = null) {
   view?.dispose?.()
   active = next
   for (const a of document.querySelectorAll('nav a')) {
-    if (a.hash === '#' + active) a.setAttribute('aria-current', 'page')
+    if (a.hash === '#' + (active === 'dynasty' ? 'river' : active)) a.setAttribute('aria-current', 'page')
     else a.removeAttribute('aria-current')
   }
   main.replaceChildren()
@@ -268,12 +269,12 @@ onLangChange(async lang => {
     ...view?.snapshot?.(),
     scroll: window.scrollY,
     answer: main.querySelector('[data-discover][aria-expanded="true"]')?.dataset.discover,
-    parent: !!main.querySelector('.entry details[open], .hall-info details[open]'),
+    parent: !!main.querySelector('.entry details[open], .hall-info details[open], .dynasty details[open]'),
   }
   const current = await route(restore)
   const hookButton = main.querySelector('[data-discover]')
   if (restore.answer && hookButton?.dataset.discover === restore.answer) hookButton.click()
-  const parent = main.querySelector('.entry details, .hall-info details')
+  const parent = main.querySelector('.entry details, .hall-info details, .dynasty details')
   if (parent) parent.open = restore.parent
   await current?.ready
 })

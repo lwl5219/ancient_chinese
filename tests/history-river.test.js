@@ -106,7 +106,10 @@ test('严格限制脚本来源，importmap 哈希匹配，所有资源均在本�
   assert.deepEqual(list[1].trim().split(/\s*\n\s*/), items);
   for (const file of [...files, path.join(shared, 'disciplines.js')]) {
     if (!/\.(html|js|css)$/.test(file)) continue;
-    const code = file === path.join(root, 'index.html') ? html.replace(list[0], '') : read(file);
+    let code = file === path.join(root, 'index.html') ? html.replace(list[0], '') : read(file);
+    if (file === path.join(root, 'data/dynasty-pages.js')) {
+      code = code.replace(/"pageUrl": "https:\/\/commons\.wikimedia\.org\/wiki\/File:[^"]+"/g, '');
+    }
     assert.doesNotMatch(code, /https?:\/\/|["'`(][ \t]*\/\//i, file);
   }
 });
@@ -380,5 +383,56 @@ test('dynasty and world lanes are disjoint and both contain Caesar', async () =>
     }
     const span = rows.find(row => row.id === id);
     assert.ok(span.u0 < u && u < span.u1);
+  }
+});
+
+test('all dynasty galleries have bilingual stories, portraits and valid exhibit links', async () => {
+  const { CHINA_DYNASTIES, CARD_MAP, HALL_MAP } = await data;
+  const { DYNASTY_PAGES: pages } = await import('../www/history/data/dynasty-pages.js');
+  assert.deepEqual(Object.keys(pages), CHINA_DYNASTIES.map(d => d.id));
+  function bilingual(row, keys) {
+    for (const key of keys) {
+      assert.ok(row[key]?.trim(), key);
+      assert.ok(row[key+'En']?.trim(), key+'En');
+      assert.doesNotMatch(row[key+'En'], /\p{Script=Han}/u);
+    }
+  }
+  for (const { events, figures, artifacts } of Object.values(pages)) {
+    assert.ok(events.length >= 4 && events.length <= 8);
+    assert.ok(figures.length >= 3 && figures.length <= 6);
+    assert.ok(artifacts.length >= 2 && artifacts.length <= 4);
+    for (const event of events) {
+      bilingual(event, ['year', 'title', 'summary']);
+      if (event.cardId) assert.ok(CARD_MAP[event.cardId]);
+    }
+    for (const figure of figures) bilingual(figure, ['role', 'years']);
+    for (const item of [...figures, ...artifacts]) {
+      bilingual(item, ['name', 'blurb']);
+      assert.ok(item.image || (item.illustrated === true && item.motif));
+      if (item.hallId || item.exhibitId) {
+        assert.ok(HALL_MAP[item.hallId]?.exhibits.some(e => e.id === item.exhibitId), item.name);
+      }
+    }
+  }
+  for (const file of ['views/dynasty-view.js', 'data/dynasty-pages.js']) {
+    assert.doesNotMatch(read(path.join(root, file)), /\.glb/i);
+  }
+});
+
+test('dynasty images, Commons metadata and published credits match exactly', async () => {
+  const { DYNASTY_PAGES, DYNASTY_IMAGE_CREDITS: credits } = await import('../www/history/data/dynasty-pages.js');
+  const used = new Set(Object.values(DYNASTY_PAGES).flatMap(p =>
+    [...p.figures, ...p.artifacts].map(item => item.image).filter(Boolean)));
+  const images = fs.readdirSync(path.join(root, 'assets/dynasties')).filter(f => f.endsWith('.webp'));
+  assert.deepEqual([...used].map(k => k+'.webp').sort(), images.sort());
+  assert.deepEqual([...used].sort(), Object.keys(credits).sort());
+  const lines = read(path.join(root, 'assets/CREDITS.md')).split('\n');
+  for (const key of used) {
+    const line = lines.find(l => l.includes('dynasties/'+key+'.webp'));
+    assert.match(credits[key].pageUrl, /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+    for (const field of ['title', 'artist', 'license', 'pageUrl']) {
+      const value = credits[key][field];
+      assert.ok(value?.trim() && line?.includes(value), key+' '+field);
+    }
   }
 });

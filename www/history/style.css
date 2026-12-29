@@ -1066,7 +1066,7 @@ html[lang=en] .hall-info, html[lang=en] .contemporaries > div { overflow-wrap: a
 .origin small { display: block; font: 14px/1.4 sans-serif; }
 .origin svg { width: 72px; fill: none; stroke: currentColor; stroke-width: 1.4; }
 .world-band .period { background: color-mix(in srgb, var(--color) 23%, white); color: #30283a; font-size: 14px; }
-.stage .period:hover, .stage .period[aria-pressed=true] { box-shadow: inset 0 0 0 3px #e8bc58; }
+.stage .period:hover, .stage .period:is([aria-pressed=true],[aria-current=true]) { box-shadow: inset 0 0 0 3px #e8bc58; }
 .world-pins { height: 90px; background: linear-gradient(transparent 43px, #c6d7cf 44px, transparent 45px); }
 .world-pins button { color: #215550; font-size: 13px; }
 .world-pins .pin { top: 44px; }
@@ -1152,4 +1152,157 @@ html[lang=en] .hall-info, html[lang=en] .contemporaries > div { overflow-wrap: a
   nav svg { display: none; }
   nav a { font-size: 14px; }
   html[lang=en] .brand h1 { font-size: 17px; }
+}
+
+/* Dynasty galleries */
+.china-band a.period { font-weight: bold; line-height: 1.2; }
+.explore { width: 100%; margin-bottom: 14px; }
+.dynasty-index div, .image-credits div { display: flex; flex-wrap: wrap; gap: 8px; }
+.dynasty-index a, .dynasty-nav a, .image-credits a, .inspect {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px;
+}
+.dynasty-index a {
+  padding: 4px 14px;
+  background: var(--card);
+  border-left: 4px solid var(--tone);
+}
+.dynasty {
+  max-width: 1120px;
+  margin: auto;
+  --dye: color-mix(in srgb, var(--tone) 75%, #21150c);
+  --wash: color-mix(in srgb, var(--tone) 9%, var(--card));
+  overflow-wrap: anywhere;
+}
+.dynasty-nav { display: flex; align-items: center; gap: clamp(8px, 2vw, 28px); padding: 10px 0; }
+.dynasty-nav a { font-weight: bold; color: var(--dye); }
+.dynasty-nav a:first-child { margin-right: auto; }
+.dynasty-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 4%;
+  align-items: center;
+  padding: clamp(24px, 4vw, 58px);
+  background: radial-gradient(circle at 40% 35%, #f5cb842f, transparent 47%), var(--card);
+  border-radius: 6px 6px 22px 22px;
+  border-top: 6px solid var(--tone);
+  box-shadow: 0 10px 28px #674b1d0a;
+}
+.landscape { position: absolute; bottom: 0; width: 100%; height: 84%; color: var(--tone); opacity: .57; z-index: -1; }
+.folio { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--dye); }
+.folio b {
+  border: 3px double;
+  border-radius: 6px;
+  font: bold 19px/1 var(--serif);
+  padding: 6px;
+  color: var(--tone);
+  transform: rotate(-5deg);
+}
+.dynasty-hero h2 { font-size: clamp(36px, 4.6vw, 64px); line-height: 1.1; margin: 15px 0; }
+.dynasty-hero strong { color: var(--dye); font: bold 21px var(--serif); }
+.dynasty-hero p { margin: 6px 0; }
+.dynasty-hero .hook-box { background: #fffaf0f5; margin: 0 0 12px; box-shadow: 0 6px 26px #6844100a; }
+.dynasty-hero .hook-box button { padding: 22px; }
+.dynasty-hero .hook-box p { padding: 0 22px 16px; }
+.dynasty h3 {
+  font-size: clamp(23px, 2.5vw, 32px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 44px 0 22px;
+}
+.dynasty h3::before { content: ''; width: 11px; height: 11px; background: var(--tone); transform: rotate(45deg); margin-left: 3px; }
+.dynasty h3::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--tone), transparent); opacity: .4; }
+.dynasty h4 { margin: 0; font: bold 22px/1.35 var(--serif); }
+.dynasty-timeline, .portrait-grid, .artifact-grid { display: grid; gap: 20px; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.dynasty-timeline { gap: 0 36px; padding-left: 8px; }
+.dynasty-event {
+  position: relative;
+  padding: 8px 8px 20px 24px;
+  border-left: 1px solid color-mix(in srgb, var(--tone) 40%, transparent);
+  color: var(--ink);
+}
+.dynasty-event:nth-child(even) { top: 16px; }
+.dynasty-event::before {
+  content: '';
+  position: absolute;
+  top: 17px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tone);
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 5px var(--line);
+}
+.dynasty-event small { display: inline-block; background: var(--wash); color: var(--dye); border-radius: 18px; padding: 2px 12px; margin-bottom: 9px; font-weight: 600; }
+.dynasty-event p, .caption p { margin: 5px 0 0; color: var(--sub); }
+.portrait-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+.collection-card, .dynasty-world a {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 5px 16px #51381206;
+}
+.mount {
+  margin: 9px 9px 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: .86;
+  color: var(--dye);
+  background: repeating-linear-gradient(14deg,transparent 0 3px,#7a572106 3px 4px), radial-gradient(ellipse,var(--card),var(--wash));
+  border-radius: 10px;
+}
+.mount img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: top center; }
+.artifact .mount { aspect-ratio: 1.8; }
+.artifact img { object-fit: contain; object-position: center; }
+.medallion { position: absolute; height: 83%; max-width: 90%; }
+.illustrated { position: absolute; bottom: 8px; right: 8px; font-size: 12px; padding: 2px 8px; color: var(--dye); background: var(--card); border-radius: 5px; }
+.caption { padding: 18px 21px 22px; }
+.caption small { color: var(--dye); }
+.inspect { margin: auto 20px 18px; justify-content: center; color: white; background: var(--dye); border-radius: 10px; }
+.dynasty-world { align-items: stretch; padding-bottom: 12px; scroll-snap-type: x proximity; }
+.dynasty-world a { width: min(232px,78%); padding: 16px 20px; font: bold 18px/1.5 var(--serif); scroll-snap-align: start; }
+.dynasty-world small { font: 14px/1.5 sans-serif; color: var(--dye); margin-bottom: 6px; }
+.dynasty a.collection-card:hover, .dynasty-world a:hover, a.dynasty-event:hover { text-decoration: none; border-color: var(--tone); color: var(--dye); }
+.dynasty details { margin: 22px 0; padding: 12px 0; border-block: 1px solid var(--line); }
+.image-credits div { margin-top: 8px; gap: 6px 22px; }
+.image-credits a { flex-direction: column; align-items: start; justify-content: center; color: var(--dye); }
+.image-credits small { font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .dynasty-hero { animation: unfold .48s ease-out; }
+  @keyframes unfold { from { opacity: .35; transform: translateY(8px); } }
+  .mount > :first-child { transition: transform .6s ease; }
+  a.collection-card:hover .mount > :first-child { transform: scale(1.035); }
+}
+@media (max-width: 960px) {
+  .portrait-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .dynasty-nav { font-size: 14px; }
+  .dynasty-hero, .dynasty-timeline, .artifact-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
+  .dynasty-hero { gap: 16px; padding: 22px; }
+  .landscape { height: 50%; }
+  .dynasty-hero .hook-box button { padding: 14px; }
+  .dynasty-event:nth-child(even) { top: 0; }
+  .dynasty h3 { margin: 30px 0 16px; }
+  .portrait-grid, .artifact-grid { gap: 12px; }
+  .figure .mount { margin: 5px 5px 0; aspect-ratio: .88; }
+  .caption { padding: 12px; }
+  .dynasty h4 { font-size: 19px; }
+  .figure p { font-size: 15px; }
+}
+@media (max-width: 365px) {
+  .portrait-grid { grid-template-columns: 1fr; }
+  .dynasty-nav { flex-wrap: wrap; }
 }

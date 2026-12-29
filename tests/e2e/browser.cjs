@@ -213,6 +213,9 @@ async function exercise(send, guwen, www, mobile) {
   await wait('document.querySelector(".events [data-id=bigbang]") && document.querySelector(".events [data-id=ai]")');
   const resources = () => evaluate('performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)');
   assert.deepEqual((await resources()).filter(p => p.endsWith('.glb')), []);
+  const riverInitial = await resources();
+  assert.deepEqual(riverInitial.filter(p => /^\/history\/views\/(?!river-(camera|scale)\.js$)/.test(p)), ['/history/views/river.js']);
+  assert.ok(!riverInitial.some(p => /dynasty-(pages|view)|assets\/dynasties/.test(p)));
   const settled = () => wait('document.querySelector(".stage:not([aria-busy])")');
   const level = () => evaluate('parseFloat(document.querySelector(".zoom output").value)');
   const checkLabels = async () => {
@@ -243,9 +246,36 @@ async function exercise(send, guwen, www, mobile) {
     assert.ok(classical > 4);
     await visible('.china-band [data-id=han_w]');
     await visible('.world-pins [data-id=caesar]');
-    await click('[data-id=han_w]');
+    await click('[data-span="han_w"]');
+    await wait('location.hash === "#dynasty/han_w" && document.querySelector(".dynasty-hero h2")?.textContent === "西汉"');
+    for (const module of ['views/dynasty-view.js', 'data/dynasty-pages.js']) {
+      assert.ok((await resources()).includes('/history/' + module));
+    }
+    for (const [selector, min, max] of [['.dynasty-event', 4, 8], ['.figure', 3, 6], ['.artifact', 2, 4]]) {
+      const count = await evaluate('document.querySelectorAll("' + selector + '").length');
+      assert.ok(count >= min && count <= max, selector);
+    }
+    assert.ok(await evaluate(`document.querySelector('a.artifact[href^="#hall/"] .inspect') &&
+      document.querySelector('.dynasty-world a[href^="#river/"]') &&
+      document.querySelectorAll('.image-credits a').length === 3 &&
+      [...document.querySelectorAll('.dynasty a,.dynasty button,.dynasty summary')].every(el => el.offsetHeight >= 44 && el.offsetWidth >= 44)`));
+    await click('.dynasty [data-discover]');
+    await checkHistory();
+    await click('#lang-toggle');
+    await wait('document.querySelector(".dynasty-hero h2")?.textContent.includes("Western Han") && !document.querySelector("#lang-toggle").disabled');
+    assert.doesNotMatch(await evaluate('document.querySelector("main").innerText'), /[一-鿿]|undefined/);
+    assert.ok(await evaluate('!!document.querySelector(".dynasty .hook-box.lit p:not([hidden])")'));
+    assert.deepEqual((await resources()).filter(p => p.endsWith('.glb')), []);
+    await checkHistory();
+    await click('.dynasty-nav a[href="#river/han_w"]');
+    await wait('location.hash === "#river/han_w" && document.querySelector(".entry .explore")?.textContent.includes("Explore This Dynasty")');
+    await settled();
+    await click('#lang-toggle');
+    await wait('document.querySelector(".entry h2")?.textContent === "西汉" && !document.querySelector("#lang-toggle").disabled');
     assert.equal(await evaluate('document.querySelector(".entry h2").innerText'), '西汉');
     assert.match(await evaluate('document.querySelector(".parallel").innerText'), /古罗马/);
+    await click('[data-era="3"]');
+    await settled();
     await click('.world-pins [data-id=caesar]');
     assert.equal(await evaluate('document.querySelector(".entry h2").innerText'), '凯撒');
     assert.ok(await evaluate(`['han_w', 'rome'].every(id => {
@@ -309,7 +339,14 @@ async function exercise(send, guwen, www, mobile) {
     await checkHistory();
   }
   assert.deepEqual((await resources()).filter(p => /hall-[a-z-]+\.js$|\.glb$|hall-view|meshopt_decoder/.test(p)), []);
-  await evaluate('location.hash = "#hall/qin_han/terracotta_archer"');
+  await evaluate('location.hash = "#river/han_w"');
+  await wait('document.querySelector(".entry .explore")?.hash === "#dynasty/han_w"');
+  await click('.entry .explore');
+  await wait('document.querySelector(".dynasty-nav a:nth-child(2)")?.hash === "#dynasty/qin"');
+  await click('.dynasty-nav a[href="#dynasty/qin"]');
+  await wait('document.querySelector(".dynasty-hero h2")?.textContent === "秦"');
+  assert.deepEqual((await resources()).filter(p => p.endsWith('.glb')), []);
+  await click('a.artifact[href="#hall/hall_qin_han/terracotta_archer"]');
   await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("跪射俑")');
   assert.ok((await resources()).includes('/history/assets/models/terracotta.glb'));
   await checkHistory();
