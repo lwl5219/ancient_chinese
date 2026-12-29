@@ -5,7 +5,7 @@ security headers stored as x-oss-persistent-headers. A PutObject that omits
 that request header deletes them. ossutil 2.4 can set Cache-Control and
 Content-Type, but it cannot send x-oss-persistent-headers.
 
-Values below are the headers currently served (2026-10-24), not a new policy.
+The baseline headers reflect the live objects as of 2026-10-24.
 robots.txt and sitemap.xml carry the same non-CSP set as en.lucca.top and
 ai.lucca.top. HTML keeps each bucket's own Content-Security-Policy.
 """
@@ -41,6 +41,16 @@ WWW_CSP = (
     "style-src 'self' 'unsafe-inline'; "
     "script-src 'self' 'unsafe-inline' https://hm.baidu.com; "
     "connect-src 'self' https://hm.baidu.com; form-action 'self'"
+)
+
+# Meshopt runs in WebAssembly. GLTFLoader fetches embedded images via blob URLs.
+# The page's meta CSP further restricts inline scripts to their hashes.
+HISTORY_CSP = (
+    "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; "
+    "img-src 'self' data: blob:; font-src 'self' data:; "
+    "style-src 'self' 'unsafe-inline'; "
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; "
+    "connect-src 'self' blob:; form-action 'self'"
 )
 
 # Only this exact route runs the bilingual WebGL game and plays external recordings.
@@ -94,6 +104,8 @@ def persistent_pairs(bucket: str, key: str) -> tuple[tuple[str, str], ...] | Non
         csp = WWW_CSP if bucket == WWW_BUCKET else GUWEN_CSP
         if bucket == WWW_BUCKET and key == "pinyin-fluency/index.html":
             csp = FLUENCY_CSP
+        elif bucket == WWW_BUCKET and key == "history/index.html":
+            csp = HISTORY_CSP
         pairs.append(("content-security-policy", csp))
     return tuple(pairs)
 
