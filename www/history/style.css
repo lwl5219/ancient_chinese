@@ -1023,6 +1023,14 @@ html[lang=en] .hall-info, html[lang=en] .contemporaries > div { overflow-wrap: a
 .stage, .stage * { touch-action: pan-y; }
 .stage * { pointer-events: none; }
 .stage:active { cursor: grabbing; }
+/* Ends of time: dragging past the Big Bang or past 2026 stretches the river a little and
+   a soft warm shade appears at that edge, so the stop reads as the end, not as broken. */
+.stage { position: relative; --edge: 0; }
+.stage::before, .stage::after { content: ""; position: absolute; top: 0; bottom: 0; width: 56px; z-index: 4; pointer-events: none; opacity: 0; transition: opacity .18s ease; }
+.stage::before { left: 0; background: linear-gradient(90deg, rgba(150, 104, 48, .30), rgba(150, 104, 48, 0)); }
+.stage::after { right: 0; background: linear-gradient(270deg, rgba(150, 104, 48, .30), rgba(150, 104, 48, 0)); }
+.stage.edge-start::before, .stage.edge-end::after { opacity: var(--edge); }
+@media (prefers-reduced-motion: reduce) { .stage::before, .stage::after { transition: none; } }
 .ruler, .flow, .history-bands, .china-band, .world-band, .world-pins { position: relative; }
 .ruler { height: 58px; background: #faf7ef; border-bottom: 1px solid #d2b88a; }
 .ruler > *, .stage button, .period, .pin, .stem, .china-band strong { position: absolute; white-space: nowrap; }
