@@ -42,6 +42,7 @@ import {
   tracks,
   galaxy,
   quiz,
+  explorationScenes,
   lunarDays,
   moonPhase,
 } from './data.js';
@@ -861,7 +862,7 @@ function galaxyPage(page = 'milky') {
     trappist: 'TRAPPIST-1 系外行星',
     nebulae: '经典深空星云',
     timeline: '宇宙 138 亿年时间轴',
-    observatories: '空间观测站',
+    observatories: '人类探索',
   }))
     button(modes, title, () => galaxyPage(key), page === key, 'galaxy-' + key);
   resetButton();
@@ -1145,8 +1146,9 @@ function quizPlate(image) {
     '<circle cx="37" cy="20" r="12" fill="#dbd3c2"/><path d="M37 8A12 12 0 0 0 37 32Z" fill="#71675a"/><circle cx="12" cy="20" r="5"/><circle cx="62" cy="20" r="5"/>';
   const star =
     '<path fill="#efc273" d="M37 1Q39 18 56 20Q39 22 37 39Q35 22 18 20Q35 18 37 1Z"/><circle cx="59" cy="8" r="3"/><circle cx="14" cy="32" r="2"/>';
-  const [title, shape] =
-    nebulae[image] || ['g', 'laniakea', 'trappist', 'timeline', 'jwst'].includes(image)
+  const [title, shape] = explorationScenes.includes(image)
+    ? ['人类探索宇宙', orbit]
+    : nebulae[image] || ['g', 'laniakea', 'trappist', 'timeline'].includes(image)
       ? ['银河与宇宙', galaxy]
       : moonByKey[image]
         ? ['卫星近景', moon]
@@ -1158,7 +1160,7 @@ function quizPlate(image) {
               ? ['月相观测', moon]
               : systems[image] || constellations[image] || image === 'stephenson218'
                 ? ['名星与星座', star]
-                : belts[image] || image === 'oort' || image === 'voyager'
+                : belts[image] || image === 'oort'
                   ? ['太阳系巡游', orbit]
                   : typeof image === 'string'
                     ? ['恒星演化', star]

@@ -1159,3 +1159,165 @@ aside .choices button {
   background: #f8efe5;
   color: #763125;
 }
+
+.hall {
+  flex: 1 0 100%;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 4px;
+  padding: 5px;
+  background: #ede6da;
+  border-radius: 16px;
+}
+#modes .hall button:not(.reset):not(.primary) {
+  background: transparent;
+  border-color: transparent;
+  padding: 5px 3px;
+  font-weight: 600;
+}
+#modes .hall button:is(.active, :hover):not(.reset):not(.primary) {
+  background: var(--card);
+  color: #942f24;
+  box-shadow: 0 2px 6px #52371619;
+}
+.exploration #frame {
+  height: clamp(392px, 54vh, 650px);
+}
+.exploration #controls {
+  padding: 10px 14px;
+}
+.exploration #controls .note {
+  margin: 0;
+}
+.exploration #controls:has([data-testid='where-reset']) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.exploration #controls .choices button {
+  min-height: 40px;
+  padding: 5px 10px;
+  font-size: 15px;
+}
+.exploration aside::before {
+  content: '人类探索宇宙';
+  display: block;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin-bottom: 4px;
+}
+.exploration table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.exploration :is(td, th) {
+  padding: 9px 3px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+.exploration tbody th,
+.exploration thead th:first-child {
+  white-space: nowrap;
+  color: var(--sub);
+  text-align: left;
+  font-weight: 400;
+}
+.exploration tbody tr:nth-child(odd) {
+  background: var(--paper);
+}
+.samples,
+.destinations {
+  background: var(--paper);
+  padding: 12px;
+  border-radius: 13px;
+}
+.samples h3,
+.band b {
+  color: var(--accent);
+  font-weight: 600;
+}
+.samples button,
+.destinations button {
+  width: 100%;
+  min-height: 38px;
+  padding: 5px;
+  margin-top: 5px;
+  font-size: 15px;
+}
+.samples .note {
+  margin: 4px 0 9px;
+}
+.band {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 0;
+  font-size: 14px;
+}
+@media (max-width: 1000px) {
+  .hall {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 800px) {
+  #modes .hall {
+    grid-column: 1/-1;
+    gap: 3px;
+    padding: 4px;
+  }
+  #modes .hall button:not(.reset):not(.primary) {
+    font-size: 14px;
+    padding: 4px 0;
+    min-height: 39px;
+  }
+  .exploration #frame {
+    height: clamp(340px, 92vw, 495px);
+  }
+  .exploration #controls {
+    padding: 8px;
+  }
+  .exploration #controls .choices button {
+    font-size: 14px;
+    padding: 4px 7px;
+    flex: auto;
+  }
+}
+.exploration table {
+  table-layout: fixed;
+}
+.exploration table th:first-child {
+  width: 28%;
+}
+.exploration #hint {
+  color: white;
+  background: #091428b8;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+@media (max-width: 800px) {
+  #modes:has(.hall) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 46px;
+  }
+  #modes:has(.hall) .reset {
+    grid-column: 3;
+    grid-row: 1/4;
+    align-self: stretch;
+    flex-direction: column;
+    line-height: 1.35;
+    margin: 0;
+    padding: 3px;
+    border: 1px solid var(--line);
+    background: var(--card);
+  }
+  #modes:has(.hall) .reset svg {
+    display: block;
+  }
+  #modes:has(.hall) > button:not(.reset) {
+    font-size: 13px;
+    min-height: 38px;
+    padding: 3px;
+  }
+}

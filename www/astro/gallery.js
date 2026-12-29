@@ -11,10 +11,10 @@ import {
   dataCard,
   dimensions,
 } from './ui.js';
-import { constellations, ladder, trappist, nebulae, observatories, timeline } from './data.js';
+import { constellations, ladder, trappist, nebulae, timeline } from './data.js';
 import { constellation } from './famous.js';
 import { cosmicWeb, epoch, nebula, exoplanets } from './universe.js';
-import { spacecraft } from './spacecraft.js';
+import { explore } from './explore.js';
 import { reset } from './view.js';
 export function ladderChart(initial = 5) {
   const card = row(extra, 'panel');
@@ -157,56 +157,9 @@ function planets() {
     '绿色环带标出宜居带，包含 e、f、g 三颗行星。点选字母查看参数。天体已放大。';
   exoplanets(state, (p) => select(p.key));
 }
-function telescopes() {
-  const sub = row(controls);
-
-  choices(controls, 'obs-', { jwst: '韦布空间望远镜', stations: '天宫 / 国际空间站' }, (key) => {
-    sub.replaceChildren();
-    const o = observatories[key];
-    if (key === 'jwst') {
-      stamp('JWST · 红外宇宙');
-      dataCard(
-        aside,
-        o.name,
-        [
-          ['主镜半径', o.radius + ' m'],
-          ['主镜直径', o.diameter + ' m'],
-          ['主镜镜片', o.segments + ' 块'],
-          ['遮阳板', o.layers + ' 层 · ' + o.shield],
-          ['距地球', fmt(o.distance) + ' km'],
-        ],
-        [
-          '韦布绕日地 L2 点运行。镀金的六边形镜片拼成主镜，把红外光送向三脚架上的次镜。',
-          '五层遮阳板让仪器保持低温，帮助我们看到尘埃背后的恒星和遥远星系。',
-        ],
-      );
-      spacecraft(key);
-    } else {
-      dataCard(
-        aside,
-        o.name,
-        [
-          ['轨道高度', '约 ' + o.altitude + ' km'],
-          ['每天绕地球', '约 ' + o.orbits + ' 圈'],
-          ...o.craft.flatMap(([name, length, width]) => [
-            [name + '全长', length + ' m'],
-            [name + '翼展', width + ' m'],
-          ]),
-        ],
-        ['航天员和空间站一起不停地向地球自由下落，同时又飞得足够快，沿弯曲的轨道绕地球前进。'],
-      );
-      choices(sub, 'station-', { tiangong: '天宫空间站', iss: '国际空间站' }, (id) => {
-        stamp(id === 'iss' ? '国际空间站 · ISS' : '天宫空间站');
-        spacecraft(id);
-      });
-    }
-  });
-  controls.append(sub);
-  row(controls, 'note').textContent = '拖动查看不同方向。部件布局、轨道和地球曲率为示意。';
-}
 export function exhibit(page) {
   if (page === 'trappist') return planets();
-  if (page === 'observatories') return telescopes();
+  if (page === 'observatories') return explore();
   if (page === 'nebulae') {
     choices(controls, 'nebula-', { crab: '蟹状星云 M1', pillars: '创生之柱 M16' }, (key) => {
       const n = nebulae[key];

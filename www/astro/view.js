@@ -674,8 +674,13 @@ function render(now) {
   controls.update();
   // A comet in the true-scale solar lineup can be smaller than the
   // default near plane. Tighten clipping only as we approach it.
-  const near = Math.min(0.005, camera.position.distanceTo(controls.target) * 0.05);
-  if (near !== camera.near) {
+  const near = Math.min(
+    world.userData.near ?? 0.005,
+    camera.position.distanceTo(controls.target) * 0.05,
+  );
+  const far = world.userData.far ?? 1500;
+  if (near !== camera.near || far !== camera.far) {
+    camera.far = far;
     camera.near = near;
     camera.updateProjectionMatrix();
   }
