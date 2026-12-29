@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
+const { execFileSync, spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { setTimeout: delay } = require('node:timers/promises');
 
@@ -19,7 +19,15 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
   '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png',
   '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.ogg': 'audio/ogg' };
 
-async function serve(root) {
+const historyKey = 'history/index.html';
+const historyHeaders = JSON.parse(execFileSync('python3', ['-c', `
+import json, sys
+from oss_headers import WWW_BUCKET, persistent_pairs
+print(json.dumps(dict(persistent_pairs(WWW_BUCKET, sys.argv[1]))))
+`, historyKey], { cwd: path.resolve(__dirname, '../../scripts'), encoding: 'utf8' }));
+assert.ok(historyHeaders['content-security-policy']);
+
+async function serve(root, headersByKey = {}) {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost');
     const file = path.resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
@@ -31,7 +39,8 @@ async function serve(root) {
     if (url.pathname.startsWith('/data/')) requests.push({ url: url.pathname, size: bytes.length });
     const type = types[path.extname(file)] || 'application/octet-stream';
     const charset = type.startsWith('text/') || type === 'application/json' ? '; charset=utf-8' : '';
-    res.writeHead(200, { 'Content-Type': type + charset, 'Cache-Control': 'no-store' });
+    const key = path.relative(root, file).split(path.sep).join('/');
+    res.writeHead(200, { ...headersByKey[key], 'Content-Type': type + charset, 'Cache-Control': 'no-store' });
     res.end(bytes);
   });
   servers.push(server);
@@ -170,6 +179,9 @@ async function exercise(send, guwen, www, mobile) {
   if (mobile) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   // Observe before module evaluation, even when every asset is served locally.
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    document.addEventListener('securitypolicyviolation', event => {
+      console.error('CSP violation', event.effectiveDirective, event.blockedURI);
+    });
     document.addEventListener('readystatechange', () => {
       const loader = document.querySelector('#loader, #boot-loader'), pct = document.querySelector('#loader-pct');
       window.loadingSteps = [pct.textContent];
@@ -254,6 +266,10 @@ async function exercise(send, guwen, www, mobile) {
     await checkHistory();
   }
   assert.deepEqual((await resources()).filter(p => /hall-[a-z-]+\.js$|\.glb$|hall-view|meshopt_decoder/.test(p)), []);
+  await evaluate('location.hash = "#hall/qin_han/terracotta_archer"');
+  await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("跪射俑")');
+  assert.ok((await resources()).includes('/history/assets/models/terracotta.glb'));
+  await checkHistory();
   await evaluate('location.hash = "#hall/dinosaurs/trex"');
   await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("霸王龙")');
   assert.ok((await resources()).includes('/history/assets/models/trex.glb'));
@@ -498,7 +514,7 @@ async function run(scenario = exercise) {
   child.stderr.on('data', chunk => { stderr += chunk; });
   try {
     const guwen = await serve(site);
-    const www = await serve(path.resolve(__dirname, '../../www'));
+    const www = await serve(path.resolve(__dirname, '../../www'), { [historyKey]: historyHeaders });
     const driver = devtools(child);
     await driver.attach();
     for (const mobile of [false, true]) await scenario(driver.send, guwen, www, mobile);

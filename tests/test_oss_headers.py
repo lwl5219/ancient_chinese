@@ -64,6 +64,26 @@ class PersistentHeaderTests(unittest.TestCase):
         self.assertFalse(oss_headers.requires_persistent("css/app.css"))
         self.assertTrue(oss_headers.requires_persistent("stats.html"))
 
+    def test_history_model_permissions_are_scoped_to_www_history_index(self):
+        def csp(bucket, key):
+            encoded = oss_headers.persistent_header_value(bucket, key)
+            return oss_headers.decode_persistent_headers(encoded)["content-security-policy"]
+
+        key = "history/index.html"
+        active = csp(oss_headers.WWW_BUCKET, key)
+        directives = {name: set(values) for name, *values in
+                      (part.split() for part in active.split(";"))}
+        self.assertEqual(directives["script-src"], {"'self'", "'unsafe-inline'", "'wasm-unsafe-eval'"})
+        self.assertEqual(directives["connect-src"], {"'self'", "blob:"})
+        self.assertEqual(directives["img-src"], {"'self'", "data:", "blob:"})
+        self.assertNotIn("'unsafe-eval'", active)
+        for name in ("index.html", "history/other.html", "other/history/index.html"):
+            self.assertEqual(csp(oss_headers.WWW_BUCKET, name), oss_headers.WWW_CSP)
+        self.assertEqual(csp(oss_headers.GUWEN_BUCKET, key), oss_headers.GUWEN_CSP)
+        self.assertEqual(csp(oss_headers.WWW_BUCKET, "pinyin-fluency/index.html"), oss_headers.FLUENCY_CSP)
+        self.assertNotIn("'wasm-unsafe-eval'", oss_headers.WWW_CSP)
+        self.assertNotIn("blob:", oss_headers.WWW_CSP)
+
     def test_fluency_dependencies_are_allowed_only_on_exact_route(self):
         key = "pinyin-fluency/index.html"
         def headers(bucket, name):
