@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
 const { once } = require('node:events');
+const { touchPanChecks } = require('./history-touch.cjs');
 const { setTimeout: delay } = require('node:timers/promises');
 
 const site = path.resolve(process.argv[2] || 'site');
@@ -332,6 +333,11 @@ async function exercise(send, guwen, www, mobile) {
     await click('#lang-toggle');
     await wait('document.querySelector(".entry h2")?.textContent === "凯撒" && !document.querySelector("#lang-toggle").disabled');
   }
+  for (const [width, height] of mobile ? [[390, 844]] : [[1180, 820], [820, 1180]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: true, deviceScaleFactor: 1 });
+    await touchPanChecks(send, evaluate, wait, click, width + 'x' + height);
+    await checkHistory();
+  }
   await send('Emulation.setDeviceMetricsOverride', { width: mobile ? 390 : 1280, height: mobile ? 844 : 800, mobile, deviceScaleFactor: 1 });
   for (const [tab, selector, count] of [['calendar', '.month', 12], ['games', '.game-modes button', 3]]) {
     await click('nav a[href="#' + tab + '"]');
@@ -592,7 +598,7 @@ async function exercise(send, guwen, www, mobile) {
 
 async function run(scenario = exercise) {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'reader-chrome-'));
-  const child = spawn(chrome, ['--headless', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage', '--disable-background-networking',
+  const child = spawn(chrome, ['--headless', '--touch-events=enabled', '--enable-unsafe-swiftshader', '--use-angle=swiftshader', '--disable-dev-shm-usage', '--disable-background-networking',
     '--no-first-run', '--remote-debugging-pipe', '--user-data-dir=' + profile],
   { detached: process.platform !== 'win32', stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
   const closed = new Promise(resolve => child.once('close', resolve));

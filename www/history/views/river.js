@@ -362,8 +362,27 @@ export function mount(root, ui, routeId, exhibit, restore) {
     $('.river').scrollIntoView({ block: 'start', behavior: 'smooth' })
   }
   $('.zoom input').oninput = e => cam.set(+e.target.value)
+  // Stage children ignore pointer events (see style.css), so a tap on the stage is
+  // resolved to the control under the finger by geometry, then handled as before.
+  function controlAt(x, y) {
+    let hit = null
+    for (const el of stage.querySelectorAll('button,[data-span]')) {
+      const r = el.getBoundingClientRect()
+      if (!(x >= r.left && x <= r.right && y >= r.top && y <= r.bottom)) continue
+      // Later siblings and descendants paint above earlier ones.
+      if (!hit || hit.contains(el) || (hit.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)) hit = el
+    }
+    return hit
+  }
   root.onclick = event => {
-    const button = event.target.closest('button,div[data-span]')
+    let button = event.target.closest('button,div[data-span]')
+    if (!button && stage.contains(event.target) && event.detail) {
+      button = controlAt(event.clientX, event.clientY)
+      if (button?.matches('a[href]')) {
+        if (!cam.moved()) location.hash = button.getAttribute('href')
+        return
+      }
+    }
     if (!button) return
     const { id, span, preset, step, zoom } = button.dataset
     if (span) locate(ERA_MAP[span])

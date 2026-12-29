@@ -62,8 +62,9 @@ export function camera(stage, paint, restore) {
     draw(zoom, drag.center + (drag.x - e.clientX) / stage.clientWidth / zoom)
   }
   stage.onpointerup = stage.onpointercancel = () => { drag = null }
+  // A drag ends with a click on the stage; swallow it so panning never selects or opens anything.
   stage.addEventListener('click', e => {
-    if (moved && e.detail) e.stopPropagation()
+    if (moved && e.detail) { e.stopPropagation(); e.preventDefault() }
   }, true)
   function fingers([a, b]) {
     return { x: local((a.clientX + b.clientX) / 2),
@@ -105,6 +106,7 @@ export function camera(stage, paint, restore) {
     step(factor) { fly((target?.zoom ?? zoom) * factor, target?.center ?? center) },
     set(z) { stop(); draw(z) },
     snapshot: () => target ?? { center, zoom },
+    moved: () => moved,
     dispose() { stop(); observer.disconnect() },
   }
 }

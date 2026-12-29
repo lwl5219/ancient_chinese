@@ -1017,6 +1017,11 @@ html[lang=en] .hall-info, html[lang=en] .contemporaries > div { overflow-wrap: a
 .zoom input { width: clamp(90px, 12vw, 180px); padding: 0; accent-color: var(--accent); }
 .zoom output { width: 54px; font-weight: bold; text-align: center; font-variant-numeric: tabular-nums; }
 .stage { user-select: none; -webkit-user-select: none; cursor: grab; overflow: clip; }
+/* Touches land on the stable stage itself. Repainting replaces the ruler, bands and
+   labels, and a touch whose target element is removed is cancelled by the browser, which
+   froze swipes that began on a dynasty block or the ruler. */
+.stage, .stage * { touch-action: pan-y; }
+.stage * { pointer-events: none; }
 .stage:active { cursor: grabbing; }
 .ruler, .flow, .history-bands, .china-band, .world-band, .world-pins { position: relative; }
 .ruler { height: 58px; background: #faf7ef; border-bottom: 1px solid #d2b88a; }
