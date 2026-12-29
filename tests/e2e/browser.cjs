@@ -166,20 +166,63 @@ async function exercise(send, guwen, www, mobile) {
   // Observe before module evaluation, even when every asset is served locally.
   const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     document.addEventListener('readystatechange', () => {
-      const loader = document.querySelector('#loader'), pct = document.querySelector('#loader-pct');
+      const loader = document.querySelector('#loader, #boot-loader'), pct = document.querySelector('#loader-pct');
       window.loadingSteps = [pct.textContent];
-      new MutationObserver(records => {
+      const observer = new MutationObserver(records => {
         for (const record of records) {
           if (record.target === pct) loadingSteps.push(record.addedNodes[0].textContent);
           else if (record.attributeName === 'class') loadingSteps.push('done');
           else loadingSteps.push('hidden');
         }
-      }).observe(loader, { subtree: true, childList: true, attributeFilter: ['class', 'hidden'] });
+      });
+      observer.observe(pct, { childList: true });
+      observer.observe(loader, { attributeFilter: ['class', 'hidden'] });
     }, { once: true });
   ` });
+  await navigate(www + '/history/index.html');
+  await wait('document.querySelector("#boot-loader")?.hidden');
+  assert.equal(await evaluate('document.querySelector("#loader-pct").textContent'), '100%');
+  assert.equal(await evaluate('document.querySelector("[role=progressbar]").ariaValueNow'), '100');
+  const boot = await evaluate('window.loadingSteps');
+  assert.equal(boot[0], '0%');
+  assert.deepEqual(boot.slice(-3), ['100%', 'done', 'hidden']);
+  const values = boot.slice(0, -2).map(value => Number(value.slice(0, -1)));
+  assert.ok(values.some(p => p > 0 && p < 100));
+  assert.ok(values.every((p, i) => !i || p >= values[i - 1]));
+  const checkHistory = async () => {
+    assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), await evaluate('location.href'));
+    assert.deepEqual(errors, []);
+  };
+  await wait('document.querySelectorAll(".river .lane").length === 5 && document.querySelector(".band[aria-label=西汉]")');
+  const resources = () => evaluate('performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)');
+  assert.deepEqual((await resources()).filter(p => p.includes('/views/')), ['/history/views/river.js']);
+  await checkHistory();
+  await evaluate(`document.querySelector('#global-search').value = '凯撒';
+    document.querySelector('#global-search').dispatchEvent(new Event('input'))`);
+  await wait('document.querySelector("#search-results:not([hidden]) [role=option]")?.textContent.startsWith("凯撒")');
+  await click('#hit-0');
+  await wait('document.querySelector(".drawer:not([hidden]) h2")?.textContent === "凯撒"');
+  assert.match(await evaluate('document.querySelector(".drawer").innerText'), /同时期[\s\S]*西汉/);
+  await checkHistory();
+  await click('.drawer [data-moment]');
+  await wait('document.querySelector(".moment h2").textContent === "同一时间的世界" && document.querySelectorAll(".world .contemporaries > div").length === 5 && document.querySelector(".world").innerText.includes("西汉")');
+  await checkHistory();
+  for (const [tab, selector, count] of [['calendar', '.month', 12], ['disciplines', '.subject', 13], ['games', '.game-modes button', 3]]) {
+    await click('nav a[href="#' + tab + '"]');
+    await wait('document.querySelectorAll("' + selector + '").length === ' + count);
+    await checkHistory();
+  }
+  assert.deepEqual((await resources()).filter(p => /scenes\/|three\/|\.glb$|hall-view/.test(p)), []);
+  await evaluate('location.hash = "#hall/dinosaurs/trex"');
+  await wait('document.querySelector("#hall-loader")?.hidden && document.querySelector("#hall-stamp").textContent.includes("霸王龙")');
+  assert.ok((await resources()).includes('/history/assets/models/trex.glb'));
+  await wait('document.querySelector("#hall-frame canvas").getContext("webgl2")?.drawingBufferWidth > 0');
+  await checkHistory();
+
   await navigate(www + '/astro/index.html');
   await wait('window.__astro && document.querySelector("#labels button")');
   await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  assert.ok(await evaluate(`document.querySelector('header a[href="/history/index.html"]')`));
   const astroClick = async key => {
     const selector = '[data-testid="' + key + '"]';
     await wait('document.querySelector(' + JSON.stringify(selector) + ')');

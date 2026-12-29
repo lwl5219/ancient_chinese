@@ -17,7 +17,7 @@ FLUENCY_PAGE = 'pinyin-fluency/index.html'
 FILES = ('robots.txt', 'sitemap.xml', 'favicon.ico', 'og.png', FLUENCY_PAGE, 'index.html')  # Homepage last.
 ORIGIN = 'https://lucca-www.oss-cn-hongkong.aliyuncs.com/'
 MODULE_URLS = {'https://guwen.lucca.top/', 'https://en.lucca.top/', 'https://ai.lucca.top/',
-               '/astro/index.html'}
+               '/astro/index.html', '/history/index.html'}
 
 
 class Links(HTMLParser):
@@ -38,17 +38,19 @@ class Links(HTMLParser):
 
 
 def validate(root: Path):
-    assets = sorted(p.relative_to(root).as_posix() for p in (root / 'astro').rglob('*')
-                    if p.is_file() and p != root / 'astro/index.html')
-    order = (*FILES[:-1], *assets, 'astro/index.html', 'index.html')
+    astro_assets = sorted(p.relative_to(root).as_posix() for p in (root / 'astro').rglob('*')
+                          if p.is_file() and p != root / 'astro/index.html')
+    history_assets = sorted(p.relative_to(root).as_posix() for p in (root / 'history').rglob('*')
+                            if p.is_file() and p != root / 'history/index.html')
+    order = (*FILES[:-1], *astro_assets, 'astro/index.html', *history_assets, 'history/index.html', 'index.html')
     bodies = {name: (root / name).read_bytes() for name in order}
     links = Links()
     links.feed(bodies['index.html'].decode('utf-8'))
     if len(links.modules) != len(MODULE_URLS) or set(links.modules) != MODULE_URLS:
         raise ValueError('Homepage must contain real navigation links for all live modules')
-    if links.hrefs.count('/astro/index.html') != 1 or any(
+    if links.hrefs.count('/astro/index.html') != 1 or links.hrefs.count('/history/index.html') != 1 or any(
             (href or '').startswith('/pinyin') for href in links.hrefs):
-        raise ValueError('Homepage must link to astronomy once and omit pinyin')
+        raise ValueError('Homepage must link to astronomy and history once each and omit pinyin')
     if links.canonical != 'https://www.lucca.top/':
         raise ValueError('Homepage canonical URL is incorrect')
     if 'Sitemap: https://www.lucca.top/sitemap.xml' not in bodies['robots.txt'].decode('utf-8').splitlines():

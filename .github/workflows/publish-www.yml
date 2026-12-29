@@ -10,6 +10,7 @@ on:
       - www/sitemap.xml
       - www/shared/**
       - www/astro/**
+      - www/history/**
       - www/pinyin-fluency/**
       - scripts/publish_shared.py
       - scripts/oss_headers.py
