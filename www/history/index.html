@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; script-src 'self' 'sha256-UlhC4R/EGW/Qgy9qJzKUhQ4pmF68aJidKuln03S/dyc=' 'sha256-5sWv8SAY4Y4i5vaLYPGSh7AaK3YbLmBNsb3VOCJU0Lg='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" />
     <title>Lucca 时间长河 · 从宇宙大爆炸到今天</title>
-    <meta name="description" content="从宇宙诞生到今天，沿五条时间线发现同时代的世界，走进十二座 3D 展厅。" />
+    <meta name="description" content="从宇宙诞生到今天，沿六个时代发现同时代的世界，走进十二座 3D 展厅。" />
     <link rel="icon" href="/favicon.ico" />
     <script type="importmap">
       { "imports": { "three": "/shared/three/three.module.js" } }
@@ -98,18 +98,16 @@
           <h1>Lucca 时间长河</h1>
           <div class="search">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-            <input id="global-search" type="search" autocomplete="off" aria-label="搜索时间长河" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" placeholder="搜人物、朝代、事件或发明，如：凯撒、孔子、霸王龙、西汉…" />
+            <input id="global-search" type="search" autocomplete="off" aria-label="搜索时间长河" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" placeholder="搜索人物、朝代或事件" />
             <div id="search-results" role="listbox" hidden></div>
           </div>
-          <span id="discovery-badge" aria-live="polite">★ 已点亮 0 颗时间星</span>
           <button id="lang-toggle" type="button" aria-label="Switch to English" aria-pressed="false"><span lang="zh-CN">中文</span> / <span lang="en">EN</span></button>
-          <div class="links"><a href="/astro/index.html">天文馆 →</a><a href="/">← 返回首页</a></div>
+          <div class="links"><a href="/astro/index.html">天文馆</a><a href="/">首页</a></div>
         </div>
         <nav aria-label="时间长河导航">
           <a href="#river"><svg viewBox="0 0 24 24"><path d="M2 7Q7 3 12 7T22 7M2 12Q7 8 12 12T22 12M2 17Q7 13 12 17T22 17"/></svg>时间长河</a>
           <a href="#halls"><svg viewBox="0 0 24 24"><path d="M2 9 12 3 22 9ZM5 12V18M10 12V18M14 12V18M19 12V18M2 21H22"/></svg>3D 展厅</a>
           <a href="#calendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10H21M8 3V7M16 3V7M8 14H9M14 14H15M8 17H9"/></svg>宇宙日历</a>
-          <a href="#disciplines"><svg viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5V19Q8 17 12 20Q16 17 22 19V5Q16 3 12 6V20"/></svg>学科之门</a>
           <a href="#games"><svg viewBox="0 0 24 24"><path d="M8 6H16Q20 6 21 12L22 17Q21 22 16 16H8Q3 22 2 17L3 12Q4 6 8 6ZM6 11H10M8 9V13M16 12h.1M18 10h.1"/></svg>历史小游戏</a>
         </nav>
       </div>
@@ -117,10 +115,10 @@
     <main class="wrap"></main>
     <footer class="wrap">
       <span id="reference-year">LUCCA　/　时间长河　·　年代以 2026 年为参照</span>
-      <button id="credits-open" aria-haspopup="dialog">模型致谢 / Credits</button>
+      <button id="credits-open" aria-haspopup="dialog">模型致谢</button>
       <dialog id="credits" aria-labelledby="credits-title">
         <form method="dialog"><button aria-label="关闭致谢">×</button></form>
-        <h2 id="credits-title">模型致谢 / Credits</h2>
+        <h2 id="credits-title">模型致谢</h2>
         <h3>Smithsonian Institution · CC0 1.0</h3>
         <p>史密森学会开放的十一件扫描模型，包括化石骨架、礼器、雕刻、印刷机、电动机、飞机与阿波罗11号指令舱。</p>
         <h3>NASA 3D Resources · Public Domain</h3>
