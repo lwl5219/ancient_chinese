@@ -1036,9 +1036,7 @@ html[lang=en] .hall-info, html[lang=en] .contemporaries > div { overflow-wrap: a
 .channel {
   position: relative;
   display: grid;
-  /* Leave room to center the first and last milestones. */
   --visible: 1;
-  margin-inline: calc(50cqw - 50cqw / min(var(--visible), var(--count)));
   grid-template-columns: repeat(var(--count), minmax(0, 1fr));
   width: max(100%, calc(100cqw * var(--count) / var(--visible)));
 }
