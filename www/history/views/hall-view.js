@@ -53,7 +53,6 @@ export function mount(root, ui, hallId, exhibitId) {
       ${ui.hook(star(e), e.hook, e.answer ?? answers[e.id] ?? e.kidLine)}
       <p>${e.kidLine}</p><details><summary>${t("给家长", "For grown-ups")}</summary>${e.parentDetail}</details>
       <h3>${t("同一时间的中国与世界", "China and the world at this time")}</h3>${ui.contemporaryStrip(e.yearsAgo, true)}
-      <h3>${t("学科足迹", "Subjects")}</h3>${ui.subjects(e.disciplines)}
       ${e.astroLink || hall.track === 'cosmos' || e.id === 'apollo_space' ? `<a href="/astro/index.html?lang=${getLang()}">${t("去天文馆继续探索 →","Explore the Planetarium →")}</a>` : ''}`
     $('#hall-stamp').textContent = e.name
     refreshStars()

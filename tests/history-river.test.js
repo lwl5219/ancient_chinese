@@ -283,3 +283,18 @@ test('English covers every catalogue entry, exhibit and game without changing so
   assert.equal(i.localizeCard(d.CARD_MAP.caesar).name, '凯撒');
   assert.equal(d.searchTimeline('clay guards')[0].id, 'terracotta');
 });
+
+test('six river bands partition the archive and contain 56 distinct highlights', async () => {
+  const { bands, bandFor } = await import('../www/history/data/highlights.js');
+  const { CARD_MAP, ALL_CARDS } = await data;
+  assert.deepEqual(bands.map(b => b.ids.length), [4, 9, 9, 11, 10, 13]);
+  const ids = new Set(bands.flatMap(b => b.ids));
+  assert.equal(ids.size, 56);
+  bands.forEach((band, i) => {
+    for (const id of band.ids) assert.equal(bandFor(CARD_MAP[id].yearsAgo), i, id);
+  });
+  assert.ok(ALL_CARDS.every(c => bandFor(c.yearsAgo) >= 0));
+  assert.equal(ALL_CARDS.filter(c => !ids.has(c.id)).length, 345);
+  assert.equal(bands[0].ids[0], 'bigbang');
+  assert.equal(bands.at(-1).ids.at(-1), 'ai');
+});

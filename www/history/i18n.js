@@ -70,7 +70,10 @@ function translated(row, fields) {
 export const localizeCard = row => translated(row, english?.cards[row.id])
 export const localizeEra = row => translated(row, english?.eras[row.id])
 export const localizeTurningPoint = row => translated(row, english?.points[row.id])
-export const localizeEntry = row => translated(row, englishText(row) ?? english?.points[row.id])
+export function localizeEntry(row) {
+  if (!isEn() && row.id === 'caesar') return { ...row, years: row.years.split('（')[0] }
+  return translated(row, englishText(row) ?? english?.points[row.id])
+}
 export const localizeExhibit = row => translated(row, english?.exhibits[row.id])
 export const localizeHall = row => isEn() ? {
   ...translated(row, english?.halls[row.id]), exhibits: row.exhibits.map(localizeExhibit),
@@ -96,4 +99,67 @@ export function localizeGameItem(type, item) {
   const result = translated(item, fields)
   if (fields?.items) result.items = item.items.map((part, i) => ({ ...part, ...fields.items[i] }))
   return result
+}
+
+export function riverText() {
+  return {
+    eras: [
+      [t('宇宙与地球', 'Cosmos & Earth'), t('138亿至40亿年前', '13.8–4 billion years ago')],
+      [t('生命与恐龙', 'Life & Dinosaurs'), t('40亿至600万年前', '4 billion–6 million years ago')],
+      [t('早期人类与古文明', 'Early Humans & Ancient Civilizations'), t('600万年前至前800年', '6 million years ago–800 BCE')],
+      [t('轴心时代与古典帝国', 'Classical China & West'), t('前800年至公元500年', '800 BCE–500 CE')],
+      [t('盛唐宋元与文艺复兴', 'Tang-Song to Renaissance'), t('500年至1500年', '500–1500 CE')],
+      [t('科学、工业与现代', 'Science, Industry & Modern'), t('1500年至今', '1500–today')],
+    ],
+    china: t('中国', 'China'), world: t('西方与世界', 'West & World'),
+    dynasties: t('中国朝代', 'Chinese dynasties'), early: t('史前', 'Prehistory'),
+    nearest: t('年代最接近的记录', 'Nearest records in time'),
+    parallel: t('同一时期的世界', 'Around the same time'),
+    more: t('探索本时代更多事件', 'More in this era'),
+    prev: t('上一个', 'Prev'), next: t('下一个', 'Next'),
+    hall: t('进入 3D 展厅 →', 'Visit the 3D hall →'),
+    related: t('接着探索', 'Keep exploring'), parent: t('给家长', 'For grown-ups'),
+    status: { legend: t('传说', 'Legend'), debated: t('尚有争议', 'Debated'), hypothesis: t('科学假说', 'Hypothesis') },
+  }
+}
+
+const shortNames = {
+  supernova: ['超新星', 'Supernovas'], solar_nebula: ['太阳系诞生', 'Solar System'],
+  earth_moon_impact: ['地球与月球', 'Earth & Moon'], hydrothermal_life: ['生命起源', 'First Life'],
+  great_oxidation: ['大氧化事件', 'Great Oxidation'], cambrian: ['寒武纪大爆发', 'Cambrian Explosion'],
+  land_plants: ['植物登陆', 'Land Plants'], land_colonization: ['鱼类登陆', 'Fish on Land'],
+  permian: ['二叠纪末大灭绝', 'Great Dying'], eoraptor: ['始盗龙', 'Eoraptor'],
+  trex: ['霸王龙', 'T. rex'], dino_impact: ['小行星撞击', 'Asteroid Impact'],
+  lucy: ['露西', 'Lucy'], fire_cooking: ['用火与熟食', 'Early Cooking'], sapiens: ['智人', 'Homo sapiens'],
+  farming: ['农业革命', 'Farming'], neolithic: ['仰韶与良渚', 'Yangshao & Liangzhu'],
+  cuneiform: ['楔形文字', 'Cuneiform'], pyramids: ['吉萨金字塔', 'Giza Pyramids'],
+  athens: ['雅典民主', 'Athens'], buddha: ['释迦牟尼', 'The Buddha'], alexander: ['亚历山大大帝', 'Alexander'],
+  euclid: ['欧几里得', 'Euclid'], great_wall: ['万里长城', 'Great Wall'],
+  silk_road: ['丝绸之路', 'Silk Roads'], cai_lun: ['蔡伦与造纸术', 'Cai Lun'],
+  western_rome: ['西罗马灭亡', 'Fall of Rome'], grand_canal: ['隋大运河', 'Grand Canal'],
+  li_shimin: ['唐太宗', 'Tang Taizong'], islam: ['阿拉伯黄金时代', 'Islamic Golden Age'],
+  zhao_kuangyin: ['赵匡胤建宋', 'Song Founded'], bi_sheng: ['活字印刷', 'Movable Type'],
+  compass: ['指南针', 'Compass'], mongols: ['忽必烈建元', 'Kublai Khan'],
+  zhenghe_ship: ['郑和下西洋', 'Zheng He'], gutenberg: ['古腾堡印刷机', 'Printing Press'],
+  columbus: ['哥伦布远航', 'Columbus'], copernicus: ['哥白尼', 'Copernicus'],
+  newton: ['牛顿', 'Newton'], steam_engine: ['蒸汽机', 'Steam Engine'],
+  revolutions: ['欧美革命', 'Revolutions'], darwin: ['达尔文', 'Darwin'],
+  electricity: ['电力时代', 'Electricity'], wright_flyer: ['莱特兄弟', 'Wright Brothers'],
+  xinhai: ['辛亥革命', 'Xinhai Revolution'], einstein: ['爱因斯坦', 'Einstein'],
+  founding_prc: ['新中国成立', 'PRC Founded'], apollo_space: ['阿波罗登月', 'Apollo 11'],
+  internet_earth: ['万维网', 'World Wide Web'], ai: ['人工智能', 'AI'],
+}
+export function milestoneName(row) {
+  return shortNames[row.id] ? t(...shortNames[row.id]) : localizeEntry(row).name
+}
+export function milestoneDate(age) {
+  if (age >= 1e6) {
+    const scale = age >= 1e9 ? 1e9 : 1e6
+    const unit = age >= 1e8 ? 1e8 : 1e4
+    return t(age / unit + (unit === 1e8 ? '亿年前' : '万年前'),
+      age / scale + (scale === 1e9 ? ' billion yr ago' : ' million yr ago'))
+  }
+  if (age >= 10000) return t(age / 10000 + '万年前', age.toLocaleString('en-US') + ' years ago')
+  const year = 2026 - age
+  return year < 0 ? t('前' + -year + '年', -year + ' BCE') : t(year + '年', year + ' CE')
 }

@@ -1,5 +1,5 @@
 import {
-  ensureEnData, getLang, isEn, setLang, onLangChange, t, localizeTrack, localizeDiscipline, localizeEntry,
+  ensureEnData, getLang, isEn, setLang, onLangChange, t, localizeTrack, localizeEntry,
 } from './i18n.js'
 
 const $ = (selector) => document.querySelector(selector)
@@ -10,7 +10,7 @@ const toggle = $('#lang-toggle')
 const search = $('#global-search')
 const results = $('#search-results')
 const labels = [
-  ['h1', "Lucca's River of Time"], ['.links a:first-child', 'Planetarium →'], ['.links a:last-child', '← Home'],
+  ['h1', "Lucca's River of Time"], ['.links a:first-child', 'Planetarium'], ['.links a:last-child', 'Home'],
   ['#reference-year', 'LUCCA / River of Time · Dates relative to 2026'],
   ['#credits-open', 'Model credits'], ['#credits-title', 'Model credits'],
   ['#credits a', 'Download the full source list ↓'], ['footer summary', 'Dates and production notes'],
@@ -19,7 +19,7 @@ const labels = [
 ]
 const staticText = labels.map(([selector, en]) => [$(selector).firstChild, en])
 document.querySelectorAll('nav a').forEach((link, i) => staticText.push([link.lastChild,
-  ['River of Time', '3D Halls', 'Cosmic Calendar', 'Subject Gates', 'History Games'][i]]))
+  ['River of Time', '3D Halls', 'Cosmic Calendar', 'History Games'][i]]))
 const production = $('footer details p:last-child')
 staticText.push([production.firstChild, 'Scans optimized in Blender. Real-time rendering by '],
   [production.lastChild, '. Colors, sizes and motion are illustrations.'])
@@ -29,7 +29,7 @@ function renderHeader(data) {
   for (const link of document.querySelectorAll('#boot-loader a, .links a')) {
     link.search = '?lang=' + getLang()
   }
-  toggle.firstElementChild.textContent = t('中', 'ZH')
+  toggle.firstElementChild.textContent = t('中文', 'ZH')
   if (loader.hidden) $('#boot-status').textContent = t('准备好了，出发吧！', 'Ready to explore!')
   document.querySelectorAll('#credits p').forEach((el, i) => {
     el.dataset.zh ??= el.textContent
@@ -37,7 +37,7 @@ function renderHeader(data) {
   })
   toggle.setAttribute('aria-pressed', String(isEn()))
   toggle.setAttribute('aria-label', t('Switch to English', 'Switch to Chinese'))
-  search.placeholder = t('搜人物、朝代、事件或发明，如：凯撒、孔子、霸王龙、西汉…', 'Search for Caesar, Confucius, T. rex, Western Han…')
+  search.placeholder = t('搜索人物、朝代或事件', 'Search the archive')
   search.setAttribute('aria-label', t('搜索时间长河', 'Search the River of Time'))
   $('nav').setAttribute('aria-label', t('时间长河导航', 'Museum navigation'))
   $('#credits button').setAttribute('aria-label', t('关闭致谢', 'Close credits'))
@@ -59,9 +59,9 @@ const [catalogue, translations] = await Promise.all([import('./data/index.js'), 
   console.error(error)
   await setLang('zh')
 })])
-const { searchTimeline, DISCIPLINE_MAP, TRACKS, getContemporaries } = catalogue
+const { searchTimeline, ALL_CARDS, TRACKS, getContemporaries } = catalogue
 renderHeader(translations)
-progress(60, t("正在连接五条时间线…", "Linking five timelines…"))
+progress(60, t("正在连接六个时代…", "Linking six eras…"))
 const pages = {
   river: () => import('./views/river.js'),
   halls: () => import('./views/hall-view.js'),
@@ -78,7 +78,9 @@ try {
   /* Discovery still works for this visit. */
 }
 
-const badge = $('#discovery-badge')
+const badge = document.createElement('span')
+badge.id = 'discovery-badge'
+badge.setAttribute('aria-live', 'polite')
 function countStars() {
   badge.textContent = t(`★ 已点亮 ${discovered.size} 颗时间星`, `★ ${discovered.size} time ${discovered.size === 1 ? "star" : "stars"}`)
 }
@@ -116,15 +118,6 @@ function hook(id, question, answer) {
     </button><p hidden>${answer}</p></div>`
 }
 
-function subjects(ids) {
-  return `<div class="row subjects">${ids
-    .map((id) => {
-      const s = localizeDiscipline(DISCIPLINE_MAP[id])
-      return `<button data-subject="${id}" style="--tone:${s.color}">${s.name}</button>`
-    })
-    .join('')}</div>`
-}
-
 function chip(row) {
   const item = localizeEntry(row)
   return `<button class="chip" data-card="${item.id}" title="${item.years}">${item.name ?? item.title}</button>`
@@ -150,7 +143,7 @@ function contemporaryStrip(age, compact = false) {
     .join('')}</div>`
 }
 
-const ui = { discovered, hook, subjects, chip, contemporaryStrip, toast }
+const ui = { badge, discovered, hook, chip, contemporaryStrip, toast }
 let active, view
 let navigation = 0
 async function route(restore = null) {
@@ -197,7 +190,7 @@ main.addEventListener('click', async (event) => {
     discover(id)
   }
   if (card) (await goRiver())?.showCard(card)
-  if (subject) (await goRiver())?.filter(subject)
+  if (subject) (await goRiver())?.showCard(ALL_CARDS.find(c => c.disciplines.includes(subject))?.id)
   if (locate) (await goRiver())?.flyTo(Number(locate))
 })
 

@@ -198,21 +198,57 @@ async function exercise(send, guwen, www, mobile) {
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), await evaluate('location.href'));
     assert.deepEqual(errors, []);
   };
-  await wait('document.querySelector(".river canvas")?.width > 0 || document.querySelectorAll(".river-list .card-row, .river-dir button, .directory button, .river [data-id]").length > 0');
+  await wait('document.querySelectorAll(".river [data-id]").length === 4');
   const resources = () => evaluate('performance.getEntriesByType("resource").map(r => new URL(r.name).pathname)');
   assert.deepEqual((await resources()).filter(p => p.includes('/views/')), ['/history/views/river.js']);
-  await checkHistory();
-  await evaluate(`document.querySelector('#global-search').value = '凯撒';
-    document.querySelector('#global-search').dispatchEvent(new Event('input'))`);
-  await wait('document.querySelector("#search-results:not([hidden]) [role=option]")?.textContent.startsWith("凯撒")');
-  await click('#hit-0');
-  await wait('document.querySelector(".drawer:not([hidden]) h2")?.textContent === "凯撒"');
-  assert.match(await evaluate('document.querySelector(".drawer").innerText'), /同时期[\s\S]*西汉/);
-  await checkHistory();
-  await click('.drawer [data-moment]');
-  await wait('document.querySelector(".moment h2").textContent === "同一时间的世界" && document.querySelectorAll(".world .contemporaries > div").length === 5 && document.querySelector(".world").innerText.includes("西汉")');
-  await checkHistory();
-  for (const [tab, selector, count] of [['calendar', '.month', 12], ['disciplines', '.subject', 13], ['games', '.game-modes button', 3]]) {
+  const visible = selector => wait(`(() => {
+    const box = document.querySelector(${JSON.stringify(selector)})?.getBoundingClientRect();
+    return box && box.height >= 44 && box.width >= 44 && box.top < innerHeight && box.bottom > 0 &&
+      box.left >= 0 && box.right <= innerWidth;
+  })()`);
+  const sizes = mobile ? [[390, 844]] : [[1180, 820], [820, 1180], [1440, 900]];
+  for (const [width, height] of sizes) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, mobile: width <= 820, deviceScaleFactor: 1 });
+    await click('[data-era="0"]');
+    await evaluate('scrollTo(0, 0)');
+    await checkHistory();
+    assert.equal(await evaluate('document.querySelectorAll("[data-era]").length'), 6);
+    assert.equal(await evaluate('document.querySelector(".more").open'), false);
+    await visible('[data-era="0"]');
+    await visible('[data-id=bigbang]');
+    await visible('.entry');
+    await click('.more summary');
+    await click('.more [data-card=cmb]');
+    await wait('document.querySelector(".entry [data-discover=cmb]")');
+    await click('[data-discover=cmb]');
+    assert.ok(await evaluate('document.querySelector(".hook-box.lit p:not([hidden])") && JSON.parse(localStorage.getItem("lucca-history-discovered-v1")).includes("cmb")'));
+    await checkHistory();
+    await click('.more summary');
+    await click('[data-id=bigbang]');
+    await click('[data-step="1"]');
+    await wait('document.querySelector("[data-id=supernova]").ariaPressed === "true"');
+    await evaluate(`document.querySelector('#global-search').value = '凯撒';
+      document.querySelector('#global-search').dispatchEvent(new Event('input'))`);
+    await wait('document.querySelector("#search-results:not([hidden]) [role=option]")?.textContent.startsWith("凯撒")');
+    await click('#hit-0');
+    await wait('document.querySelector(".entry h2")?.textContent === "凯撒"');
+    assert.match(await evaluate('document.querySelector(".parallel").innerText'), /同一时期的世界[\s\S]*西汉/);
+    await checkHistory();
+    await click('#lang-toggle');
+    await wait('document.querySelector(".entry h2")?.textContent === "Julius Caesar" && !document.querySelector("#lang-toggle").disabled');
+    assert.match(await evaluate('document.querySelector(".parallel").innerText'), /Around the same time[\s\S]*Western Han/);
+    assert.doesNotMatch(await evaluate('document.querySelector("main").innerText'), /[一-鿿]/);
+    await evaluate('scrollTo(0, 0)');
+    await visible('[data-era="3"]');
+    await visible('[data-id=caesar]');
+    assert.match(await evaluate('document.querySelector("[data-id=caesar] + .dynasty").innerText'), /Western Han/);
+    await visible('.entry');
+    await checkHistory();
+    await click('#lang-toggle');
+    await wait('document.querySelector(".entry h2")?.textContent === "凯撒" && !document.querySelector("#lang-toggle").disabled');
+  }
+  await send('Emulation.setDeviceMetricsOverride', { width: mobile ? 390 : 1280, height: mobile ? 844 : 800, mobile, deviceScaleFactor: 1 });
+  for (const [tab, selector, count] of [['calendar', '.month', 12], ['games', '.game-modes button', 3]]) {
     await click('nav a[href="#' + tab + '"]');
     await wait('document.querySelectorAll("' + selector + '").length === ' + count);
     await checkHistory();
