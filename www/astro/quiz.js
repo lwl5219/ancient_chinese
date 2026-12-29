@@ -9,9 +9,10 @@ import {
 } from './data.js';
 import { moonCloseup } from './moons.js';
 import { spacecraft } from './spacecraft.js';
-import { constellation } from './famous.js';
+import { stellar } from './stellar.js';
+import { constellation, famous } from './famous.js';
 import { exoplanets, cosmicWeb, epoch, nebula } from './universe.js';
-import { detail, milky, famous, observatory, stellar, outer, earthSystem } from './models.js';
+import { detail, milky, observatory, outer, earthSystem } from './models.js';
 import { zoom } from './view.js';
 
 export function quizScene(image) {

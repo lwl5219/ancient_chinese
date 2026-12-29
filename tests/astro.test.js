@@ -24,6 +24,9 @@ test('天文馆的 3D 模块、样式与许可都在本地', () => {
   for (const file of [
     'index.html',
     'app.js',
+    'boot.js',
+    'loading.js',
+    'solar.js',
     'ui.js',
     'gallery.js',
     'quiz.js',
@@ -64,11 +67,11 @@ test('天文馆的 3D 模块、样式与许可都在本地', () => {
 
 test('Three.js 组件的相对导入路径完整', () => {
   const root = path.join(__dirname, '..', 'www', 'astro');
-  const modules = new Set([path.join(root, 'app.js')]);
+  const modules = new Set([path.join(root, 'boot.js')]);
   for (const file of modules) {
     const source = fs.readFileSync(file, 'utf8');
     for (const match of source.matchAll(
-      /^(?:import|export)\s*\{[^}]*\}\s*from\s*['"]([^'"]+)['"]/gm,
+      /(?:^(?:import|export)\s*(?:\{[^}]*\}|\* as \w+)\s*from\s*|\bimport\(\s*)['"]([^'"]+)['"]/gm,
     )) {
       if (match[1] === 'three') continue;
       assert.match(match[1], /^\.{1,2}\//);

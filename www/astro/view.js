@@ -127,6 +127,7 @@ function corona(root, id, r) {
 export function globe(parent, id, r, preview = false) {
   const root = group(parent),
     tilted = group(root);
+  root.bodyId = id;
   root.tilted = tilted;
   tilted.rotation.z = -(bodies[id]?.tilt ?? 0) * rad;
   const sun = (root.sun = vec(-0.84, 0.37, 0.58).normalize());
@@ -210,6 +211,7 @@ const software = /SwiftShader|llvmpipe|softpipe|software/i.test(
   debug && ctx.getParameter(debug.UNMASKED_RENDERER_WEBGL),
 );
 export const compact = software && !forceHigh;
+export const available = !!ctx;
 const renderer = ctx && new T.WebGLRenderer({ canvas, context: ctx });
 export const scene = new T.Scene(),
   camera = new T.PerspectiveCamera(40, 1, 0.005, 1500);
@@ -232,6 +234,7 @@ if (renderer) {
   document.querySelector('#fallback').hidden = false;
   frame.classList.add('unavailable');
 }
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const controls = new OrbitControls(camera, canvas);
 controls.touches.ONE = T.TOUCH.ROTATE;
 controls.touches.TWO = T.TOUCH.DOLLY_PAN;
@@ -342,7 +345,7 @@ function resize() {
   else follow?.node.refit?.();
 }
 new ResizeObserver(resize).observe(frame);
-export function setup(position, animate, solar = false) {
+export function setup(position, animate, { solar = false, overview = false } = {}) {
   if (world) {
     world.traverse((n) => {
       if (n.isInstancedMesh) n.dispose();
@@ -351,7 +354,7 @@ export function setup(position, animate, solar = false) {
     });
     scene.remove(world);
   }
-  beginScene();
+  beginScene(overview);
   backdrop.material.uniforms.sky.value = surface('sky');
   world = group(scene);
   labels = true;
@@ -373,13 +376,15 @@ export function reset(ease = true) {
     from = controls.target.clone();
   fly = follow = null;
   world.userData.reset?.();
+  controls.enableDamping = false;
   controls.reset();
+  controls.enableDamping = true;
   controls.target.set(0, 0, 0);
   const pos = typeof home === 'function' ? home(camera.aspect) : home;
   camera.position.copy(pos);
   controls.minDistance = world.minDistance ?? 0.008;
   controls.maxDistance = pos.length() * 6;
-  if (ease && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (ease && !reduced.matches) {
     camera.position.copy(start);
     controls.target.copy(from);
     const origin = new T.Object3D();
@@ -397,22 +402,52 @@ export function zoom(factor) {
   camera.position.sub(controls.target).multiplyScalar(factor).add(controls.target);
   controls.update();
 }
+// Express the old framing in body radii before changing the scale of the world.
+// Rebuild at the same apparent size and viewing angle, then ease to the new home.
+export function matchBody(id) {
+  if (id == null) return;
+  const old = world?.getObjectByProperty('bodyId', id);
+  if (!old || reduced.matches || !renderer) return;
+  const offset = camera.position.clone().sub(controls.target);
+  const distance = T.MathUtils.clamp(offset.length() / old.radius, 1.4, 24);
+  const pan = controls.target.clone().sub(old.getWorldPosition(vec())).divideScalar(old.radius);
+  return () => {
+    const body = world.getObjectByProperty('bodyId', id);
+    if (!body) return;
+    body.getWorldPosition(controls.target);
+    if (pan.length() < 2) controls.target.addScaledVector(pan, body.radius);
+    camera.position.copy(controls.target).add(offset.setLength(distance * body.radius));
+    reset();
+  };
+}
 export function focus(node, distance, direction) {
-  controls.minDistance = (node.radius || 0.008) * 1.15;
   const dest = node.getWorldPosition(vec());
-  const dir = (direction || camera.position.clone().sub(controls.target)).normalize();
+  const start = camera.position.clone().sub(controls.target);
+  const dir = (direction || start.clone()).normalize();
+  const from = controls.target.clone();
+  // Drain residual orbit damping without applying it to the flight.
+  controls.enableDamping = false;
+  controls.update();
+  controls.enableDamping = true;
+  controls.target.copy(from);
+  camera.position.copy(from).add(start);
+  controls.minDistance = (node.radius || 0.008) * 1.15;
+  follow = { node, last: dest };
+  if (reduced.matches) {
+    fly = null;
+    controls.target.copy(dest);
+    camera.position.copy(dest).addScaledVector(dir, distance);
+    controls.update();
+    return;
+  }
   fly = {
-    node,
     distance,
-    start: camera.position.clone().sub(controls.target),
-    turn: new T.Quaternion().setFromUnitVectors(
-      camera.position.clone().sub(controls.target).normalize(),
-      dir,
-    ),
-    from: controls.target.clone(),
+    start,
+    from,
+    lift: start.y < 0 ? -0.55 : 0.55,
+    turn: new T.Quaternion().setFromUnitVectors(start.clone().normalize(), dir),
     time: performance.now(),
   };
-  follow = { node, last: dest };
 }
 function interruptFlight() {
   if (fly?.reset) follow = null;
@@ -422,12 +457,14 @@ controls.addEventListener('start', interruptFlight);
 // Solar hover only tests the body silhouettes, never thousands of belt rocks.
 let pointer;
 canvas.addEventListener('pointermove', (e) => {
-  pointer = e.buttons
-    ? null
-    : new T.Vector2(
-        (2 * e.offsetX) / canvas.clientWidth - 1,
-        1 - (2 * e.offsetY) / canvas.clientHeight,
-      );
+  if (down && (e.pointerId !== down.id || moved(e))) down = null;
+  pointer =
+    e.buttons || e.pointerType === 'touch'
+      ? null
+      : new T.Vector2(
+          (2 * e.offsetX) / canvas.clientWidth - 1,
+          1 - (2 * e.offsetY) / canvas.clientHeight,
+        );
 });
 canvas.addEventListener('pointerleave', () => (pointer = null));
 export function hovered(nodes) {
@@ -440,10 +477,19 @@ export function hovered(nodes) {
 }
 let down;
 canvas.addEventListener('pointerdown', (e) => {
-  down = e.isPrimary ? [e.clientX, e.clientY] : null;
+  down =
+    e.isPrimary && e.button === 0
+      ? { id: e.pointerId, x: e.clientX, y: e.clientY, slop: e.pointerType === 'touch' ? 12 : 6 }
+      : null;
 });
+function moved(e) {
+  return Math.hypot(e.clientX - down.x, e.clientY - down.y) > down.slop;
+}
+canvas.addEventListener('pointercancel', () => (down = null));
 canvas.addEventListener('pointerup', (e) => {
-  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+  const tap = down && down.id === e.pointerId && !moved(e);
+  down = null;
+  if (!tap) return;
   const box = canvas.getBoundingClientRect(),
     ray = new T.Raycaster();
   ray.setFromCamera(
@@ -508,20 +554,15 @@ function visibleNode(node) {
 function drawLabels() {
   const w = frame.clientWidth,
     h = frame.clientHeight;
-  const boxes = ['#zoom', '#stamp', '#hint'].map((selector) => {
-    const el = document.querySelector(selector);
+  const boxes = [
+    ...frame.querySelectorAll(
+      '#zoom, #stamp, #hint, #inset:not([hidden]), #scene-loader:not([hidden])',
+    ),
+  ].map((el) => {
     const x = el.offsetWidth / 2,
       y = el.offsetHeight / 2;
     return [el.offsetLeft + x, el.offsetTop + y, x + 4, y + 4];
   });
-  const inset = document.querySelector('#inset');
-  if (!inset.hidden)
-    boxes.push([
-      w - inset.offsetWidth / 2 - 12,
-      inset.offsetHeight / 2 + 12,
-      inset.offsetWidth / 2 + 5,
-      inset.offsetHeight / 2 + 5,
-    ]);
   const visible = [],
     silhouettes = [];
   const frustum = new T.Frustum().setFromProjectionMatrix(
@@ -556,8 +597,15 @@ function drawLabels() {
       el.hidden = true;
       continue;
     }
-    if (!marker.half || marker.width !== w || marker.text !== el.textContent) {
+    if (
+      !marker.half ||
+      marker.width !== w ||
+      marker.text !== el.textContent ||
+      marker.style !== el.className
+    ) {
       marker.half = el.offsetWidth / 2 + 4;
+      marker.height = el.offsetHeight / 2 + 2;
+      marker.style = el.className;
       marker.width = w;
       marker.text = el.textContent;
     }
@@ -565,9 +613,10 @@ function drawLabels() {
     if (radius > 0 && radius < 1.55) el.classList.add('tiny');
     else el.classList.remove('tiny');
   }
-  visible.sort((a, b) => (b.node.userData.priority || 0) - (a.node.userData.priority || 0));
+  const priority = ({ node, el }) => node.userData.priority ?? (el.onclick ? 1 : 0);
+  visible.sort((a, b) => priority(b) - priority(a));
   // Try both sides of a globe before moving the label further away.
-  for (const { el, node, leader, half, x, y, rx, ry, depth, offset } of visible) {
+  for (const { el, node, leader, half, height, x, y, rx, ry, depth, offset } of visible) {
     if (
       !node.userData.overlay &&
       silhouettes.some((m) => m.depth < depth && m.radius > Math.hypot(x - m.x, y - m.y))
@@ -575,7 +624,7 @@ function drawLabels() {
       el.hidden = true;
       continue;
     }
-    const dy = Math.max(ry + 17, Math.abs(offset)) * Math.sign(offset || 1);
+    const dy = Math.max(ry + height + 4, Math.abs(offset)) * Math.sign(offset || 1);
     const dx = rx + half + 6;
     const choices = [
       [0, dy],
@@ -598,27 +647,44 @@ function drawLabels() {
         choices.push([insetX, side * (Math.abs(dy) + n * 26)]);
         for (const xSign of [-1, 1]) choices.push([xSign * (dx + n * 14), side * (16 * n)]);
       }
-    const spot = choices.find(
-      ([u, v]) =>
-        x + u > half &&
-        x + u < w - half &&
-        y + v > 16 &&
-        y + v < h - 45 &&
-        !boxes.some(
-          ([a, b, r, s]) => Math.abs(a - x - u) < half + r && Math.abs(b - y - v) < 14 + s,
-        ),
-    );
+    const fits = ([u, v]) =>
+      x + u > half &&
+      x + u < w - half &&
+      y + v > height + 3 &&
+      y + v < h - height - 4 &&
+      !boxes.some(
+        ([a, b, r, s]) => Math.abs(a - x - u) < half + r && Math.abs(b - y - v) < height + s,
+      );
+    let spot = choices.find(fits);
+    // Near the edge, search the available strip in smaller increments before
+    // dropping a clickable target. Keep the leader within the local cluster.
+    if (!spot && el.onclick) {
+      for (let d = 24; d <= 144 && !spot; d += 8) {
+        for (const side of [1, -1]) {
+          const v = Math.sign(dy) * side * d;
+          for (const u of [0, -d / 2, d / 2, -d, d]) {
+            const point = [T.MathUtils.clamp(x + u, half + 6, w - half - 6) - x, v];
+            if (fits(point)) {
+              spot = point;
+              break;
+            }
+          }
+          if (spot) break;
+        }
+      }
+    }
     if (!spot) {
       el.hidden = true;
       continue;
     }
     const [u, v] = spot;
-    boxes.push([x + u, y + v, half, 14]);
+    boxes.push([x + u, y + v, half, height]);
     el.style.setProperty('--mx', -u + 'px');
     el.style.setProperty('--my', -v + 'px');
     const len = Math.hypot(u, v);
     const radius = Math.hypot((rx * u) / len, (ry * v) / len);
-    const reach = len - radius - Math.min((half * len) / Math.abs(u), (13 * len) / Math.abs(v)) - 2;
+    const reach =
+      len - radius - Math.min((half * len) / Math.abs(u), ((height - 1) * len) / Math.abs(v)) - 2;
     if (reach > 5) {
       leader.hidden = false;
       leader.style.width = reach + 'px';
@@ -650,16 +716,25 @@ function render(now) {
     if (fly) {
       const t = Math.min(1, Math.max(0, now - fly.time) / 810),
         k = t * t * (3 - 2 * t);
-      controls.target.lerpVectors(fly.from, dest, k);
+      // Logarithmic zoom keeps apparent speed continuous across the true-scale
+      // lineup. Pan in proportion to distance so small objects stay in frame.
+      const start = fly.start.length();
+      const distance = start * (fly.distance / start) ** k;
+      const pan =
+        Math.abs(start - fly.distance) < 1e-8 ? k : (distance - start) / (fly.distance - start);
+      controls.target.lerpVectors(fly.from, dest, pan);
       // Turn around the target while zooming, including antipodal resets.
       // A straight chord between opposite views would cross the globe.
       const turn = new T.Quaternion().slerp(fly.turn, k);
-      const distance = T.MathUtils.lerp(fly.start.length(), fly.distance, k);
+      // Arc away from the orbital plane when travelling between close views.
+      const span = fly.from.distanceTo(dest);
+      const lift = Math.max(0, span - Math.max(start, fly.distance)) * Math.sin(Math.PI * pan);
       camera.position
         .copy(fly.start)
         .applyQuaternion(turn)
         .setLength(distance)
         .add(controls.target);
+      camera.position.y += lift * fly.lift;
       if (t === 1) {
         if (fly.reset) follow = null;
         fly = null;

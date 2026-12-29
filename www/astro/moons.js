@@ -181,6 +181,7 @@ export function moonCloseup(m) {
   body = satellite(world, m.key, 1.53);
   if (body.sun) body.sun.set(-0.73, 0.41, 0.78).normalize();
   if (m.key === 'phobos') {
+    label(body, '');
     body.spin.rotation.y = -1.74;
     crater = group(body.spin);
     crater.position.set(0.71, 0.215, -0.3);

@@ -1,4 +1,15 @@
-import { aside, controls, modes, layout, button, row, fmt, stamp, dataCard } from './ui.js';
+import {
+  backTo,
+  aside,
+  controls,
+  modes,
+  layout,
+  button,
+  row,
+  fmt,
+  stamp,
+  dataCard,
+} from './ui.js';
 import { world, vec, setup, label, focus, line, globe, glow, reset } from './view.js';
 import { mount, ring, rod, gold, silver, white, graphite, antenna } from './parts.js';
 import {
@@ -290,22 +301,28 @@ function where(open) {
     points.push({ node, b, el });
   });
   show(0, false);
-  button(controls, '回到全图', () => reset(), false, 'where-reset');
+  button(controls, '← 返回全图', () => reset(), false, 'where-reset');
 }
 
-export function explore() {
+export function explore(back) {
   layout.className = 'exploration';
   const strip = row(modes, 'hall');
   strip.setAttribute('role', 'group');
   strip.setAttribute('aria-label', '人类探索宇宙');
   const buttons = {};
+  let current;
   function open(id) {
+    const previous = current;
+    const previousName = buttons[previous].textContent;
     const category =
       Object.keys(sections).find((k) => Object.hasOwn(sections[k], id)) || 'moon-mars';
     select(category, id);
+    backTo(previousName, () => select(previous));
     if (layout.getBoundingClientRect().top < 0) layout.scrollIntoView({ block: 'start' });
   }
   function select(category, initial) {
+    current = category;
+    backTo('银河系全景', back);
     highlight(strip, buttons[category]);
     controls.replaceChildren();
     if (category === 'where') return where(open);
