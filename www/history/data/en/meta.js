@@ -1165,12 +1165,12 @@ export const halls = {
   },
   hall_shang_zhou: {
     name: "Shang and Zhou",
-    subtitle: "Listen to bronze and read the bones",
+    subtitle: "Read oracle bones and spot masks in bronze",
     years: "c. 1600–221 BCE"
   },
   hall_qin_han: {
     name: "Qin and Han",
-    subtitle: "From clay soldiers to camel trails",
+    subtitle: "From a stone guardian to camel trails",
     years: "221 BCE–220 CE"
   },
   hall_tang_song: {
@@ -1180,17 +1180,17 @@ export const halls = {
   },
   hall_ming_qing: {
     name: "Ming and Qing",
-    subtitle: "Sail the ocean and open palace gates",
+    subtitle: "Follow the central axis through the palace gates",
     years: "1368–1912"
   },
   hall_egypt: {
     name: "Egypt and Mesopotamia",
-    subtitle: "Climb toward the sky beside great rivers",
+    subtitle: "Climb the brick terraces of Ur",
     years: "c. 3500–30 BCE"
   },
   hall_greece_rome: {
     name: "Greece and Rome",
-    subtitle: "Step between columns and arches",
+    subtitle: "Explore Greek pottery and portraits from Palmyra",
     years: "c. 800 BCE–476 CE"
   },
   hall_renaissance: {
@@ -1200,7 +1200,7 @@ export const halls = {
   },
   hall_modern: {
     name: "The Modern World",
-    subtitle: "From steam to space",
+    subtitle: "From electric motors to space",
     years: "18th century to today"
   }
 }
@@ -1312,22 +1312,6 @@ export const exhibits = {
     kidLine: "Turn the skull until you see all three.",
     parentDetail: "Horn shape changed as animals grew."
   },
-  diplodocus: {
-    name: "Diplodocus",
-    years: "About 152 million years ago",
-    hook: "How many steps from nose to tail?",
-    answer: "Divide its length by your step length. Little steps mean more steps!",
-    kidLine: "Compare the long tail with the long neck.",
-    parentDetail: "The scale represents one estimate. Length varies between specimens."
-  },
-  stegosaurus: {
-    name: "Stegosaurus",
-    years: "About 150 million years ago",
-    hook: "Do the plates make one straight line?",
-    answer: "They form two rows that take turns.",
-    kidLine: "Look down the back from above.",
-    parentDetail: "Staggered plates are reconstructed from fossil positions. Their function is uncertain."
-  },
   dino_china: {
     name: "Dinosaurs of China",
     years: "About 200–125 million years ago",
@@ -1346,11 +1330,11 @@ export const exhibits = {
   },
   dino_size_compare: {
     name: "How Big Were They?",
-    years: "Across periods, about 200–66 million years ago",
-    hook: "Would Velociraptor fill a bus?",
-    answer: "At about two meters long it would have plenty of room!",
-    kidLine: "Find Lucca and compare him with the bus.",
-    parentDetail: "Lengths and heights measure different things. The species span several periods.",
+    years: "About 66 million years ago",
+    hook: "Which dinosaur is longer?",
+    answer: "Here T. rex is about 3.3 meters longer than Triceratops.",
+    kidLine: "Compare noses and tails, then look for Lucca.",
+    parentDetail: "The skeletons are scaled to estimated lengths. Individuals and poses vary.",
     easterEggLabel: "Measure with Lucca"
   },
   dino_impact: {
@@ -1394,37 +1378,20 @@ export const exhibits = {
     parentDetail: "Heating prepared bones produced cracks used in divination."
   },
   bronze_ding: {
-    name: "Houmuwu Ding",
-    years: "Late Shang dynasty",
-    hook: "Where are the three characters hiding?",
-    answer: "Look inside the vessel for the inscription Hou Mu Wu.",
-    kidLine: "Turn the rim toward you.",
-    parentDetail: "The first character has also been read as Si.",
-    easterEggLabel: "Find the inscription"
+    name: "Shang Ritual Bronze Fangyi",
+    years: "Shang dynasty",
+    hook: "What face can you spot in the bronze?",
+    answer: "Two eyes form a symmetrical animal mask called a taotie.",
+    kidLine: "Find one eye, then look across for its twin.",
+    parentDetail: "This ritual wine vessel has masks on its sides. The Houmuwu Ding is another masterpiece of bronze casting from the same period."
   },
-  bianzhong: {
-    name: "The Bells of Marquis Yi",
-    years: "c. 433 BCE",
-    hook: "How can one bell make two notes?",
-    answer: "The front and side vibrate differently when struck.",
-    kidLine: "Compare big bells with little ones.",
-    parentDetail: "The model shows a selection from the full ensemble of 65 bells."
-  },
-  terracotta: {
-    name: "Terracotta Warriors",
-    years: "c. 246–208 BCE",
-    hook: "Who holds a bow and who holds reins?",
-    answer: "The archer draws back an arm while the driver grips reins in front.",
-    kidLine: "Look closely at their hands.",
-    parentDetail: "Different poses suggest military roles. Many original weapons are missing."
-  },
-  great_wall: {
-    name: "Great Wall Beacons",
-    years: "Qin walls, c. 214 BCE",
-    hook: "Why must towers see one another?",
-    answer: "Guards passed warnings along with smoke and fire.",
-    kidLine: "Trace the ridge from tower to tower.",
-    parentDetail: "The date refers to Qin work. Surviving brick sections are often much later."
+  winged_beast: {
+    name: "Carved Winged Guardian Beast",
+    years: "Han and Wei periods",
+    hook: "What part of this beast looks like a bird?",
+    answer: "It has wings on its back.",
+    kidLine: "Turn it sideways to see where the wings start.",
+    parentDetail: "Carvers combined features of different animals to imagine a powerful guardian."
   },
   silk_road: {
     name: "Silk Road Caravans",
@@ -1466,14 +1433,6 @@ export const exhibits = {
     kidLine: "Find the boat heading for the arch.",
     parentDetail: "The scene interprets a detail from Zhang Zeduan’s scroll."
   },
-  zhenghe_ship: {
-    name: "Zheng He’s Treasure Ship",
-    years: "1405–1433 CE",
-    hook: "Why divide the hull into rooms?",
-    answer: "Partitions help keep a leak from flooding the whole ship.",
-    kidLine: "Count the masts and compare the ships.",
-    parentDetail: "The nine-mast reconstruction and relative dimensions are illustrative."
-  },
   forbidden_city: {
     name: "The Forbidden City",
     years: "1406–1420 CE",
@@ -1481,14 +1440,6 @@ export const exhibits = {
     answer: "Another courtyard and another gate!",
     kidLine: "Count the gates along the middle path.",
     parentDetail: "The model simplifies the central axis and ceremonial halls."
-  },
-  pyramids: {
-    name: "The Pyramids of Giza",
-    years: "c. 2600–2500 BCE",
-    hook: "What shape appears from straight above?",
-    answer: "A square with four lines running to the center.",
-    kidLine: "Look for the Sphinx nearby.",
-    parentDetail: "The three main pyramids belong to Khufu, Khafre and Menkaure."
   },
   ziggurat: {
     name: "Ziggurat of Ur",
@@ -1498,21 +1449,21 @@ export const exhibits = {
     kidLine: "Follow a staircase to its landing.",
     parentDetail: "Upper levels are hypothetical reconstructions."
   },
-  parthenon: {
-    name: "The Parthenon",
-    years: "447–432 BCE",
-    hook: "Are the columns perfectly straight?",
-    answer: "Their sides curve out just a little.",
-    kidLine: "Compare the middle with the ends.",
-    parentDetail: "The subtle swelling of a column is called entasis."
+  greek_kylix: {
+    name: "Ancient Greek Kylix",
+    years: "c. 800 BCE",
+    hook: "Where would you put your hands?",
+    answer: "A handle sticks out on each side.",
+    kidLine: "Look down into the bowl and pretend to lift it.",
+    parentDetail: "The broad bowl and paired handles of this Greek drinking cup made it easy to pass between people."
   },
-  colosseum: {
-    name: "The Colosseum",
-    years: "c. 70–80 CE",
-    hook: "How did people reach the high seats?",
-    answer: "They entered through ground-level arches and followed stairs and passages.",
-    kidLine: "Trace a path up from the sand.",
-    parentDetail: "Entrances and seating reflected social rank."
+  roman_bust: {
+    name: "Palmyra Roman Relief Bust",
+    years: "231 CE",
+    hook: "What is behind the face?",
+    answer: "The figure rises from a stone slab. This is relief carving.",
+    kidLine: "Compare the tip of the nose with the folds of clothing.",
+    parentDetail: "This funerary portrait of Haliphat comes from Palmyra in the Roman Empire."
   },
   caesar_rome: {
     name: "Caesar’s Rome",
@@ -1539,37 +1490,36 @@ export const exhibits = {
     parentDetail: "Dispersion separates wavelengths by different angles."
   },
   gutenberg_press: {
-    name: "Gutenberg’s Press",
-    years: "c. 1455",
-    hook: "Why are the letters backward?",
-    answer: "Pressing them onto paper flips the print the right way around.",
-    kidLine: "Follow the screw down to the page.",
-    parentDetail: "Movable metal type could be redistributed after printing."
+    name: "From Gutenberg to the Albion Press",
+    years: "15th to 19th century",
+    hook: "How can you print a whole page at once?",
+    answer: "A flat plate presses paper evenly against inked type.",
+    kidLine: "Find the bed for the paper and the plate above it.",
+    parentDetail: "Gutenberg’s screw press brought a flat plate down onto type. The Smithsonian’s iron Albion hand press uses a lever to apply that pressure."
   },
-  steam_engine: {
-    name: "The Steam Engine",
-    years: "1769 CE",
-    hook: "How does a straight push turn a wheel?",
-    answer: "A rod pushes and pulls at a point away from the center.",
-    kidLine: "Follow the rod through one turn.",
-    parentDetail: "This model illustrates a crank mechanism rather than one specific Watt patent."
+  davenport_motor: {
+    name: "1837 Davenport Electric Motor",
+    years: "1837",
+    hook: "How can electricity make a machine turn?",
+    answer: "Current turns coils into magnets that push the rotor around.",
+    kidLine: "Look for coils and a central shaft.",
+    parentDetail: "Davenport received US patent 132 in 1837. Reversing the current as the rotor turns keeps the magnetic force driving it forward."
   },
   wright_flyer: {
-    name: "The Wright Flyer",
-    years: "December 17, 1903",
-    hook: "Which seat did the pilot use?",
-    answer: "No seat! He lay on the lower wing.",
-    kidLine: "Find the small control surface out front.",
-    parentDetail: "The 1903 Flyer used wing warping for roll control."
+    name: "Early Aviation · Spirit of St. Louis",
+    years: "1927",
+    hook: "Which is longer, the wingspan or the body?",
+    answer: "The distance between the wingtips is longer.",
+    kidLine: "Look from above and stretch your arms like wings.",
+    parentDetail: "Charles Lindbergh flew this single-engine airplane solo nonstop from New York to Paris in 1927."
   },
   apollo_space: {
     name: "Apollo 11",
-    years: "July 1969",
-    hook: "How did the astronauts get back into orbit?",
-    answer: "The top half of Eagle lifted off and met the command module.",
-    kidLine: "Find the part that stayed on the Moon.",
-    parentDetail: "Michael Collins piloted the command module while Armstrong and Aldrin landed.",
-    easterEggLabel: "Find Collins in orbit"
+    years: "1969",
+    hook: "Which part brought the astronauts home?",
+    answer: "All three returned in the command module Columbia.",
+    kidLine: "Find the cone beside the tall rocket.",
+    parentDetail: "Saturn V launched the spacecraft toward the Moon. Columbia is shown enlarged beside it so you can see the details."
   },
   internet_earth: {
     name: "A Connected Earth",
@@ -2395,18 +2345,8 @@ export const sites = {
   }
 }
 
-export const loaderFacts = [
-  "The universe is about 13.8 billion years old. Our solar system is about 4.6 billion years old.",
-  "About 540 million years ago, the Cambrian Explosion filled the seas with strange new animals.",
-  "That little bird outside your window is a living dinosaur!",
-  "When Julius Caesar was killed in Rome in 44 BCE, Emperor Yuan ruled Western Han China.",
-  "Fit the universe into one year and the last 5,000 years take just over 11 seconds on December 31!"
-]
-
 export const credits = [
-  "Open scans of T. rex and Triceratops fossil skeletons from the National Museum of Natural History.",
+  "Eleven Smithsonian scans include fossil skeletons, ritual objects, sculpture, a printing press, a motor, an airplane and the Apollo 11 command module.",
   "Saturn V rocket model, a US government work in the public domain.",
-  "Color, normal and roughness maps for marble, sandstone, brick, wood, weathered bronze, sheet metal, clay and rock.",
-  "We built the other twelve models in Blender and optimized the scans and rocket model."
+  "We optimized the scans and rocket model in Blender."
 ]
-

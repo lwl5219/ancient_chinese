@@ -129,7 +129,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['philosophy', 'language'],
     related: ['confucius', 'socrates'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'confucius',
@@ -150,7 +150,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['philosophy', 'language', 'history'],
     related: ['laozi', 'socrates', 'bianzhong'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'sunzi',
@@ -173,7 +173,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['philosophy', 'history'],
     related: ['confucius', 'shang_yang'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'shang_yang',
@@ -215,7 +215,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['engineering', 'geography', 'physics'],
     related: ['zhaozhou_bridge', 'grand_canal'],
     hallId: 'hall_qin_han',
-    exhibitId: 'great_wall',
+    exhibitId: 'silk_road',
   },
   {
     id: 'bianzhong',
@@ -236,7 +236,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['physics', 'art', 'math'],
     related: ['bronze_ding', 'confucius'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'qu_yuan',
@@ -259,7 +259,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['language', 'art', 'history'],
     related: ['li_du', 'sima_qian'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'qin_emperor',
@@ -280,7 +280,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'engineering', 'language'],
     related: ['shang_yang', 'great_wall', 'terracotta'],
     hallId: 'hall_qin_han',
-    exhibitId: 'terracotta',
+    exhibitId: 'winged_beast',
   },
   {
     id: 'great_wall',
@@ -301,7 +301,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'engineering', 'geography'],
     related: ['qin_emperor', 'forbidden_city'],
     hallId: 'hall_qin_han',
-    exhibitId: 'great_wall',
+    exhibitId: 'silk_road',
   },
   {
     id: 'terracotta',
@@ -322,7 +322,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['art', 'engineering', 'history'],
     related: ['qin_emperor', 'bronze_ding'],
     hallId: 'hall_qin_han',
-    exhibitId: 'terracotta',
+    exhibitId: 'winged_beast',
   },
   {
     id: 'liu_bang',
@@ -956,7 +956,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['geography', 'engineering', 'economics'],
     related: ['compass', 'columbus', 'magellan'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'forbidden_city',
@@ -1019,7 +1019,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['engineering', 'chemistry', 'art'],
     related: ['li_shizhen', 'cai_lun', 'steam_engine'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'hongloumeng',
@@ -1410,7 +1410,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'art'],
     related: ['jiang_ziya', 'bianzhong'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'li_gui',
@@ -1448,7 +1448,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['language', 'art'],
     related: ['qu_yuan', 'confucius'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'zhou_beacons',
@@ -1488,7 +1488,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'economics'],
     related: ['zhou_beacons', 'shang_yang'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'iron_plough',
@@ -1528,7 +1528,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history'],
     related: ['sunzi', 'qi_huan'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'lu_ban',
@@ -1568,7 +1568,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['physics', 'philosophy'],
     related: ['lu_ban', 'shen_kuo'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'mencius',
@@ -1587,7 +1587,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['philosophy'],
     related: ['confucius', 'zhuangzi'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'zhuangzi',
@@ -1606,7 +1606,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['philosophy', 'language'],
     related: ['laozi', 'mencius'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'bian_que',
@@ -1627,7 +1627,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['medicine', 'history'],
     related: ['zhang_zhongjing', 'hua_tuo'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'han_fei',
@@ -1646,7 +1646,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['philosophy', 'history'],
     related: ['shang_yang', 'qin_emperor'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'changping',
@@ -1665,7 +1665,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'geography'],
     related: ['shang_yang', 'qin_emperor'],
     hallId: 'hall_qin_han',
-    exhibitId: 'great_wall',
+    exhibitId: 'silk_road',
   },
   {
     id: 'qin_standards',
@@ -1684,7 +1684,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['engineering', 'language', 'economics'],
     related: ['qin_emperor', 'xin_measure'],
     hallId: 'hall_qin_han',
-    exhibitId: 'terracotta',
+    exhibitId: 'winged_beast',
   },
   {
     id: 'lingqu',
@@ -1703,7 +1703,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['geography', 'engineering'],
     related: ['dujiangyan', 'grand_canal'],
     hallId: 'hall_qin_han',
-    exhibitId: 'great_wall',
+    exhibitId: 'silk_road',
   },
   {
     id: 'dazexiang',
@@ -1722,7 +1722,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history'],
     related: ['qin_emperor', 'liu_bang'],
     hallId: 'hall_qin_han',
-    exhibitId: 'terracotta',
+    exhibitId: 'winged_beast',
   },
   {
     id: 'wen_jing',
@@ -1760,7 +1760,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'geography'],
     related: ['han_wudi', 'silk_road'],
     hallId: 'hall_qin_han',
-    exhibitId: 'great_wall',
+    exhibitId: 'silk_road',
   },
   {
     id: 'nine_math',
@@ -1992,7 +1992,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history'],
     related: ['red_cliffs', 'kunyang'],
     hallId: 'hall_qin_han',
-    exhibitId: 'terracotta',
+    exhibitId: 'winged_beast',
   },
   {
     id: 'cao_pi',
@@ -2011,7 +2011,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history'],
     related: ['red_cliffs', 'liu_bei'],
     hallId: 'hall_qin_han',
-    exhibitId: 'terracotta',
+    exhibitId: 'winged_beast',
   },
   {
     id: 'liu_bei',
@@ -2106,7 +2106,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history'],
     related: ['cao_pi', 'jin_unification'],
     hallId: 'hall_qin_han',
-    exhibitId: 'terracotta',
+    exhibitId: 'winged_beast',
   },
   {
     id: 'pei_xiu',
@@ -2760,7 +2760,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['geography', 'economics', 'engineering'],
     related: ['compass', 'zhenghe_ship'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'qin_jiushao',
@@ -2798,7 +2798,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'geography', 'language'],
     related: ['mongols', 'yue_fei'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'yuan_posts',
@@ -2874,7 +2874,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['chemistry', 'art', 'economics'],
     related: ['quanzhou', 'zhenghe_ship'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'zhu_yuanzhang',
@@ -2950,7 +2950,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'geography'],
     related: ['great_wall', 'zhenghe_ship'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'journey_west',
@@ -2990,7 +2990,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['geography', 'language'],
     related: ['pei_xiu', 'li_daoyuan'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'xu_guangqi',
@@ -3066,7 +3066,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'economics'],
     related: ['self_strengthening', 'hk_macao'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'taiping',
@@ -3104,7 +3104,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['engineering', 'economics', 'language'],
     related: ['opium_war', 'jiawu'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'jiawu',
@@ -3123,7 +3123,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'geography'],
     related: ['self_strengthening', 'wuxu'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'wuxu',
@@ -3161,7 +3161,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'art'],
     related: ['xinhai', 'new_culture'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'new_culture',
@@ -3237,7 +3237,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['engineering', 'chemistry', 'geography'],
     related: ['self_strengthening', 'xu_xiake'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'civil_war_china',
@@ -3332,7 +3332,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['economics', 'history'],
     related: ['founding_prc', 'hk_macao'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'hk_macao',
@@ -3351,7 +3351,7 @@ export const CHINA_ENTRIES = [
     disciplines: ['history', 'economics', 'geography'],
     related: ['opium_war', 'reform_opening'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'rail_mobile',

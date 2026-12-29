@@ -34,12 +34,13 @@ test('中国朝代顺序、年代和史料标记', async () => {
 test('五条时间线、展品、学科和小游戏齐全', async () => {
   const d = await data;
   assert.equal(d.TRACKS.length, 5);
+  assert.equal(d.CHINA_DYNASTIES.length, 24);
   assert.equal(d.WORLD_ERAS.length, 13);
   assert.equal(d.ALL_CARDS.length, 401);
   assert.equal(Object.keys(d.CARD_MAP).length, d.ALL_CARDS.length);
   assert.equal(d.TURNING_POINTS.length, 13);
   assert.equal(d.HALLS.length, 12);
-  assert.equal(d.HALLS.flatMap(h => h.exhibits).length, 46);
+  assert.equal(d.HALLS.flatMap(h => h.exhibits).length, 40);
   assert.equal(d.DISCIPLINES.length, 13);
   for (const rounds of [d.WHICH_FIRST_PAIRS, d.SORT_CHALLENGES, d.QUIZ_QUESTIONS]) {
     assert.ok(Array.isArray(rounds) && rounds.length);
@@ -87,10 +88,11 @@ test('凯撒与西汉同时代', async () => {
 const html = read(path.join(root, 'index.html'));
 const mapText = html.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1];
 test('严格限制脚本来源，importmap 哈希匹配，所有资源均在本地', () => {
-  const hash = createHash('sha256').update(mapText).digest('base64');
+  const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)];
+  const hashes = scripts.map(([, code]) => "'sha256-" + createHash('sha256').update(code).digest('base64') + "'");
   const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
   const directives = csp.split(';').map(s => s.trim());
-  for (const rule of ["default-src 'self'", "script-src 'self' 'sha256-" + hash + "'", "object-src 'none'", "base-uri 'none'"]) {
+  for (const rule of ["default-src 'self'", "script-src 'self' " + hashes.join(" "), "object-src 'none'", "base-uri 'none'"]) {
     assert.ok(directives.includes(rule), rule);
   }
   for (const file of [...files, path.join(shared, 'disciplines.js')]) {
@@ -113,34 +115,71 @@ test('静态导入、动态导入和展厅模块均可解析', async () => {
   for (const hall of (await data).HALLS) check(path.join(root, 'index.html'), hall.modulePath);
 });
 
-test('场景引用的静态模型与按展品 ID 加载的恐龙模型均存在', async () => {
-  const { HALLS, DINOSAUR_SPECS } = await data;
-  const models = new Set();
-  for (const file of files.filter(f => f.startsWith(path.join(root, 'scenes') + path.sep) && f.endsWith('.js'))) {
-    for (const [, name] of read(file).matchAll(/['"`]([^'"`\n]+\.glb)['"`]/g)) models.add(name);
+test('all scans are lazy hall assets with distinct source credits', async () => {
+  const halls = new Set((await data).HALLS.map(h => path.resolve(root, h.modulePath)));
+  const credits = read(path.join(root, 'assets/CREDITS.md'));
+  const models = files.filter(file => file.endsWith('.glb'));
+  assert.equal(models.length, 12);
+  const referenced = new Set();
+  for (const file of files.filter(f => /\.(html|js|css)$/.test(f))) {
+    const code = read(file);
+    if (!halls.has(file)) assert.doesNotMatch(code, /\.glb\b/, file);
+    for (const [, name] of code.matchAll(/loadGLB\(\s*['"](\.\/assets\/models\/[^'"]+\.glb)['"]\s*\)/g)) {
+      referenced.add(path.resolve(root, name));
+    }
   }
-  const dinosaurs = HALLS.find(h => h.modulePath.endsWith('/hall-dinosaurs.js'));
-  for (const { id } of dinosaurs.exhibits) {
-    if (DINOSAUR_SPECS.some(d => d.id === id)) models.add('./assets/models/' + id + '.glb');
+  assert.deepEqual(referenced, new Set(models));
+  const ids = new Set();
+  for (const file of models) {
+    const name = path.basename(file);
+    const line = credits.split('\n').find(row => row.includes('`models/' + name + '`'));
+    assert.ok(line, name);
+    if (name === 'saturn_v.glb') {
+      assert.match(line, /NASA/);
+      continue;
+    }
+    const id = line.match(/3d_package:([a-f0-9-]{36})\b/i)?.[1];
+    assert.ok(id && !ids.has(id), name);
+    ids.add(id);
   }
-  for (const name of models) {
-    const file = path.resolve(root, name);
-    assert.ok(files.includes(file) && fs.statSync(file).size > 0, name);
-  }
+  assert.equal(ids.size, [...credits.matchAll(/3d_package:/g)].length);
 });
 
-test('时间长河和单个模型符合体积预算', () => {
-  let bytes = 0;
-  let core = 0;
-  const firstScreen = /^(?:index\.html|style\.css|app\.js|i18n\.js|views\/.*|data\/[^/]+\.js|scenes\/(?:stage|timeline-3d|river-landmarks)\.js)$/;
+test('boot loader follows explicit language, shared storage and storage denial', () => {
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  function boot(search, stored) {
+    const rows = [...html.matchAll(/data-en="([^"]+)">([^<]+)/g)]
+      .map(([, en, textContent]) => ({ dataset: { en }, textContent }));
+    assert.equal(rows.length, 9); // Home, title, subtitle, progress and five facts.
+    const loader = { querySelectorAll: () => rows, querySelector: () => ({ setAttribute() {} }) };
+    const document = { documentElement: {}, getElementById: () => loader };
+    require('node:vm').runInNewContext(script, {
+      URLSearchParams, document, location: { search },
+      localStorage: { getItem(key) { if (stored === null) throw Error(); return key === 'lucca-lang' && stored; } },
+    });
+    return rows.map(r => r.textContent).join(' ');
+  }
+  for (const text of [boot('', 'en'), boot('?lang=en', 'zh'), boot('?lang=en', null)]) {
+    assert.match(text, /Lucca's River of Time From the Big Bang to Today/);
+    assert.doesNotMatch(text, /\p{Script=Han}/u);
+  }
+  assert.match(boot('?lang=zh', 'en'), /时间长河/);
+});
+
+test('history assets stay within the page and model budgets', () => {
+  let modelBytes = 0;
+  let pageBytes = 0;
   for (const file of files) {
     const size = fs.statSync(file).size;
-    bytes += size;
-    if (file.endsWith('.glb')) assert.ok(size <= 2_500_000, file);
-    if (firstScreen.test(path.relative(root, file).split(path.sep).join('/'))) core += size;
+    if (file.endsWith('.glb')) {
+      modelBytes += size;
+      assert.ok(size > 0 && size <= 2_500_000, file);
+    }
+    // Include English data and lazy hall modules as an upper bound on the initial page.
+    if (/\.(html|js|css)$/.test(file)) pageBytes += size;
   }
-  assert.ok(bytes <= 15_000_000, String(bytes));
-  assert.ok(core <= 1_200_000, String(core));
+  assert.ok(modelBytes <= 22_000_000, String(modelBytes));
+  assert.ok(pageBytes <= 1_200_000, String(pageBytes));
 });
 
 test('首页发布包含时间长河', () => {
@@ -193,6 +232,11 @@ test('English covers every catalogue entry, exhibit and game without changing so
     verify(era, e.capitals ? 'capital capitals founder ending' : 'region');
     assert.equal(era.highlights.length, e.highlights.length);
     for (const h of era.highlights) verify(h, 'year title kid parent');
+  }
+  const exhibits = d.HALLS.flatMap(h => h.exhibits);
+  assert.deepEqual(Object.keys(en.exhibits).sort(), exhibits.map(e => e.id).sort());
+  for (const row of [...d.ALL_ERAS, ...d.TURNING_POINTS]) {
+    assert.ok(d.HALL_MAP[row.hallId]?.exhibits.some(e => e.id === row.exhibitId), row.id);
   }
   for (const h of d.HALLS) {
     const hall = i.localizeHall(h);

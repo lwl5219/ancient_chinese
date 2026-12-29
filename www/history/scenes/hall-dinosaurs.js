@@ -21,35 +21,21 @@ import {
   makeMuseumPedestal,
 } from './stage.js'
 
-const lengths = { trex: 12.3, triceratops: 9, diplodocus: 25, stegosaurus: 7 }
-const heads = {
-  trex: ['skull', /^(skull|snout|jaw|tooth|eye|pupil)/],
-  diplodocus: ['dip_head', /^(dip_head|eye)/],
-  stegosaurus: ['steg_head', /^steg_head/],
-  triceratops: ['head', /^(head|frill|beak|brow|eye|nose)/],
-}
+const lengths = { trex: 12.3, triceratops: 9 }
 async function dinosaur(id, length) {
-  const model = await loadGLB('./assets/models/' + id + '.glb')
-  const size = new THREE.Box3().setFromObject(model, true).getSize(new THREE.Vector3())
-  model.scale.setScalar(length / size.x)
+  const model = id === 'trex'
+    ? await loadGLB('./assets/models/trex.glb')
+    : await loadGLB('./assets/models/triceratops.glb')
+  if (id === 'triceratops') model.rotation.y = Math.PI / 2
+  model.scale.setScalar(length)
   return model
 }
 async function portrait(id) {
   const s = exhibit([2.25, 2.63, 6.62], [0, 1.09, 0])
   const animal = await dinosaur(id, 5)
-  s.group.add(makeMuseumPedestal(2.72, 0.31, 0xb98a5c))
+  s.group.add(makeMuseumPedestal(2.85, 0.31))
   animal.position.y = 0.31
   s.group.add(animal)
-  const [name, parts] = heads[id],
-    head = animal.getObjectByName(name)
-  // A scan is a rigid specimen without an articulated skull.
-  const pivot = head ? group(head.parent, head.position) : animal
-  if (head) {
-    pivot.position.x -= 0.18
-    for (const part of [...head.parent.children]) if (parts.test(part.name)) pivot.attach(part)
-  }
-  const jaw = animal.getObjectByName('jaw')
-  const jawAngle = jaw?.rotation.z
   const meter = 5 / lengths[id],
     ruler = group(s.group, [-2.5, 0.31, 0.66])
   box(ruler, [0, 0, 0], [5, 0.035, 0.085], 0x774522).position.x = 2.5
@@ -59,21 +45,6 @@ async function portrait(id) {
     label(t("身长约 ", "About ") + lengths[id] + t(" 米", " m long"), [0, 0.18, 1.97], true),
     label(t("1 米", "1 m"), [meter, 0.46, 0], false, ruler),
   ]
-  let nod = 0
-  s.easterEggHint = t("跟它打个招呼", "Say hello")
-  s.onEasterEgg = () => {
-    nod = 2.4
-    return jaw ? t("嗷呜！霸王龙张开大嘴啦！", "Roar! T. rex opens wide!") : t("转个角度，仔细看看它的头骨！", "Turn around for a closer look at the skull!")
-  }
-  const scale = animal.scale.y
-  s.update = (t, dt) => {
-    nod = Math.max(0, nod - dt)
-    const action = Math.sin(nod * 5.2) * Math.sin((Math.PI * nod) / 2.4)
-    if (head) animal.scale.y = scale * (1 + 0.012 * Math.sin(t * 1.8))
-    pivot.rotation.y = 0.088 * Math.sin(t * 0.77) + action * 0.24
-    if (head) pivot.rotation.z = 0.034 * Math.sin(t * 1.4) + action * 0.32
-    if (jaw) jaw.rotation.z = jawAngle - 0.45 * Math.abs(action)
-  }
   return s
 }
 
@@ -196,7 +167,7 @@ function reptiles() {
 }
 
 function person(parent, x, h, color) {
-  const g = group(parent, [x, 0.03, 6.2])
+  const g = group(parent, [x, 0, 6.2])
   g.scale.setScalar(h)
   ball(g, [0, 0.888, 0], 0.112, 0xeaaf77)
   ball(g, [0, 0.942, -0.009], [0.113, 0.063, 0.109], 0x412f26)
@@ -211,39 +182,25 @@ function person(parent, x, h, color) {
   return arm
 }
 async function compare(ctx) {
-  const s = exhibit([1, 17, 31], [0, 2.31, 0])
-  const ids = ['diplodocus', 'trex', 'triceratops']
-  const models = await Promise.all(ids.map((id) => dinosaur(id, lengths[id])))
-  box(s.group, [0, -0.24, 0], [27, 0.48, 15], 0xc59967)
-  const tagPos = [
-    [-5, 8.37, -5.7],
-    [-10.1, 4.5, -1.75],
-    [-8.1, 0.07, 4.18],
-  ]
-  models.forEach((model, i) => {
-    const z = i * 3.95 - 5.7,
-      x = -12.5 + lengths[ids[i]] / 2
-    place(s.group, model, [x, 0, z])
-    s.labels.push(label([t("梁龙 25 米", "Diplodocus · 25 m"), t("霸王龙 12.3 米", "T. rex · 12.3 m"), t("三角龙 9 米", "Triceratops · 9 m")][i], tagPos[i]))
-  })
-  const bus = group(s.group, [6.1, 0, 0.16])
-  box(bus, [0, 1.92, 0], [12, 2.59, 2.46], 0xffbc0b)
-  for (const d of [-1, 1]) {
-    for (let j = 0; j < 10; j++) box(bus, [5.34 - j * 1.18, 2.34, 1.24 * d], [1, 0.99, 0.03], 0x27475a)
-    box(bus, [0, 1.29, 1.24 * d], [12, 0.14, 0.05], 0x322819)
-    for (const x of [-4.15, 4.15]) {
-      rod(bus, [x, 0.63, d], [x, 0.63, d * 1.34], 0.63, 0x222225)
-      rod(bus, [x, 0.63, d * 1.34], [x, 0.63, d * 1.36], 0.29, 0xeee2cf)
-    }
-  }
+  const s = exhibit([1, 14, 19], [0, 1.8, 0])
+  const [rex, triceratops] = await Promise.all([
+    dinosaur('trex', lengths.trex),
+    dinosaur('triceratops', lengths.triceratops),
+  ])
+  place(s.group, makeMuseumPedestal(8, 0.4), [0, -0.4, 0])
+  place(s.group, rex, [0, 0, -2.7])
+  place(s.group, triceratops, [-1.65, 0, 2.5])
+  s.labels.push(
+    label(t('霸王龙 12.3 米', 'T. rex · 12.3 m'), [0, 6, -2.7]),
+    label(t('三角龙 9 米', 'Triceratops · 9 m'), [-3, 0.3, 5]),
+  )
   person(s.group, 1.8, 1.75, 0x1d9286)
   const hand = person(s.group, 3, 1.15, 0xe7482d)
   const ruler = group(s.group, [3.55, 0, 6.2])
   box(ruler, [0, 0.575, 0], [0.12, 1.15, 0.08], 0xffbe13)
   for (let i = 0; i < 12; i++) box(ruler, [0, i * 0.1, 0.05], [0.09, 0.016, 0.02], 0x622817)
   s.labels.push(
-    label(t("校车 12 米", "School bus · 12 m"), [6, 3.95, 0]),
-    label(t("大人 1.75 米", "Adult · 1.75 m"), [1.21, 2.94, 6.2]),
+    label(t("大人 1.75 米", "Adult · 1.75 m"), [2.6, 2.94, 6.2]),
     label(t("6 岁 Lucca · 1.15 米", "Lucca, age 6 · 1.15 m"), [3, -0.85, 7.21], true),
   )
   const [adultTag, childTag] = s.labels.slice(-2)
@@ -320,5 +277,5 @@ const builds = {
   dino_impact: impact,
 }
 export async function buildExhibit(exhibitId, ctx = {}) {
-  return heads[exhibitId] ? portrait(exhibitId) : builds[exhibitId](ctx)
+  return Object.hasOwn(lengths, exhibitId) ? portrait(exhibitId) : builds[exhibitId](ctx)
 }

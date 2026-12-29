@@ -1,25 +1,19 @@
-# 3D Models & PBR Assets Credits
+# 3D Models & Museum Scan Credits
 
-All 3D models and PBR textures in `www/history/assets/` are openly licensed for public educational use and self-hosted with zero runtime external URLs.
+All 3D models in `www/history/assets/models/` are real museum or space-agency digitizations released under CC0 or Public Domain, decimated and texture-packed in Blender 4.5 LTS, and self-hosted with zero runtime external URLs.
 
-## Scanned Museum & Space Agency Models
-- **Tyrannosaurus rex Skeleton** (`models/trex.glb`): Smithsonian Institution Open Access 3D Digitization — *Nation's T. rex* (NMNH, `3d_package:d8c62d28-4ebc-11ea-b77f-2e728ce88125`). Decimated and texture-packed in Blender 4.5. License: **CC0 1.0 Public Domain Dedication**.
-- **Triceratops Fossil Skeleton** (`models/triceratops.glb`): Smithsonian Institution Open Access 3D Digitization — *Triceratops horridus* (NMNH, `3d_package:d8c62d28-4ebc-11ea-b77f-2e728ce88125`). Decimated and texture-packed in Blender 4.5. License: **CC0 1.0 Public Domain Dedication**.
-- **Saturn V Launch Vehicle** (`models/saturn_v.glb`): NASA 3D Resources (`github.com/nasa/NASA-3D-Resources`, `3D Models/Saturn V/Saturn V.glb`). Optimized in Blender 4.5. License: **Public Domain (U.S. Government Work)**.
+## Smithsonian Institution Open Access 3D Digitization (CC0 1.0 Public Domain Dedication)
+- **Tyrannosaurus rex Skeleton** (`models/trex.glb`): *Nation's T. rex* (National Museum of Natural History). Source: `3d_package:d8c62d28-4ebc-11ea-b77f-2e728ce88125` (https://3d.si.edu/object/3d/tyrannosaurus-rex:d8c62d28-4ebc-11ea-b77f-2e728ce88125).
+- **Triceratops Fossil Skeleton** (`models/triceratops.glb`): *Triceratops horridus* Marsh, 1889 (National Museum of Natural History). Source: `3d_package:d8c623be-4ebc-11ea-b77f-2e728ce88125` (https://3d.si.edu/object/3d/triceratops-horridus-marsh-1889:d8c623be-4ebc-11ea-b77f-2e728ce88125).
+- **Shang Dynasty Oracle Bone (Inscribed Turtle Plastron)** (`models/oracle_bone.glb`): *Inscribed Turtle Plastron* (National Museum of Natural History). Source: `3d_package:58be9e1e-9966-4f22-8eb8-b62a0205c697` (https://3d.si.edu/object/3d/inscribed-turtle-plastron:58be9e1e-9966-4f22-8eb8-b62a0205c697).
+- **Shang Dynasty Bronze Ritual Wine Container (Fangyi)** (`models/shang_fangyi.glb`): *Ritual wine container (fangyi) with masks (taotie), serpents, and birds* (National Museum of Asian Art — Freer|Sackler). Source: `3d_package:d8c62f94-4ebc-11ea-b77f-2e728ce88125` (https://3d.si.edu/object/3d/ritual-wine-container-fangyi-maskstaotie-serpents-and-birds:d8c62f94-4ebc-11ea-b77f-2e728ce88125).
+- **Chinese Carved Winged Guardian Beast** (`models/winged_monster.glb`): *Kneeling winged monster* (National Museum of Asian Art — Freer|Sackler). Source: `3d_package:0dc68216-3651-44c7-99cf-18e5d4d1eb9f` (https://3d.si.edu/object/3d/kneeling-winged-monster:0dc68216-3651-44c7-99cf-18e5d4d1eb9f).
+- **Ancient Greek Kylix (ca. 800 BCE)** (`models/greek_kylix.glb`): *Kylix* (Cooper Hewitt, Smithsonian Design Museum). Source: `3d_package:547c78d1-620b-40c4-982e-01928870fef4` (https://3d.si.edu/object/3d/kylix:547c78d1-620b-40c4-982e-01928870fef4).
+- **Roman-era Palmyra Funerary Relief Bust (231 CE)** (`models/roman_bust.glb`): *Funerary relief bust of Haliphat* (National Museum of Natural History). Source: `3d_package:7bc195a7-385f-43be-93c8-79a6bb46ff4b` (https://3d.si.edu/object/3d/funerary-relief-bust:7bc195a7-385f-43be-93c8-79a6bb46ff4b).
+- **Albion Hand Printing Press** (`models/albion_press.glb`): *Albion press, Hopkinson & Cope* (National Museum of American History). Source: `3d_package:0accd2f8-9610-4bc2-8320-3d330a15f50e` (https://3d.si.edu/object/3d/albion-press-hopkinson-cope:0accd2f8-9610-4bc2-8320-3d330a15f50e).
+- **1837 Davenport Electric Motor** (`models/davenport_motor.glb`): *Davenport electric motor, patent #132* (National Museum of American History). Source: `3d_package:a18922b9-a00f-4c9e-988a-f526382b15cc` (https://3d.si.edu/object/3d/davenport-electric-motor-patent-132:a18922b9-a00f-4c9e-988a-f526382b15cc).
+- **Ryan NYP "Spirit of St. Louis"** (`models/spirit_of_st_louis.glb`): *Ryan NYP "Spirit of St. Louis", Charles A. Lindbergh* (National Air and Space Museum). Source: `3d_package:0ea4dd7c-7bb1-4107-8927-5857f06e901d` (https://3d.si.edu/object/3d/ryan-nyp-spirit-st-louis-charles-lindbergh:0ea4dd7c-7bb1-4107-8927-5857f06e901d).
+- **Apollo 11 Command Module "Columbia"** (`models/apollo11_cm.glb`): *Command Module, Apollo 11* (National Air and Space Museum). Source: `3d_package:d8c6457e-4ebc-11ea-b77f-2e728ce88125` (https://3d.si.edu/object/3d/command-module-apollo-11:d8c6457e-4ebc-11ea-b77f-2e728ce88125).
 
-## PBR Texture Sets (Baked into Blender 4.5 Models)
-All PBR Diffuse, Normal, and Roughness maps sourced from **Poly Haven** (`polyhaven.com`), License: **CC0 1.0 Public Domain Dedication**:
-- `marble_01` (Parthenon, Giza casing cap)
-- `large_sandstone_blocks` (Roman Colosseum, Giza Pyramids)
-- `brick_wall_001` (Great Wall of China, Watt Steam Engine masonry)
-- `dark_wooden_planks` (Zheng He's Treasure Ship, Zeng Hou Yi Bianzhong rack)
-- `green_metal_rust` (Houmuwu Ding, Zeng Hou Yi Bianzhong bronze bells)
-- `metal_plate` (Watt Steam Engine forged iron & brass, gold accents)
-- `clay_plaster` (Terracotta Warrior, Oracle Bone, arena & desert sand, sail cloth)
-- `aerial_rocks_01` (Great Wall mountain ridge, Stegosaurus & Diplodocus natural sculpts)
-
-## Custom Museum Models (Blender 4.5 + Poly Haven CC0 PBR)
-Modeled and textured in Blender 4.5 LTS for Lucca's Big History Museum:
-- `houmuwu_ding.glb`, `bianzhong.glb`, `oracle_bone.glb`, `terracotta_warrior.glb`
-- `great_wall.glb`, `giza_pyramids.glb`, `parthenon.glb`, `colosseum.glb`
-- `zhenghe_ship.glb`, `steam_engine.glb`, `stegosaurus.glb`, `diplodocus.glb`
+## NASA 3D Resources (Public Domain — U.S. Government Work)
+- **Saturn V Launch Vehicle** (`models/saturn_v.glb`): NASA 3D Resources (`https://github.com/nasa/NASA-3D-Resources`, `3D Models/Saturn V/Saturn V.glb`). Optimized in Blender 4.5.

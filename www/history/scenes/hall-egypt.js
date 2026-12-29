@@ -1,61 +1,6 @@
 import { t } from '../i18n.js'
 import * as THREE from 'three'
-import { exhibit, group, drum, box, rod, glow, label, lit, loadGLB, instances } from './stage.js'
-
-async function pyramids() {
-  const s = exhibit([3.63, 4.5, 8.65], [0, 0.49, 0])
-  const plateau = await loadGLB('./assets/models/giza_pyramids.glb')
-  plateau.scale.setScalar(8)
-  s.group.add(plateau)
-  s.labels = [
-    label(t("胡夫", "Khufu"), [-1.19, 1.76, 0.33], true),
-    label(t("哈夫拉", "Khafre"), [0.89, 2.09, -0.31]),
-    label(t("孟卡拉", "Menkaure"), [2.24, 1, -1.57]),
-    label(t("狮身人面像", "Great Sphinx"), [1, 0.84, 1.48]),
-  ]
-  /* The stepped courses share materials across pyramids. Split at the gap west of Khafre. */
-  const stones = []
-  const site = plateau.getObjectByName('Root')
-  for (const part of [...site.children]) {
-    if (part.material.name !== 'GizaLimestone') continue
-    const { index, attributes } = part.geometry
-    const khufu = [],
-      others = []
-    for (let i = 0; i < index.count; i += 3) {
-      const target = attributes.position.getX(index.getX(i)) < -0.1 ? khufu : others
-      target.push(index.getX(i), index.getX(i + 1), index.getX(i + 2))
-    }
-    const stone = part.material.clone()
-    stone.transparent = true
-    site.add(new THREE.Mesh(part.geometry.clone().setIndex(khufu), stone))
-    part.geometry.setIndex(others)
-    stones.push(stone)
-  }
-  const tomb = group(s.group, [-1.19, 0.18, 0.33])
-  tomb.scale.setScalar(0.82)
-  box(tomb, [0.03, 0.71, 0], [0.47, 0.29, 0.48], lit(0xff901f))
-  for (let i = 0; i < 4; i++)
-    box(tomb, [0.03, 0.88 + i * 0.076, 0], [0.63 - 0.075 * i, 0.052, 0.51], 0xfadd8b)
-  rod(tomb, [0.03, 0.64, 0], [0.03, 0.18, 1.28], 0.052, lit(0xffdc58))
-  const aura = glow(tomb, [0.03, 0.68, 0.25], 1.95, 0xffae22)
-  tomb.visible = false
-  let reveal = 0
-  s.easterEggHint = t("看看国王墓室", "Peek inside the King’s Chamber")
-  s.onEasterEgg = () => {
-    reveal = 7
-    return t("胡夫金字塔里面，亮起一间小小的墓室！", "A tiny chamber lights up inside Khufu’s pyramid!")
-  }
-  s.update = (t, dt) => {
-    reveal = Math.max(0, reveal - dt)
-    tomb.visible = reveal > 0
-    for (const stone of stones) {
-      stone.opacity = 1 - 0.92 * Math.min(1, reveal)
-      stone.depthWrite = !reveal
-    }
-    aura.material.opacity = 0.54 + 0.23 * Math.sin(t * 4)
-  }
-  return s
-}
+import { exhibit, group, drum, box, rod, label, instances } from './stage.js'
 
 function ziggurat() {
   const s = exhibit([4, 4.52, 9.34], [0, 1, 0])
@@ -111,5 +56,5 @@ function ziggurat() {
   return s
 }
 export async function buildExhibit(exhibitId, ctx) {
-  return { pyramids, ziggurat }[exhibitId](ctx)
+  return { ziggurat }[exhibitId](ctx)
 }

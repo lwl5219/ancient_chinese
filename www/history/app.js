@@ -1,5 +1,5 @@
 import {
-  ensureEnData, isEn, setLang, onLangChange, t, localizeTrack, localizeDiscipline, localizeEntry,
+  ensureEnData, getLang, isEn, setLang, onLangChange, t, localizeTrack, localizeDiscipline, localizeEntry,
 } from './i18n.js'
 
 const $ = (selector) => document.querySelector(selector)
@@ -10,8 +10,7 @@ const toggle = $('#lang-toggle')
 const search = $('#global-search')
 const results = $('#search-results')
 const labels = [
-  ['#boot-loader a', '← Home'], ['#boot-loader b', 'Lucca’s River of Time'],
-  ['h1', 'Lucca’s River of Time'], ['.links a:first-child', 'Planetarium →'], ['.links a:last-child', '← Home'],
+  ['h1', "Lucca's River of Time"], ['.links a:first-child', 'Planetarium →'], ['.links a:last-child', '← Home'],
   ['#reference-year', 'LUCCA / River of Time · Dates relative to 2026'],
   ['#credits-open', 'Model credits'], ['#credits-title', 'Model credits'],
   ['#credits a', 'Download the full source list ↓'], ['footer summary', 'Dates and production notes'],
@@ -22,14 +21,15 @@ const staticText = labels.map(([selector, en]) => [$(selector).firstChild, en])
 document.querySelectorAll('nav a').forEach((link, i) => staticText.push([link.lastChild,
   ['River of Time', '3D Halls', 'Cosmic Calendar', 'Subject Gates', 'History Games'][i]]))
 const production = $('footer details p:last-child')
-staticText.push([production.firstChild, 'Models made with Blender. Real-time rendering by '],
+staticText.push([production.firstChild, 'Scans optimized in Blender. Real-time rendering by '],
   [production.lastChild, '. Colors, sizes and motion are illustrations.'])
 const originals = staticText.map(([node]) => node.nodeValue)
-const facts = [...document.querySelectorAll('.time-facts span')]
-const originalFacts = facts.map(el => el.textContent)
 function renderHeader(data) {
   staticText.forEach(([node, en], i) => { node.nodeValue = t(originals[i], en) })
-  facts.forEach((el, i) => { el.textContent = t(originalFacts[i], data?.loaderFacts[i] ?? '') })
+  for (const link of document.querySelectorAll('#boot-loader a, .links a')) {
+    link.search = '?lang=' + getLang()
+  }
+  toggle.firstElementChild.textContent = t('中', 'ZH')
   if (loader.hidden) $('#boot-status').textContent = t('准备好了，出发吧！', 'Ready to explore!')
   document.querySelectorAll('#credits p').forEach((el, i) => {
     el.dataset.zh ??= el.textContent
@@ -264,10 +264,8 @@ document.addEventListener('pointerdown', (e) => {
 window.addEventListener('hashchange', () => route())
 onLangChange(async lang => {
   const url = new URL(location.href)
-  if (url.searchParams.has('lang')) {
-    url.searchParams.set('lang', lang)
-    history.replaceState(history.state, '', url)
-  }
+  url.searchParams.set('lang', lang)
+  history.replaceState(history.state, '', url)
   renderHeader(await ensureEnData())
   countStars()
   if (search.value.trim()) find()

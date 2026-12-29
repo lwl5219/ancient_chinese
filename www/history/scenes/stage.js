@@ -118,7 +118,7 @@ export function instances(parent, geometry, color, count, transform) {
   return batch
 }
 
-export function makeMuseumPedestal(radius, height, color = 0xd2b792) {
+export function makeMuseumPedestal(radius, height, color = 0x202937) {
   const base = group()
   drum(base, [0, height * 0.46, 0], radius * 0.97, radius, height * 0.92, 0x29313e, 80)
   drum(base, [0, height * 0.95, 0], radius * 0.98, radius * 0.99, height * 0.1, color, 80)
@@ -133,6 +133,19 @@ export function makeMuseumPedestal(radius, height, color = 0xd2b792) {
     part.receiveShadow = true
   })
   return base
+}
+
+// The scan origin is the center of its footprint at the lowest vertex.
+export function displayScan(model, elevation = 2.9, azimuth = 0.32) {
+  model.scale.setScalar(4)
+  const size = new THREE.Box3().setFromObject(model, true).getSize(new THREE.Vector3())
+  const radius = Math.hypot(size.x, size.z) * 0.54
+  const center = 0.25 + size.y / 2
+  const distance = Math.max(7.8, 3.15 * radius)
+  const s = exhibit([distance * Math.sin(azimuth), center + elevation, distance * Math.cos(azimuth)], [0, center, 0])
+  s.group.add(makeMuseumPedestal(radius, 0.25))
+  place(s.group, model, [0, 0.25, 0])
+  return s
 }
 
 // Lazy hall modules share a single active museum renderer.
@@ -150,10 +163,11 @@ export async function loadGLB(url) {
           const center = bounds.getCenter(new THREE.Vector3())
           center.y = bounds.min.y
           const scale = 1 / Math.max(...bounds.getSize(new THREE.Vector3()).toArray())
-          scene.position.copy(center).multiplyScalar(-scale)
-          scene.scale.setScalar(scale)
           const root = group()
-          root.add(scene)
+          const normalized = group(root)
+          normalized.position.copy(center).multiplyScalar(-scale)
+          normalized.scale.setScalar(scale)
+          normalized.add(scene)
           return root
         })
         .catch((error) => {
@@ -169,7 +183,6 @@ export async function loadGLB(url) {
   function cloneMaterial(source) {
     if (materials.has(source)) return materials.get(source)
     const mat = source.clone()
-    if (mat.isMeshStandardMaterial || mat.isMeshPhysicalMaterial) mat.envMapIntensity = 1.25
     for (const [slot, map] of Object.entries(mat)) {
       if (!map?.isTexture) continue
       if (!textures.has(map)) textures.set(map, map.clone())
@@ -340,12 +353,13 @@ export function createMuseumStage({ canvas, labelLayer, onProgress }) {
       isWebGLAvailable: () => false,
     }
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.18
+  renderer.toneMappingExposure = 1.15
   renderer.outputColorSpace = THREE.SRGBColorSpace
   const scene = new THREE.Scene()
   scene.background = new THREE.Color(IVORY)
   const environment = galleryEnvironment(renderer)
   scene.environment = environment.texture
+  scene.environmentIntensity = 0.85
   maxAnisotropy = renderer.capabilities.getMaxAnisotropy()
   scene.add(new THREE.HemisphereLight(0xfff9f0, 0x706252, 0.62))
   const key = place(scene, new THREE.DirectionalLight(0xffe6c5, 2.25), [9, 14, 10])
@@ -359,7 +373,10 @@ export function createMuseumStage({ canvas, labelLayer, onProgress }) {
   key.shadow.bias = -0.00025
   key.shadow.normalBias = 0.012
   place(scene, new THREE.DirectionalLight(0xbad6ff, 1.5), [-6, 4, -5])
-  const spot = place(scene, new THREE.SpotLight(0xffebca, 48, 18, 0.56, 0.85), [0, 9, 2])
+  const spot = place(scene, new THREE.SpotLight(0xffebca, 150, 22, 0.83, 0.65), [-2, 10, 3])
+  spot.shadow.mapSize.set(2048, 2048)
+  spot.shadow.bias = -0.0002
+  spot.shadow.normalBias = 0.006
   const shadow = mesh(
     scene,
     new THREE.PlaneGeometry(2, 2),
@@ -479,10 +496,14 @@ export function createMuseumStage({ canvas, labelLayer, onProgress }) {
     elapsed = 0
     spot.visible = shadow.visible = (item.bg ?? IVORY) === GALLERY
     shadow.scale.setScalar(vec(item.cameraPos).distanceTo(vec(item.target)) * 0.52)
-    key.castShadow = item.bg !== SPACE
+    spot.castShadow = spot.visible
+    key.intensity = spot.visible ? 1.4 : 2.25
+    key.castShadow = !spot.visible && item.bg !== SPACE
     item.group.traverse((node) => {
       if (!node.isMesh) return
       for (const mat of [].concat(node.material)) {
+        // Bundled Three r160 reads environment intensity from the material.
+        if (mat.isMeshStandardMaterial) mat.envMapIntensity = scene.environmentIntensity
         if (mat.isMeshBasicMaterial || mat.transparent) continue
         node.castShadow = node.receiveShadow = true
       }
@@ -514,6 +535,7 @@ export function createMuseumStage({ canvas, labelLayer, onProgress }) {
     labelLayer?.replaceChildren()
     release({ group: shadow })
     environment.dispose()
+    spot.shadow.dispose()
     key.shadow.dispose()
     renderer.dispose()
   }

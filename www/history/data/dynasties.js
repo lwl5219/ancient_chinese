@@ -135,7 +135,7 @@ export const CHINA_DYNASTIES = [
     ],
     disciplines: ['history', 'philosophy'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'warring',
@@ -162,7 +162,7 @@ export const CHINA_DYNASTIES = [
     ],
     disciplines: ['engineering', 'philosophy', 'history'],
     hallId: 'hall_shang_zhou',
-    exhibitId: 'bianzhong',
+    exhibitId: 'bronze_ding',
   },
   {
     id: 'qin',
@@ -189,7 +189,7 @@ export const CHINA_DYNASTIES = [
     ],
     disciplines: ['history', 'engineering', 'language'],
     hallId: 'hall_qin_han',
-    exhibitId: 'terracotta',
+    exhibitId: 'winged_beast',
   },
   {
     id: 'han_w',
@@ -567,7 +567,7 @@ export const CHINA_DYNASTIES = [
     ],
     disciplines: ['geography', 'engineering', 'medicine'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'qing',

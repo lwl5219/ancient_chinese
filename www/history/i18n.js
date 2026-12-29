@@ -1,4 +1,4 @@
-const key = 'lucca-history-lang'
+const key = 'lucca-lang'
 const valid = value => value === 'en' || value === 'zh'
 const query = new URLSearchParams(globalThis.location?.search).get('lang')
 let lang = valid(query) ? query : 'zh'

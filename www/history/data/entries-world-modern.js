@@ -60,7 +60,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['engineering', 'math', 'geography'],
     related: ['harappa', 'maya_calendar', 'great_wall'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'harappa',
@@ -144,7 +144,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'philosophy', 'art'],
     related: ['socrates', 'confucius'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'socrates',
@@ -165,7 +165,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['philosophy', 'language'],
     related: ['confucius', 'plato', 'athens'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'plato',
@@ -186,7 +186,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['philosophy', 'biology'],
     related: ['socrates', 'alexander', 'darwin'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'alexander',
@@ -207,7 +207,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'history'],
     related: ['plato', 'cyrus', 'cleopatra'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'archimedes',
@@ -228,7 +228,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['math', 'physics', 'engineering'],
     related: ['zu_chongzhi', 'newton'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'caesar',
@@ -270,7 +270,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'language', 'geography'],
     related: ['caesar', 'augustus', 'pyramids'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'augustus',
@@ -312,7 +312,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['engineering', 'history', 'art'],
     related: ['augustus', 'terracotta'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'christianity',
@@ -333,7 +333,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'philosophy', 'language'],
     related: ['augustus', 'islam', 'charlemagne'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'islam',
@@ -375,7 +375,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'language'],
     related: ['christianity', 'gutenberg'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'maya_calendar',
@@ -396,7 +396,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['astronomy', 'math', 'art'],
     related: ['zero', 'pyramids'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'marco_polo',
@@ -417,7 +417,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'language', 'economics'],
     related: ['mongols', 'silk_road'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'gutenberg',
@@ -606,7 +606,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['physics', 'engineering', 'economics'],
     related: ['electricity', 'song_yingxing'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'revolutions',
@@ -627,7 +627,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'philosophy', 'economics'],
     related: ['encyclopedia', 'napoleon', 'washington', 'rights_declaration'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'napoleon',
@@ -648,7 +648,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'geography'],
     related: ['revolutions', 'lincoln'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'darwin',
@@ -690,7 +690,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'philosophy'],
     related: ['revolutions', 'world_wars'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'electricity',
@@ -711,7 +711,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['physics', 'engineering'],
     related: ['steam_engine', 'wright_flyer'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'wright_flyer',
@@ -902,7 +902,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['language', 'history'],
     related: ['athens', 'gilgamesh'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'marathon',
@@ -923,7 +923,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'geography'],
     related: ['darius', 'athens'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'pericles',
@@ -944,7 +944,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'engineering'],
     related: ['athens', 'socrates'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'herodotus',
@@ -965,7 +965,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'language'],
     related: ['marathon', 'darius'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'hippocrates',
@@ -988,7 +988,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['medicine', 'history'],
     related: ['avicenna', 'harvey'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'euclid',
@@ -1009,7 +1009,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['math'],
     related: ['archimedes', 'descartes'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'eratosthenes',
@@ -1030,7 +1030,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['math', 'astronomy', 'geography'],
     related: ['alexandria_library', 'euclid'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'parthenon',
+    exhibitId: 'greek_kylix',
   },
   {
     id: 'twelve_tables',
@@ -1072,7 +1072,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['engineering', 'physics'],
     related: ['colosseum', 'darius'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'hannibal',
@@ -1114,7 +1114,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'history'],
     related: ['colosseum', 'roman_roads'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'constantine',
@@ -1177,7 +1177,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'art'],
     related: ['twelve_tables', 'constantine'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'vikings',
@@ -1198,7 +1198,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'history'],
     related: ['columbus', 'marco_polo'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'universities',
@@ -1240,7 +1240,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'geography'],
     related: ['islam', 'constantine'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'magna_carta',
@@ -1303,7 +1303,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['medicine', 'history'],
     related: ['pasteur', 'marco_polo'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'medici',
@@ -1366,7 +1366,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'economics'],
     related: ['columbus', 'magellan'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'michelangelo',
@@ -1639,7 +1639,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['engineering', 'economics'],
     related: ['steam_engine', 'automobile'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'telegraph',
@@ -1786,7 +1786,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['engineering', 'physics'],
     related: ['railway', 'wright_flyer'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'curie',
@@ -1870,7 +1870,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['economics', 'history'],
     related: ['world_war_one', 'world_war_two'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'world_war_two',
@@ -2382,7 +2382,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'history'],
     related: ['pyramids', 'rosetta'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'papyrus',
@@ -2403,7 +2403,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['language', 'astronomy'],
     related: ['pyramids', 'alexandria_library'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'hatshepsut',
@@ -2424,7 +2424,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'geography'],
     related: ['narmer', 'ramses'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'tutankhamun',
@@ -2445,7 +2445,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'history'],
     related: ['hatshepsut', 'pyramids'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'ramses',
@@ -2466,7 +2466,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'engineering'],
     related: ['kush', 'pyramids'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'alexandria_library',
@@ -2487,7 +2487,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['language', 'history'],
     related: ['homer', 'eratosthenes'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'rosetta',
@@ -2508,7 +2508,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['language', 'history'],
     related: ['narmer', 'papyrus'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'vedas',
@@ -2617,7 +2617,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'engineering'],
     related: ['pyramids', 'justinian'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'gandhi',
@@ -2787,7 +2787,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'language'],
     related: ['marco_polo', 'mali'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'ottomans',
@@ -2808,7 +2808,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'geography'],
     related: ['constantine', 'justinian'],
     hallId: 'hall_greece_rome',
-    exhibitId: 'colosseum',
+    exhibitId: 'roman_bust',
   },
   {
     id: 'korea_three',
@@ -2934,7 +2934,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['history', 'economics'],
     related: ['kamakura', 'railway'],
     hallId: 'hall_modern',
-    exhibitId: 'steam_engine',
+    exhibitId: 'davenport_motor',
   },
   {
     id: 'olmec',
@@ -2957,7 +2957,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'geography'],
     related: ['maya_calendar', 'aztec'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'aztec',
@@ -2978,7 +2978,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'engineering'],
     related: ['maya_calendar', 'exchange'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'inca',
@@ -2999,7 +2999,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['math', 'engineering'],
     related: ['aztec', 'maya_calendar'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'exchange',
@@ -3020,7 +3020,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['biology', 'geography'],
     related: ['columbus', 'inca'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'kush',
@@ -3041,7 +3041,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'history'],
     related: ['pyramids', 'ramses'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'aksum',
@@ -3062,7 +3062,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['economics', 'geography'],
     related: ['kush', 'christianity'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'mali',
@@ -3104,7 +3104,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['engineering', 'economics'],
     related: ['aksum', 'mali'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
   {
     id: 'polynesia',
@@ -3125,7 +3125,7 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['geography', 'astronomy'],
     related: ['vikings', 'magellan'],
     hallId: 'hall_ming_qing',
-    exhibitId: 'zhenghe_ship',
+    exhibitId: 'forbidden_city',
   },
   {
     id: 'angkor',
@@ -3146,6 +3146,6 @@ export const WORLD_MODERN_ENTRIES = [
     disciplines: ['art', 'engineering'],
     related: ['buddha', 'taj_mahal'],
     hallId: 'hall_egypt',
-    exhibitId: 'pyramids',
+    exhibitId: 'ziggurat',
   },
 ]

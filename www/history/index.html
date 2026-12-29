@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; script-src 'self' 'sha256-UlhC4R/EGW/Qgy9qJzKUhQ4pmF68aJidKuln03S/dyc='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' blob:; script-src 'self' 'sha256-UlhC4R/EGW/Qgy9qJzKUhQ4pmF68aJidKuln03S/dyc=' 'sha256-5sWv8SAY4Y4i5vaLYPGSh7AaK3YbLmBNsb3VOCJU0Lg='; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'" />
     <title>Lucca 时间长河 · 从宇宙大爆炸到今天</title>
     <meta name="description" content="从宇宙诞生到今天，沿五条时间线发现同时代的世界，走进十二座 3D 展厅。" />
     <link rel="icon" href="/favicon.ico" />
@@ -43,7 +43,7 @@
   </head>
   <body>
     <div id="boot-loader">
-      <a href="/">← 返回首页</a>
+      <a href="/" data-en="← Home">← 返回首页</a>
       <svg viewBox="0 0 280 112" width="280" height="112" aria-hidden="true">
         <defs><linearGradient id="stream"><stop stop-color="#cf9a3b"/><stop offset="1" stop-color="#a33a2b"/></linearGradient></defs>
         <g fill="none" stroke="url(#stream)">
@@ -53,20 +53,36 @@
         </g>
         <path class="time-star" fill="#b8842f" d="M140 0q1 9 10 10-9 1-10 10-1-9-10-10 9-1 10-10"/>
       </svg>
-      <b>Lucca 时间长河</b>
+      <b data-en="Lucca's River of Time">Lucca 时间长河</b>
+      <small data-en="From the Big Bang to Today">从宇宙大爆炸到今天</small>
       <div role="progressbar" aria-label="载入进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <i id="boot-progress-bar"></i>
       </div>
-      <small role="status"><span id="boot-status">正在展开时光画卷…</span><span id="loader-pct">0%</span></small>
+      <small role="status"><span id="boot-status" data-en="Unfolding the timeline…">正在展开时光画卷…</span><span id="loader-pct">0%</span></small>
       <div class="time-facts">
-        <span>宇宙约 138 亿岁，太阳系诞生于约 46 亿年前。</span>
-        <span>约 5.4 亿年前，寒武纪大爆发让海洋里出现了许多新奇的动物。</span>
-        <span>窗外的小鸟，就是今天还生活在地球上的恐龙。</span>
-        <span>公元前 44 年，凯撒在罗马遇刺。此时中国正值西汉，汉元帝在位。</span>
-        <span>把宇宙的 138 亿年压缩成一年，最近 5000 年只占 12 月 31 日的最后 11 秒多。</span>
+        <span data-en="The universe is about 13.8 billion years old. Our solar system is about 4.6 billion years old.">宇宙约 138 亿岁，太阳系诞生于约 46 亿年前。</span>
+        <span data-en="About 540 million years ago, the Cambrian Explosion filled the seas with strange new animals.">约 5.4 亿年前，寒武纪大爆发让海洋里出现了许多新奇的动物。</span>
+        <span data-en="That little bird outside your window is a living dinosaur!">窗外的小鸟，就是今天还生活在地球上的恐龙。</span>
+        <span data-en="When Julius Caesar was killed in Rome in 44 BCE, Emperor Yuan ruled Western Han China.">公元前 44 年，凯撒在罗马遇刺。此时中国正值西汉，汉元帝在位。</span>
+        <span data-en="Fit the universe into one year and the last 5,000 years take just over 11 seconds on December 31!">把宇宙的 138 亿年压缩成一年，最近 5000 年只占 12 月 31 日的最后 11 秒多。</span>
       </div>
       <noscript>请启用 JavaScript 来探索时间长河。</noscript>
     </div>
+    <script>
+      (() => {
+        let lang = new URLSearchParams(location.search).get('lang')
+        if (lang !== 'zh' && lang !== 'en') {
+          try { lang = localStorage.getItem('lucca-lang') } catch {}
+        }
+        if (lang !== 'en') return
+        document.documentElement.lang = 'en'
+        document.title = "Lucca's River of Time · From the Big Bang to Today"
+        const loader = document.getElementById('boot-loader')
+        for (const el of loader.querySelectorAll('[data-en]')) el.textContent = el.dataset.en
+        loader.querySelector('a').href = '/?lang=en'
+        loader.querySelector('[role=progressbar]').setAttribute('aria-label', 'Loading progress')
+      })()
+    </script>
     <link rel="stylesheet" href="./style.css" />
     <header>
       <div class="wrap">
@@ -106,20 +122,18 @@
         <form method="dialog"><button aria-label="关闭致谢">×</button></form>
         <h2 id="credits-title">模型致谢 / Credits</h2>
         <h3>Smithsonian Institution · CC0 1.0</h3>
-        <p>美国国家自然历史博物馆开放扫描模型 · 霸王龙与三角龙化石骨架。</p>
+        <p>史密森学会开放的十一件扫描模型，包括化石骨架、礼器、雕刻、印刷机、电动机、飞机与阿波罗11号指令舱。</p>
         <h3>NASA 3D Resources · Public Domain</h3>
         <p>土星五号运载火箭模型 · 美国政府公共领域作品。</p>
-        <h3>Poly Haven · CC0 1.0</h3>
-        <p>大理石、砂岩、砖墙、木板、青铜锈迹、金属板、黏土与山岩的漫反射、法线和粗糙度贴图。</p>
         <h3>Blender 4.5 LTS</h3>
-        <p>本馆使用 Blender 制作其余十二件模型，并优化扫描模型与火箭模型。</p>
+        <p>本馆使用 Blender 优化扫描模型与火箭模型。</p>
         <a href="./assets/CREDITS.md" download>下载完整来源清单 ↓</a>
       </dialog>
       <details>
         <summary>年代说明与制作</summary>
         <p>远古年代取科学估计值。传说、学界尚有争议的年代与科学假说会单独标出。部分朝代并立，起讫年因史料与分期方式而异。</p>
         <p>长时段事件选取代表时刻。时间轴分段缩放，距离不能直接比较。公元前年份用负数换算，跨公元的间隔为近似值。</p>
-        <p>部分展品使用 Blender 建模，实时渲染使用 <a href="/shared/three/LICENSE">Three.js · MIT</a>。展品的色彩、大小与运动为教学示意。</p>
+        <p>扫描模型使用 Blender 优化，实时渲染使用 <a href="/shared/three/LICENSE">Three.js · MIT</a>。展品的色彩、大小与运动为教学示意。</p>
       </details>
     </footer>
     <div id="toast" role="status"></div>
