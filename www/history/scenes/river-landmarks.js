@@ -1,9 +1,33 @@
 import * as THREE from 'three'
-import { ball, box, drum, glow, group, instances, lit, rod, slab, tube, TAU } from './stage.js'
+import { ball, finish, glow, group, instances, lit, mesh, place, TAU } from './stage.js'
 
 const gold = 0xffcf76
 const ivory = 0xffedcf
-const jade = 0x38ac89
+const silver = 0xa4dfff
+const light = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }
+
+// Single-pixel filaments stay legible in the orthographic overview.
+function geometry(positions) {
+  const geo = new THREE.BufferGeometry()
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  return geo
+}
+
+function orbit(parent, radius, color, opacity, tilt = 0) {
+  const path = []
+  for (let i = 0; i < 96; i++) {
+    const a = (i * TAU) / 96
+    path.push(radius * Math.cos(a), radius * Math.sin(a), 0)
+  }
+  const line = new THREE.LineLoop(geometry(path), new THREE.LineBasicMaterial({ ...light, color, opacity }))
+  line.rotation.x = tilt
+  return place(parent, line)
+}
+
+function points(parent, positions, color, size) {
+  const material = new THREE.PointsMaterial({ ...light, color, size, sizeAttenuation: false })
+  return place(parent, new THREE.Points(geometry(positions), material))
+}
 
 function cosmos(parent) {
   const galaxy = group(parent, [0, 2, 0])
@@ -17,224 +41,206 @@ function cosmos(parent) {
   glow(galaxy, [0, 0, 0], 9, 0x6246db)
   glow(galaxy, [0, 0, 0], 4, gold)
   ball(galaxy, [0, 0, 0], 0.46, lit(ivory))
-  ball(parent, [5, 1, 1], 1.46, 0x4276af)
-  ball(parent, [6.8, 2.45, 1], 0.41, ivory)
+  orbit(galaxy, 5.25, silver, 0.28, Math.PI / 2)
+  orbit(galaxy, 3.65, gold, 0.22, 1.34)
   return galaxy
 }
 
 function ocean(parent) {
-  const bay = ball(parent, [0, -0.35, 0], [6, 0.52, 3.3], 0x155996)
-  for (let i = 0; i < 4; i++) {
-    const h = 1.2 + 0.5 * Math.cos(i * 2)
-    drum(parent, [i - 2, h / 2, 0], 0.2, 0.68, h, 0x293857, 7)
-    glow(parent, [i - 2, h, 0], 2.2, 0x49ebff)
+  const pool = group(parent, [0, 0.08, 0])
+  pool.scale.z = 0.72
+  const disc = lit(0x086567, { transparent: true, opacity: 0.48, depthWrite: false })
+  mesh(pool, new THREE.CircleGeometry(4, 64), disc).rotation.x = -Math.PI / 2
+  const ripples = [0, 1, 2, 3].map(() => orbit(pool, 4, 0x54e5da, 0.3, Math.PI / 2))
+  glow(parent, [0, 0.2, 0], 5, 0x00afba).material.opacity = 0.54
+
+  // Lean away from the viewer so the turns separate even at high elevation.
+  const axis = group(parent, [0, 0.2, 0])
+  axis.rotation.x = -0.42
+  const helix = group(axis)
+  const strands = [[], []]
+  const bonds = []
+  const nodes = []
+  for (let i = 0; i <= 144; i++) {
+    const u = i / 144
+    const a = u * TAU * 1.8
+    const r = 0.64 + 0.34 * Math.sin(Math.PI * u)
+    for (const side of [0, 1]) {
+      const radius = side ? -r : r
+      const p = [radius * Math.cos(a), 5.6 * u, radius * Math.sin(a)]
+      strands[side].push(...p)
+      if (i % 8 === 0) {
+        bonds.push(...p)
+        nodes.push(...p)
+      }
+    }
   }
-  for (let i = 0; i < 6; i++) {
-    const fish = group(parent, [i * 1.2 - 3, 1.2 + Math.sin(i), 1.8])
-    ball(fish, [0, 0, 0], [0.65, 0.29, 0.32], 0x11324c, 9)
-    slab(
-      fish,
-      [
-        [-0.4, 0],
-        [-1, 0.39],
-        [-1, -0.39],
-      ],
-      0.12,
-      0x237da1,
-    )
-    ball(fish, [0.34, 0.06, 0.25], 0.052, lit(gold))
+  strands.forEach((path, i) => {
+    const material = new THREE.LineBasicMaterial({ ...light, color: i ? 0x55ffe0 : 0x81caff })
+    helix.add(new THREE.Line(geometry(path), material))
+  })
+  helix.add(new THREE.LineSegments(geometry(bonds), new THREE.LineBasicMaterial({ ...light, color: silver, opacity: 0.29 })))
+  points(helix, nodes, 0xbffff7, 1.7)
+  glow(axis, [0, 2.9, 0], 4, 0x00d9bf).material.opacity = 0.28
+  return (t) => {
+    helix.rotation.y = t * 0.35
+    ripples.forEach((ring, i) => {
+      const phase = (t * 0.09 + i / ripples.length) % 1
+      ring.scale.setScalar(0.1 + phase * 0.9)
+      ring.material.opacity = 0.36 * Math.sin(phase * Math.PI)
+    })
   }
-  return bay
 }
 
-function dinosaurs(parent) {
-  ball(parent, [0, -0.42, 0], [6.7, 0.8, 3.4], 0x135248, 14)
-  for (let i = 0; i < 3; i++) {
-    const h = [2.4, 4, 2.9][i]
-    drum(parent, [i * 2 - 3, h / 2, -1], 0.45, 2.4, h, 0x394459, 7)
-    drum(parent, [i * 2 - 3, h, -1], 0.43, 0.53, 0.16, lit(0xff8052), 7)
-  }
-  glow(parent, [-1, 4, -1], 3, 0xef4825)
-  for (const [x, z, k] of [
-    [1, 1, 1],
-    [-2, 1.8, 0.55],
-  ]) {
-    const d = group(parent, [x, 0.24, z])
-    d.scale.setScalar(k)
-    const hide = 0x7bd6a2
-    ball(d, [0, 1.6, 0], [1.75, 0.84, 0.68], hide)
-    tube(
-      d,
-      [
-        [1, 1.6, 0],
-        [1.8, 2.4, 0],
-        [2.45, 4.2, 0],
-        [3, 4.42, 0],
-      ],
-      0.3,
-      hide,
-    )
-    ball(d, [3, 4.42, 0], [0.55, 0.33, 0.32], hide)
-    rod(d, [-1, 1.6, 0], [-4, 0.9, 0], 0.58, hide, 0.045)
-    for (const a of [-1, 1])
-      for (const b of [-1, 1]) rod(d, [a, 1.45, b * 0.36], [a, 0, b * 0.41], 0.32, hide, 0.23)
-  }
-  instances(parent, new THREE.SphereGeometry(1, 6, 4), jade, 96, (p, i) => {
-    const a = ((i % 8) * TAU) / 8
-    p.position.set(Math.floor(i / 8) - 5.5 + 0.4 * Math.sin(a), 0.53, 2.42 + 0.44 * Math.cos(a))
-    p.rotation.set(0.88, a, 0, 'YXZ')
-    p.scale.set(0.17, 0.87, 0.055)
+function crystal(color) {
+  return finish(color, {
+    emissive: color,
+    emissiveIntensity: 0.34,
+    roughness: 0.24,
+    metalness: 0.32,
+    transparent: true,
+    opacity: 0.78,
+    depthWrite: false,
   })
 }
 
-function savanna(parent) {
-  for (let i = 0; i < 4; i++)
-    ball(parent, [i * 2.6 - 4, -0.54, Math.sin(i * 4)], [3, 1.35, 2.7], i % 2 ? 0xb97531 : 0xe4ae51, 12)
-  for (const x of [-3, 3]) {
-    rod(parent, [x, 0, 0], [x + 0.4, 2.6, 0], 0.19, 0x744037, 0.09)
-    ball(parent, [x + 0.4, 2.6, 0], [1.86, 0.51, 1.12], 0x657942, 10)
+function mesozoic(parent) {
+  const center = group(parent, [0, 2.5, 0])
+  const dial = group(center)
+  dial.rotation.x = -THREE.MathUtils.degToRad(22)
+  orbit(dial, 3.24, gold, 0.67)
+  orbit(dial, 3.07, gold, 0.28)
+  orbit(dial, 2.15, 0xffae54, 0.5)
+  const ticks = []
+  const dust = []
+  for (let i = 0; i < 144; i++) {
+    const a = (i * TAU) / 144
+    const x = Math.cos(a)
+    const y = Math.sin(a)
+    if (i % 2 === 0) {
+      const inner = i % 12 ? 2.94 : 2.75
+      ticks.push(x * inner, y * inner, 0, x * 3.06, y * 3.06, 0)
+    }
+    const r = 2.42 + Math.random() * 0.36
+    dust.push(x * r, y * r, Math.random() * 0.5 - 0.25)
   }
-  for (let i = -1; i <= 1; i++)
-    rod(parent, [i * 0.28, 0.52, 1], [0, 2.36 - Math.abs(i), 1], 0.46, lit(i ? 0xff7524 : gold), 0)
-  return glow(parent, [0, 1.6, 1], 5, 0xff8a2c)
+  dial.add(new THREE.LineSegments(geometry(ticks), new THREE.LineBasicMaterial({ ...light, color: gold, opacity: 0.65 })))
+  const motes = points(dial, dust, gold, 1.2)
+  const amber = mesh(center, new THREE.OctahedronGeometry(1), crystal(0xff9128))
+  amber.scale.set(0.83, 1.62, 0.7)
+  amber.rotation.z = -0.2
+  glow(center, [0, 0, 0], 5.4, 0xff8518).material.opacity = 0.63
+  glow(amber, [0, 0, 0], 1.4, gold)
+  return (t) => {
+    motes.rotation.z = t * 0.1
+    amber.rotation.y = t * 0.28
+    amber.position.y = 0.14 * Math.sin(t * 0.9)
+  }
 }
 
-function china(parent, gates) {
-  const red = 0xb4312a
-  const ridge = Array.from({ length: 12 }, (_, i) => [
-    i * 1.65,
-    1 + 0.54 * Math.cos(i * 1.5),
-    -2 + Math.sin(i),
-  ])
-  tube(parent, ridge, 0.38, 0x987353)
-  for (const [x, y, z] of ridge.filter((_, i) => i % 2 === 0)) box(parent, [x, y, z], [1, 1.52, 1], 0xcc9a6d)
-  gates.forEach((gate, i) => {
-    const pillar = i % 2 ? 1.7 : 2
-    for (const side of [-1, 1]) drum(gate, [side * 0.56, pillar / 2, 0], 0.1, 0.13, pillar, red, 8)
-    box(gate, [0, pillar - 0.36, 0], [1.6, 0.16, 0.25], gold)
-    slab(
-      gate,
-      [
-        [-1, 0.23],
-        [-0.87, 0],
-        [0.87, 0],
-        [1, 0.23],
-        [0.55, 0.16],
-        [0, 0.44],
-        [-0.55, 0.16],
-      ],
-      0.84,
-      red,
-      [0, pillar, 0],
-    )
-    box(gate, [0, pillar, 0], [1.8, 0.08, 0.94], lit(gold))
+function hearth(parent) {
+  const bronze = finish(0x795036, { metalness: 0.56, roughness: 0.52 })
+  instances(parent, new THREE.IcosahedronGeometry(1), bronze, 18, (pose, i) => {
+    const a = (i * TAU) / 18
+    pose.position.set(1.65 * Math.sin(a), 0.12, 1.65 * Math.cos(a))
+    pose.rotation.y = a
+    pose.scale.set(0.29, 0.16 + 0.04 * Math.sin(i * 7), 0.22)
   })
-  drum(parent, [2, 1, 0.6], 0.81, 0.58, 1, 0x4fb497, 8)
-  for (const x of [1.56, 2.44]) box(parent, [x, 0.3, 0.6], [0.21, 0.67, 0.22], 0x449883)
-  glow(parent, [2, 1.64, 0.6], 3, gold)
-}
-
-function dome(parent, color) {
-  drum(parent, [0, 0.78, 0], 1.32, 1.44, 1.56, ivory, 12)
-  ball(parent, [0, 1.57, 0], [1.31, 1.48, 1.31], color)
-  rod(parent, [0, 2.8, 0], [0, 3.86, 0], 0.13, gold, 0)
-}
-
-function civilizations(at, gates) {
-  china(at(56, -11), gates)
-  const temple = at(66, -2.3)
-  box(temple, [0, 0, 0], [5, 0.42, 2.28], ivory)
-  instances(temple, new THREE.CylinderGeometry(0.18, 0.22, 2, 10), ivory, 12, (p, i) =>
-    p.position.set((i % 6) * 0.77 - 1.92, 1.18, i < 6 ? -0.73 : 0.73),
-  )
-  slab(
-    temple,
-    [
-      [-2.48, 0],
-      [2.48, 0],
-      [0, 1.05],
-    ],
-    2.12,
-    ivory,
-    [0, 2.15, 0],
-  )
-  const arena = at(73, -2.3)
-  for (let i = 0; i < 5; i++) {
-    const x = i * 1.14 - 2.28
-    box(arena, [x, 0.94, 0], [0.28, 1.88, 0.72], ivory)
-    if (i < 4)
-      tube(
-        arena,
-        [
-          [x, 1, 0],
-          [x + 0.57, 1.59, 0],
-          [x + 1.14, 1, 0],
-        ],
-        0.16,
-        ivory,
-      )
+  orbit(parent, 1.35, 0xff9036, 0.54, Math.PI / 2).position.y = 0.14
+  const halo = glow(parent, [0, 0.78, 0], 5.8, 0xff7824)
+  const flame = glow(parent, [0, 1, 0], 2, gold)
+  glow(parent, [0, 0.62, 0], 1.25, ivory)
+  const sparks = points(parent, new Float32Array(48 * 3), 0xffbd55, 1.6)
+  const positions = sparks.geometry.attributes.position
+  sparks.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 2, 0), 2.6)
+  return (t) => {
+    const breath = Math.sin(t * 1.8)
+    halo.material.opacity = 0.65 + 0.12 * breath
+    flame.scale.set(1.7, 3.4 + 0.36 * breath, 1)
+    for (let i = 0; i < positions.count; i++) {
+      const u = (i / positions.count + t * (0.18 + 0.05 * Math.cos(i))) % 1
+      const a = i * 2.4 + u * 3
+      const r = 0.22 + u * (0.86 + 0.36 * Math.cos(i * 6.7))
+      positions.setXYZ(i, r * Math.sin(a), 0.35 + 3.8 * u, r * Math.cos(a))
+    }
+    positions.needsUpdate = true
   }
-  box(arena, [0, 1.97, 0], [4.92, 0.36, 0.84], ivory)
-  dome(at(81, -2.3), 0xbe5942)
-  const giza = at(55, 9.4)
-  for (let i = 0; i < 3; i++)
-    drum(giza, [i * 2.7, 1.68 - i * 0.32, 0], 0, 2.6 - i * 0.43, 3.36 - i * 0.64, gold, 4).rotation.y = 0.78
-  const tower = at(51, 9)
-  for (let i = 0; i < 5; i++)
-    box(tower, [0, 0.26 + i * 0.51, 0], [4 - i * 0.62, 0.52, 3 - i * 0.46], 0xce894a)
-  const mosque = at(76, 9.4)
-  dome(mosque, jade)
-  for (const x of [-2, 2]) drum(mosque, [x, 1.8, 0], 0.12, 0.26, 3.6, ivory)
+}
+
+function civilizations(at, gatePositions) {
+  const sites = gatePositions.map((x) => at(x, -8.6))
+  sites.push(at(56, -11), at(66, -2.3), at(73, -2.3), at(81, -2.3), at(55, 9.4), at(51, 9), at(76, 9.4))
+
+  // Share the gilded arch, cut stones and radial texture across both banks.
+  const path = []
+  const colors = []
+  for (let i = 0; i <= 48; i++) {
+    const a = (i / 48 - 0.5) * Math.PI * 1.72
+    path.push(0.71 * Math.sin(a), 1.08 * Math.cos(a), 0)
+    const glint = 0.52 + 0.48 * Math.cos(a * 3 + 1) ** 2
+    colors.push(glint, 0.68 * glint, 0.26 * glint)
+  }
+  const arc = geometry(path)
+  arc.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  const gilding = new THREE.LineBasicMaterial({ ...light, vertexColors: true, opacity: 0.78 })
+  const cut = new THREE.OctahedronGeometry(1)
+  const stones = [0x39d8ac, 0xf44850, gold].map(crystal)
+  const halo = glow(null, [0, 0, 0], 2.3, gold)
+  halo.material.opacity = 0.32
+  const prisms = sites.map((site, i) => {
+    const arch = group(site, [0, 1.1, 0])
+    arch.rotation.x = -0.24
+    arch.add(new THREE.Line(arc, gilding), halo.clone())
+    const prism = mesh(arch, cut, stones[i % stones.length])
+    prism.scale.set(0.29, 0.71, 0.29)
+    return prism
+  })
+  return (t) => {
+    prisms.forEach((prism, i) => {
+      prism.position.y = 0.07 * Math.sin(t + i)
+      prism.rotation.y = i + t * 0.32
+    })
+  }
 }
 
 function modern(parent) {
-  instances(parent, new THREE.BoxGeometry(), 0x5588b5, 24, (p, i) => {
-    const height = 1.6 + 4 * Math.sin(i * 3.8) ** 4
-    p.scale.set(0.65, height, 0.72)
-    p.position.set((i % 12) * 0.83 - 4, height / 2, -Math.floor(i / 12) * 1.2)
-    if (i % 4 === 0)
-      rod(
-        parent,
-        [p.position.x, height, p.position.z],
-        [p.position.x, height + 1.6, p.position.z],
-        0.1,
-        lit(ivory),
-        0,
-      )
-  })
-  box(parent, [-3, 0.62, 2], [8, 0.23, 1.28], 0x82bcdc)
-  for (const z of [1.45, 2.55]) {
-    const path = Array.from({ length: 13 }, (_, i) => {
-      const x = (i * 2) / 3 - 7,
-        h = 0.7 + 2.4 * Math.sin((i * Math.PI) / 12)
-      rod(parent, [x, 0.62, z], [x, h, z], 0.038, ivory)
-      return [x, h, z]
-    })
-    tube(parent, path, 0.12, lit(0x81ecff))
+  const center = group(parent, [0, 3.1, 0])
+  ball(center, [0, 0, 0], 0.29, lit(0xf2fbff), 12)
+  glow(center, [0, 0, 0], 5.4, 0x408aff).material.opacity = 0.58
+  glow(center, [0, 0, 0], 2.1, silver)
+  const frame = group(center)
+  orbit(frame, 2.72, silver, 0.82, -0.46)
+  orbit(frame, 2.65, silver, 0.52, 0.85).rotation.y = 0.74
+  orbit(frame, 2.86, gold, 0.83, 1.42).rotation.y = -0.65
+  const track = orbit(frame, 3.44, silver, 0.32, 1.23)
+  track.rotation.y = 0.38
+  const trail = []
+  for (let i = 0; i < 22; i++) {
+    const a = -0.029 * i ** 1.25
+    trail.push(3.44 * Math.cos(a), 3.44 * Math.sin(a), 0)
   }
-  const rocket = group(parent, [4, 4, 1])
-  drum(rocket, [0, 1.5, 0], 0.36, 0.44, 3, ivory)
-  drum(rocket, [0, 3.52, 0], 0, 0.36, 1.04, 0xe55439)
-  drum(rocket, [0, -1, 0], 0.37, 0, 2, lit(gold))
-  glow(rocket, [0, -0.8, 0], 3.6, 0xff8c30)
-  return rocket
+  const dots = points(track, trail, silver, 2)
+  glow(dots, [3.44, 0, 0], 0.96, ivory)
+  return (t) => {
+    frame.rotation.y = 0.15 * t
+    dots.rotation.z = 0.55 * t
+  }
 }
 
 export function landmarks(scene, depth, gatePositions) {
   const at = (x, offset) => group(scene, [x, 0, depth(x) + offset])
   const galaxy = cosmos(at(3, -5))
-  const bay = ocean(at(15, 4))
-  dinosaurs(at(27, -5))
-  const fire = savanna(at(41, 5))
-  civilizations(
-    at,
-    gatePositions.map((x) => at(x, -8.6)),
-  )
-  const rocket = modern(at(93, -5))
+  const life = ocean(at(15, 4))
+  const amber = mesozoic(at(27, -5))
+  const fire = hearth(at(41, 5))
+  const gates = civilizations(at, gatePositions)
+  const satellite = modern(at(93, -5))
   return (t) => {
     galaxy.rotation.y = t * 0.12
-    bay.material.emissive.setRGB(0, 0.05, 0.14 + 0.08 * Math.sin(t * 2))
-    fire.material.opacity = 0.84 + 0.14 * Math.sin(t * 9)
-    rocket.position.y = 3.3 + 1.64 * Math.sin(t * 0.55)
+    life(t)
+    amber(t)
+    fire(t)
+    gates(t)
+    satellite(t)
   }
 }
