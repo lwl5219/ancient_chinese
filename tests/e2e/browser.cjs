@@ -162,16 +162,37 @@ async function exercise(send, guwen, www, mobile) {
       ' && document.querySelector(".reader .body .zi")');
   }
   await send('Emulation.setDeviceMetricsOverride', { width: mobile ? 390 : 1280, height: mobile ? 844 : 800, mobile, deviceScaleFactor: 1 });
+  if (mobile) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  // Observe before module evaluation, even when every asset is served locally.
+  const { identifier } = await send('Page.addScriptToEvaluateOnNewDocument', { source: `
+    document.addEventListener('readystatechange', () => {
+      const loader = document.querySelector('#loader'), pct = document.querySelector('#loader-pct');
+      window.loadingSteps = [pct.textContent];
+      new MutationObserver(records => {
+        for (const record of records) {
+          if (record.target === pct) loadingSteps.push(record.addedNodes[0].textContent);
+          else if (record.attributeName === 'class') loadingSteps.push('done');
+          else loadingSteps.push('hidden');
+        }
+      }).observe(loader, { subtree: true, childList: true, attributeFilter: ['class', 'hidden'] });
+    }, { once: true });
+  ` });
   await navigate(www + '/astro/index.html');
   await wait('window.__astro && document.querySelector("#labels button")');
-  const astroClick = key => click('[data-testid="' + key + '"]');
+  await send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  const astroClick = async key => {
+    const selector = '[data-testid="' + key + '"]';
+    await wait('document.querySelector(' + JSON.stringify(selector) + ')');
+    await click(selector);
+  };
   assert.ok(await evaluate('document.querySelector("#fallback").hidden'));
   const readyScene = async () => {
     await wait('window.__astro.ready()');
     assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'));
     const collisions = await evaluate(`(() => {
       const labels = [...document.querySelectorAll('#labels :is(button,span):not([hidden])')];
-      return labels.flatMap((a,i) => labels.slice(i+1).filter(b => {
+      const controls = [...document.querySelectorAll('#zoom,#stamp,#hint,#inset:not([hidden]),#scene-loader:not([hidden])')];
+      return labels.flatMap((a,i) => labels.slice(i+1).concat(controls).filter(b => {
         const x=a.getBoundingClientRect(), y=b.getBoundingClientRect();
         return x.left<y.right && x.right>y.left && x.top<y.bottom && x.bottom>y.top;
       }).map(b => a.textContent+' / '+b.textContent));
@@ -180,10 +201,53 @@ async function exercise(send, guwen, www, mobile) {
     assert.deepEqual(errors, []);
   };
   await readyScene();
+  await wait('document.querySelector("#loader").hidden');
+  const steps = await evaluate('window.loadingSteps');
+  assert.deepEqual(steps.slice(0, 2), ['···', '0%']);
+  assert.deepEqual(steps.slice(-3), ['100%', 'done', 'hidden']);
+  const percentages = steps.slice(1, -2).map(value => Number(value.slice(0, -1)));
+  assert.ok(percentages.some(p => p > 0 && p < 100));
+  assert.ok(percentages.every((p, i) => !i || p >= percentages[i - 1]));
+  assert.equal(await evaluate('getComputedStyle(document.querySelector("#loader")).opacity'), '0');
+  if (mobile) {
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".orbit-dot")).animationName'), 'none');
+    await send('Emulation.setEmulatedMedia', { features: [] });
+  }
+  const initial = await evaluate('performance.getEntriesByType("resource").map(r => new URL(r.name).pathname.split("/").pop())');
+  assert.ok(initial.includes('preview_earth.webp') && initial.includes('thumbnails.webp'));
+  assert.deepEqual(initial.filter(name => /^(moon|pluto|ceres|haumea|vesta|eris|halley|rock)[_.]|^(gallery|explore|spacecraft|stellar|famous|quiz|models|universe)\.js$/.test(name)), []);
+  assert.equal(new Set(initial).size, initial.length);
+  const checkCard = async selector => {
+    const { frame, top, bottom, height } = await evaluate(`(() => {
+      const frame = document.querySelector('#frame').getBoundingClientRect().top;
+      const { top, bottom } = document.querySelector('${selector}').getBoundingClientRect();
+      return { frame, top, bottom, height: innerHeight };
+    })()`);
+    assert.ok(top >= 0 && bottom <= height, `${selector} at ${top}–${bottom} in ${height}px`);
+    if (mobile) assert.ok(Math.abs(frame) <= 1, '3D frame starts at ' + frame);
+  };
+  await astroClick('body-3');
+  assert.equal(await evaluate('document.querySelector("aside h2").textContent'), '地球');
+  assert.equal(await evaluate('document.querySelectorAll("[data-testid=detail]").length'), 1);
+  assert.equal(await evaluate('document.querySelector("aside > h2 + button.active[data-testid=detail]")?.textContent'), '3D 观察台 →');
+  assert.ok(!await evaluate('document.querySelector("#trail").textContent.includes("观察台")'));
+  await checkCard('aside [data-testid=detail]');
+  await astroClick('detail');
+  await readyScene();
+  assert.match(await evaluate('document.querySelector("#stamp").textContent'), /地球 · 3D 观察台/);
+  await checkCard('aside h2');
+  await astroClick('back');
+  await readyScene();
   const layer = id => evaluate(`document.querySelector('[data-testid="${id}"]').checked`);
   assert.equal(await layer('layer-dwarfs'), false);
   assert.equal(await layer('layer-comet'), false);
+  await astroClick('layer-dwarfs');
+  await readyScene();
+  assert.ok(await evaluate('performance.getEntriesByType("resource").some(r => r.name.endsWith("/pluto.glb"))'));
+  await astroClick('layer-dwarfs');
+  await evaluate('document.querySelector("[data-testid=body-9]").scrollIntoView()');
   await astroClick('body-9');
+  await checkCard('aside [data-testid=detail]');
   assert.equal(await layer('layer-dwarfs'), true);
   await astroClick('back');
   await astroClick('layer-dwarfs');
@@ -199,8 +263,8 @@ async function exercise(send, guwen, www, mobile) {
   }
   await astroClick('body-6');
   await astroClick('detail');
-  assert.match(await evaluate('document.querySelector("aside").innerText'), /卡西尼/);
   await readyScene();
+  assert.match(await evaluate('document.querySelector("aside").innerText'), /卡西尼/);
   await astroClick('toggle-moons');
   await wait('!document.querySelector("#labels button:not([hidden])")');
   await astroClick('toggle-moons');
@@ -218,6 +282,7 @@ async function exercise(send, guwen, www, mobile) {
   await astroClick('linear');
   for (const id of ['stars', 'famous', 'galaxy', 'moon', 'quiz']) {
     await astroClick('tab-' + id);
+    await readyScene();
     assert.equal(await evaluate('window.__astro.tab()'), id);
     if (id === 'stars') {
       await astroClick('massive');

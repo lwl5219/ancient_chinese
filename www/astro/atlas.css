@@ -213,7 +213,7 @@ aside > button {
 i.planet[style] {
   background:
     radial-gradient(circle at 36% 32%, #fff2, transparent 30%, #0d0711ab 82%),
-    var(--map) center / auto 105% var(--tone);
+    url('./assets/textures/thumbnails.webp') center var(--tile) / 100% 1700% var(--tone);
 }
 .measure b {
   display: flex;
@@ -1320,4 +1320,81 @@ aside .choices button {
     min-height: 38px;
     padding: 3px;
   }
+}
+
+button,
+a,
+label,
+input {
+  touch-action: manipulation;
+}
+#sky {
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#scene-loader {
+  position: absolute;
+  bottom: 54px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  color: #fffaf1;
+  background: #122038ec;
+  border: 1px solid #e6d9be52;
+  border-radius: 20px;
+  font: 14px/1.5 sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+#scene-loader::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd17b 29%, transparent 32%);
+  border: 1px solid #ffdb8c69;
+  border-top-color: #ffdb8c;
+  animation: revolve 1.1s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #scene-loader::before {
+    animation: none;
+  }
+}
+#trail:not(:empty) {
+  margin: 10px 0 4px;
+}
+#trail:not(:empty) + #modes {
+  margin-top: 4px;
+}
+#trail button {
+  padding-inline: 5px;
+  color: var(--accent);
+  font-weight: 600;
+}
+@media (max-width: 800px), (pointer: coarse) {
+  #labels button {
+    min-height: 32px;
+    min-width: 34px;
+  }
+  #controls .row.layers label,
+  .moon-chips button,
+  #modes .hall button:not(.reset):not(.primary),
+  #modes:has(.hall) > button:not(.reset),
+  .samples button,
+  .destinations button {
+    min-height: 44px;
+  }
+}
+main > #scene-loader {
+  position: static;
+  width: fit-content;
+  margin: 12px auto;
+}
+.unavailable #labels,
+.unavailable #inset {
+  display: none;
 }

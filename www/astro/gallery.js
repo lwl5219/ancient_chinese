@@ -14,7 +14,6 @@ import {
 import { constellations, ladder, trappist, nebulae, timeline } from './data.js';
 import { constellation } from './famous.js';
 import { cosmicWeb, epoch, nebula, exoplanets } from './universe.js';
-import { explore } from './explore.js';
 import { reset } from './view.js';
 export function ladderChart(initial = 5) {
   const card = row(extra, 'panel');
@@ -159,7 +158,6 @@ function planets() {
 }
 export function exhibit(page) {
   if (page === 'trappist') return planets();
-  if (page === 'observatories') return explore();
   if (page === 'nebulae') {
     choices(controls, 'nebula-', { crab: '蟹状星云 M1', pillars: '创生之柱 M16' }, (key) => {
       const n = nebulae[key];

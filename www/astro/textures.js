@@ -1,4 +1,4 @@
-import { modelFile, textureFile, surfaces } from './assets.js';
+import { modelFile, textureFile, surfaces, previews } from './assets.js';
 import { GLTFLoader } from './vendor/loaders/GLTFLoader.js';
 import * as T from 'three';
 export const colors = [
@@ -149,65 +149,153 @@ export function diskMap() {
   );
 }
 
-// A scene owns its pending set, while decoded assets survive scene changes.
-
+// Count each file once per scene, including joins on in-flight requests.
+// A rendered frame is the last unit of work, after all attachments and uploads.
 const images = new T.TextureLoader(),
   gltf = new GLTFLoader();
 const resources = new Map();
-let pending = new Set(),
-  rendered = false;
-export function beginScene() {
+const maps = new Map();
+const meshes = new Map();
+let upgrading;
+let pending,
+  upgrades,
+  total,
+  rendered,
+  failed,
+  progress = () => {};
+export function onProgress(report) {
+  progress = report;
+}
+export function beginScene(overview = false) {
   pending = new Set();
-  rendered = false;
+  upgrades = overview ? new Set() : null;
+  total = 0;
+  rendered = failed = false;
 }
-export function endFrame() {
-  rendered = !pending.size;
-}
+beginScene();
 export const ready = () => rendered && !pending.size;
+export function endFrame() {
+  if (rendered || pending.size) return;
+  rendered = true;
+  progress(100, failed);
+  if (upgrades?.size && upgrading !== upgrades) scheduleUpgrade(upgrades);
+}
 function track(task) {
   const current = pending;
   if (current.has(task)) return;
-  rendered = false;
+  if (rendered) {
+    rendered = false;
+    total = 0;
+  }
+  total++;
   current.add(task);
-  task.catch(console.error).finally(() => current.delete(task));
-}
-export function surface(id) {
-  const name = surfaces[id] ?? id;
-  const file = textureFile(name);
-  if (!resources.has(file)) {
-    let map;
-    const task = new Promise((resolve, reject) => {
-      map = images.load(file, resolve, undefined, reject);
+  progress(0);
+  task
+    .catch((error) => {
+      console.error(error);
+      if (current === pending) failed = true;
+    })
+    .finally(() => {
+      if (current !== pending) return;
+      current.delete(task);
+      progress(Math.floor((100 * (total - current.size)) / (total + 1)));
     });
+}
+
+function loadMap(name, preview, background = false) {
+  const file = textureFile(preview ? 'preview_' + name : name);
+  if (!maps.has(name)) {
+    const map = new T.Texture();
+    map.name = name;
     map.wrapS = name === 'saturn_ring' ? T.ClampToEdgeWrapping : T.RepeatWrapping;
     map.anisotropy = 4;
     if (!/_(normal|specular|clouds)$/.test(name)) map.colorSpace = T.SRGBColorSpace;
-    resources.set(file, { map, task });
+    maps.set(name, map);
   }
-  const { map, task } = resources.get(file);
-  if (!map.image) track(task);
+  const map = maps.get(name);
+  if (map.image && (preview || map.userData.full)) return map;
+  if (!resources.has(file)) {
+    const task = new Promise((resolve, reject) => {
+      images.load(file, resolve, undefined, reject);
+    }).then((texture) => {
+      // Keep the same sampler and material. A late preview must never downgrade a close-up.
+      if (map.userData.full) return;
+      // WebGL2 texture storage is immutable. Release the old allocation before
+      // uploading a different size, while retaining all material references.
+      if (map.image) map.dispose();
+      map.source = texture.source;
+      map.userData.full = !preview;
+      map.needsUpdate = true;
+    });
+    resources.set(file, task);
+    task.catch(() => resources.delete(file));
+  }
+  if (!background) track(resources.get(file));
   return map;
 }
+export function surface(id) {
+  const name = surfaces[id] ?? id;
+  const preview = upgrades && previews.includes(name) && !maps.get(name)?.userData.full;
+  if (preview) upgrades.add(name);
+  return loadMap(name, preview);
+}
+// Keep the network available for navigation. Upgrade one texture per idle turn,
+// stopping as soon as the user leaves the overview.
+function scheduleUpgrade(queue) {
+  upgrading = queue;
+  const next = () => {
+    if (queue !== upgrades) return;
+    if (!ready() || !queue.size) {
+      upgrading = null;
+      return;
+    }
+    const name = queue.values().next().value;
+    queue.delete(name);
+    loadMap(name, false, true);
+    resources
+      .get(textureFile(name))
+      ?.finally(() => {
+        if (queue === upgrades && queue.size) scheduleUpgrade(queue);
+      })
+      .catch(console.warn);
+  };
+  if (window.requestIdleCallback) window.requestIdleCallback(next, { timeout: 1200 });
+  else setTimeout(next, 100);
+}
+export function sharpen(node) {
+  if (!upgrades) return;
+  node.traverse((part) => {
+    for (const { value } of Object.values(part.material?.uniforms ?? {})) {
+      if (!value?.isTexture || !previews.includes(value.name)) continue;
+      upgrades.delete(value.name);
+      loadMap(value.name, false);
+    }
+  });
+}
 export function geometry(name, attach) {
+  if (meshes.has(name)) return attach(meshes.get(name).clone());
   const file = modelFile(name);
   if (!resources.has(file)) {
-    resources.set(
-      file,
-      gltf.loadAsync(file).then(({ scene }) => {
-        const geo = scene.children[0].geometry;
-        // Undo glTF's top-left UV origin for the external Three.js textures.
-        const uv = geo.attributes.uv;
-        for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
-        return geo;
-      }),
-    );
+    const task = gltf.loadAsync(file).then(({ scene }) => {
+      const geo = scene.children[0].geometry;
+      // Undo glTF's top-left UV origin for the external Three.js textures.
+      const uv = geo.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
+      meshes.set(name, geo);
+      return geo;
+    });
+    resources.set(file, task);
+    task.catch(() => resources.delete(file));
   }
   const current = pending;
-  track(
-    resources.get(file).then((geo) => {
+  const task = resources.get(file);
+  track(task);
+  task.then(
+    (geo) => {
       if (current === pending) attach(geo.clone());
-    }),
-  );
+    },
+    () => {},
+  ); // The shared task reports failures through track().
 }
 
 // Filterable, periodic turbulence. The same octave stack drives the stellar

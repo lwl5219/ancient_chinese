@@ -35,6 +35,11 @@ function button(parent, title, click, active = false, id = '') {
   parent.append(el);
   return el;
 }
+export function backTo(name, action, id = 'back') {
+  const trail = $('#trail');
+  trail.replaceChildren();
+  button(trail, '← 返回' + name, action, false, id);
+}
 function row(parent, cls = 'row') {
   const el = document.createElement('div');
   el.className = cls;

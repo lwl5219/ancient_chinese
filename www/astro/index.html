@@ -7,13 +7,163 @@
     <title>Lucca 3D 天文馆 · 互动天文图集</title>
     <meta name="description" content="近看行星和卫星，模拟日食与月食，探索恒星一生、黑洞、星座纵深、银河与宇宙，漫游系外行星、星云和人类探索宇宙的历程，挑战天文闯关。" />
     <link rel="icon" href="../favicon.ico" />
-    <link rel="stylesheet" href="./atlas.css" />
     <script type="importmap">
       { "imports": { "three": "/shared/three/three.module.js" } }
     </script>
-    <script type="module" src="./app.js"></script>
+    <link rel="modulepreload" href="/shared/three/three.module.js" />
+    <link rel="modulepreload" href="./app.js" />
+    <link rel="modulepreload" href="./view.js" />
+    <link rel="modulepreload" href="./textures.js" />
+    <link rel="preload" href="./atlas.css" as="style" />
+    <link rel="preload" href="./assets/textures/preview_sun.webp" as="image" crossorigin />
+    <link rel="preload" href="./assets/textures/preview_earth.webp" as="image" crossorigin />
+    <link rel="preload" href="./assets/textures/preview_sky.webp" as="image" crossorigin />
+    <script type="module" src="./boot.js"></script>
+    <style>
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        text-align: center;
+        color: #30291f;
+        background: radial-gradient(ellipse at 50% 41%, #fffdf6, #f7f3eb 66%, #f3ede2);
+        font: 16px/1.6 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        transition: opacity .6s ease;
+      }
+      #loader.done { opacity: 0; pointer-events: none }
+      #loader[hidden] { display: none }
+      #loader a {
+        position: absolute;
+        top: 16px;
+        right: 3vw;
+        padding: 12px;
+        color: #564e42;
+        text-decoration: none;
+        font-size: 15px;
+      }
+      #loader svg { width: min(90vw, 460px, 78vh); display: block }
+      #loader strong {
+        color: inherit;
+        font: bold clamp(26px, 6vw, 36px)/1.4 Georgia, 'Songti SC', 'Noto Serif CJK SC', serif;
+        letter-spacing: .04em;
+        margin: 6px 0 20px;
+      }
+      .loading-meter { display: flex; align-items: center; width: min(75vw, 300px) }
+      .loading-meter div { flex: 1; height: 3px; background: #ded6c7; overflow: hidden }
+      .loading-meter i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #993d2b, #db8943);
+        transform-origin: left;
+        transform: scaleX(var(--loaded, 0));
+        transition: transform .2s ease;
+      }
+      #loader:not([style]) .loading-meter i { animation: scan 1.7s ease-in-out infinite }
+      #loader-pct { width: 4em; text-align: right; color: #913824; font: bold 17px Georgia, serif }
+      .sky-facts { display: grid; color: #514637; margin: 24px 0 5vh; width: min(90vw, 420px) }
+      .sky-facts span { grid-area: 1/1; animation: fact 25s linear infinite; opacity: 0 }
+      .sky-facts span:nth-child(2) { animation-delay: 5s }
+      .sky-facts span:nth-child(3) { animation-delay: 10s }
+      .sky-facts span:nth-child(4) { animation-delay: 15s }
+      .sky-facts span:nth-child(5) { animation-delay: 20s }
+      .orbit-dot { animation: revolve var(--period) linear var(--phase) infinite }
+      .orbit-dot > g > g { animation: revolve var(--period) linear var(--phase) infinite reverse }
+      .twinkle { animation: pulse 2.6s ease-in-out infinite alternate }
+      .sun-glow { animation: pulse 3.5s ease-in-out infinite alternate-reverse }
+      @keyframes revolve { to { transform: rotate(360deg) } }
+      @keyframes pulse { from { opacity: .38 } to { opacity: 1 } }
+      @keyframes fact { 0%, 18% { opacity: 1 } 20%, 98% { opacity: 0 } 100% { opacity: 1 } }
+      @keyframes scan {
+        from { transform: translateX(-35%) scaleX(.35) }
+        to { transform: translateX(100%) scaleX(.35) }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #loader, #loader * { animation: none !important; transition: none !important }
+        .sky-facts span:first-child { opacity: 1 }
+        .orbit-dot { transform: rotate(var(--angle)) }
+        .orbit-dot > g > g { transform: rotate(calc(-1 * var(--angle))) }
+      }
+    </style>
   </head>
   <body>
+    <div id="loader">
+      <a href="/">← 返回首页</a>
+      <svg viewBox="-230 -130 460 260" aria-hidden="true">
+        <defs>
+          <radialGradient id="daystar" cx=".35" cy=".3" r=".71">
+            <stop stop-color="#ffe9a1"/><stop offset=".6" stop-color="#ffb539"/>
+            <stop offset="1" stop-color="#e76a24"/>
+          </radialGradient>
+          <radialGradient id="sunlight">
+            <stop stop-color="#ffc24a"/><stop offset="1" stop-color="#ffc24a" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="shadow" cx=".28" cy=".23" r=".8">
+            <stop stop-color="white" stop-opacity=".67"/><stop offset=".48" stop-opacity="0"/>
+            <stop offset="1" stop-color="#231429" stop-opacity=".58"/>
+          </radialGradient>
+          <path id="spark" d="M0 -8 Q1 -1 7 0 Q1 1 0 8 Q-1 1 -7 0 Q-1 -1 0 -8"/>
+        </defs>
+        <g fill="#ae803e">
+          <use href="#spark" x="-134" y="-60" class="twinkle"/>
+          <use href="#spark" x="141" y="67"/>
+          <use href="#spark" x="72" y="-108" class="twinkle" style="animation-delay:-1.4s"/>
+          <circle cx="-165" cy="89" r="2"/><circle cx="-78" cy="-85" r="1.6"/>
+          <circle cx="185" cy="36" r="2"/><circle cx="-34" cy="98" r="1.5"/>
+          <circle cx="-197" cy="-19" r="1.5"/><circle cx="96" cy="89" r="1.5"/>
+        </g>
+        <circle r="85" fill="url(#sunlight)" class="sun-glow"/>
+        <g transform="rotate(-16)">
+          <g fill="none" stroke="#a98658" stroke-opacity=".58">
+            <ellipse rx="75" ry="30"/><ellipse rx="131" ry="52.4"/>
+            <ellipse rx="193" ry="77.2"/><ellipse rx="161" ry="64.4" stroke-dasharray="1 6"/>
+          </g>
+          <circle r="24" fill="url(#daystar)"/>
+          <circle r="27" fill="none" stroke="#f6a143" stroke-opacity=".6"/>
+          <!-- Flatten each circular orbit, then undo its rotation and squash on the planet. -->
+          <g transform="scale(1 .4)">
+            <g class="orbit-dot" style="--period:6s;--phase:-2s;--angle:120deg">
+              <g transform="translate(75 0)"><g><g transform="scale(1 2.5)">
+                <circle r="6" fill="#cd5831"/><circle r="6" fill="url(#shadow)"/>
+              </g></g></g>
+            </g>
+            <g class="orbit-dot" style="--period:11s;--phase:-6s;--angle:203deg">
+              <g transform="translate(131 0)"><g><g transform="scale(1 2.5)">
+                <circle r="10" fill="#4689b2"/>
+                <path d="M-8 -6q10 -9 17 2l-6 1-4 7-4-6Z" fill="#b5d391"/>
+                <circle r="10" fill="url(#shadow)"/>
+                <circle cx="18" cy="5" r="2.3" fill="#867d78"/>
+              </g></g></g>
+            </g>
+            <g class="orbit-dot" style="--period:19s;--phase:-18s;--angle:-19deg">
+              <g transform="translate(193 0)"><g><g transform="scale(1 2.5) rotate(-12)">
+                <ellipse rx="25" ry="6" fill="none" stroke="#ab784e" stroke-width="3"/>
+                <circle r="14" fill="#e8af69"/><circle r="14" fill="url(#shadow)"/>
+                <path d="M-25 0a25 6 0 0 0 50 0" fill="none" stroke="#f2ca90" stroke-width="4"/>
+              </g></g></g>
+            </g>
+          </g>
+        </g>
+      </svg>
+      <strong>Lucca 3D 天文馆</strong>
+      <div class="loading-meter" role="progressbar" aria-label="加载太阳系">
+        <div><i></i></div><span id="loader-pct">···</span>
+      </div>
+      <div class="sky-facts">
+        <span>太阳光到达地球大约要 8 分 20 秒</span>
+        <span>木星的体积是地球的 1,300 多倍</span>
+        <span>土星的平均密度比水还小</span>
+        <span>月球每年远离地球约 3.8 厘米</span>
+        <span>光从太阳出发到海王星大约要 4 小时</span>
+      </div>
+    </div>
+    <noscript>
+      <style>#loader { display: none }</style>
+      <p>请启用 JavaScript 后刷新页面，以便查看三维天体模型。</p>
+    </noscript>
+    <link rel="stylesheet" href="./atlas.css" />
     <header>
       <div class="wrap">
         <div class="brand">
@@ -32,6 +182,7 @@
       </div>
     </header>
     <main class="wrap">
+      <div id="trail" class="row"></div>
       <div id="modes" class="row"></div>
       <div id="layout">
         <aside class="panel"></aside>
@@ -47,6 +198,7 @@
               <button aria-label="放大" data-testid="zoom-in">＋</button><button aria-label="缩小">−</button>
             </div>
             <div id="hint">拖动旋转 · 滚轮或双指缩放 · 右键或双指平移</div>
+            <div id="scene-loader" role="status" hidden>正在加载 <span></span></div>
             <div id="fallback" class="panel" hidden>
               这里需要 WebGL 才能显示 3D 模型。请换用支持 WebGL 的浏览器。你还可以查看天体数据和闯关。
             </div>
