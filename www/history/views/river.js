@@ -99,6 +99,7 @@ function detail(item, ui, text, era) {
     <details><summary>${text.parent}</summary>${row.parentDetail ?? row.parentNote}
       ${row.highlights?.map(h => `<p>${h.title} · ${h.parent}</p>`).join('') ?? ''}</details>
   </div><aside>
+    ${row.highlights && row.track === 'china' ? `<a class="primary explore" href="#dynasty/${row.id}">${t('进入本朝专馆 →','Explore This Dynasty →')}</a>` : ''}
     ${parallels(row, text)}
     <a class="visit" href="#hall/${row.hallId}/${row.exhibitId}">
       <svg viewBox="0 0 48 48" width="46" height="46" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -227,7 +228,10 @@ function periods(view, rows, hero) {
     const label = [prefix + name, prefix + compact].find(s => measure(s, size) + 6 <= available)
     const dates = hero && measure(years, 12) + 8 <= available
     const caption = label && !macro ? `<span style="font-size:${size}px;left:${Math.max(0,-left)}px;width:${available}px">${label}${dates ? `<small>${years}</small>` : ''}</span>` : ''
-    if (span < 44) {
+    if (hero) {
+      html += `<a class="period" data-span="${id}" data-id="${id}" href="#dynasty/${id}"
+        aria-current="${active}" aria-label="${name} · ${years}" title="${name} · ${years}" style="${style}">${caption}</a>`
+    } else if (span < 44) {
       html += `<div class="period" data-span="${id}" title="${name} · ${years}" style="${style}"></div>`
     } else {
       html += `<button class="period" data-id="${id}" aria-pressed="${active}" aria-label="${name} · ${years}"
@@ -279,6 +283,10 @@ export function mount(root, ui, routeId, exhibit, restore) {
         </div>
       </div>
     </section>
+    <details class="dynasty-index">
+      <summary>${t('全部朝代专馆','All dynasty galleries')}</summary>
+      <div>${CHINA_DYNASTIES.map(localizeEntry).map(d => `<a href="#dynasty/${d.id}" style="--tone:${d.color}">${d.name}</a>`).join('')}</div>
+    </details>
     <article class="entry panel" tabindex="-1" aria-live="polite"></article>
     <details class="more panel"></details>`
   $('.steps').insertBefore(ui.badge, $('.zoom'))
@@ -355,7 +363,7 @@ export function mount(root, ui, routeId, exhibit, restore) {
   }
   $('.zoom input').oninput = e => cam.set(+e.target.value)
   root.onclick = event => {
-    const button = event.target.closest('button,[data-span]')
+    const button = event.target.closest('button,div[data-span]')
     if (!button) return
     const { id, span, preset, step, zoom } = button.dataset
     if (span) locate(ERA_MAP[span])
