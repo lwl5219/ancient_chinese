@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import {
   SPACE,
   TAU,
@@ -21,29 +22,19 @@ import {
 
 /* Blender batches the mechanism by material. Classify triangles in the original
    model coordinates, before normalization, so each moving part keeps its finish. */
-function movingPart(material, x, y, z) {
-  switch (material) {
-    case '743b23':
-      return 'beam'
-    case '1e5048l':
-      if (x > 0.7 && z > 0.3) return 'wheel'
-      break
-    case 'b6643am':
-      if (x > 1) return 'wheel'
-      break
-    case '303b40m':
-      if (y > 2.66 && z > 0.3 && Math.abs(x) > 1) return 'beam'
-      if (x > 1.9 && z > 0.72 && y > 1.9) return 'link'
-      if (x > 0.7 && z > 0.35 && z < 0.61 && y < 2.66) return 'wheel'
-      break
-    case 'dca440g':
-      if (x > 1) return y > 2.6 ? 'beam' : 'wheel'
-      if (x < -1 && y > 3) return 'beam'
-      break
-    case 'bf823cm':
-      if (x > 1) return 'wheel'
-      if (x < -1 && x > -1.4) return 'piston'
+function movingPart(material, p, a, b, c) {
+  // Classify whole faces using the bounds of the original Blender solids.
+  const minY = Math.min(p.getY(a), p.getY(b), p.getY(c))
+  const maxY = Math.max(p.getY(a), p.getY(b), p.getY(c))
+  const minZ = Math.min(p.getZ(a), p.getZ(b), p.getZ(c))
+  const maxZ = Math.max(p.getZ(a), p.getZ(b), p.getZ(c))
+  if (material === 'CastIron') {
+    if (minY > 1.5 && (maxY > 1.7 || Math.min(p.getX(a), p.getX(b), p.getX(c)) < 0)) return 'beam'
+    if (minZ > -0.43 && maxZ < -0.29) return 'wheel'
+    if (minZ > -0.05 && maxZ < 0.05) return 'link'
   }
+  if (material === 'PolishedBrass' && minY > 1.31 && Math.max(Math.abs(minZ), Math.abs(maxZ)) < 0.05)
+    return 'piston'
   return 'fixed'
 }
 
@@ -52,24 +43,23 @@ async function steam() {
   const engine = await loadGLB('./assets/models/steam_engine.glb')
   engine.scale.setScalar(6.13)
   s.group.add(engine)
-  const mechanism = engine.getObjectByName('mechanism')
-  const wheel = group(mechanism, [1.782, 1.611, 0])
-  const beam = group(mechanism, [0.353, 2.986, 0])
-  const link = group(mechanism, [2.083, 1.941, 0])
-  const piston = group(mechanism, [-1.24, 1.762, 0])
+  const mechanism = engine.getObjectByName('Root')
+  const wheel = group(mechanism, [1.15, 0.58, -0.36])
+  const beam = group(mechanism, [0, 1.62, 0])
+  const link = group(mechanism, [1.15, 1.62, 0])
+  const piston = group(mechanism, [-1.08, 1.62, 0])
   const pivots = { wheel, beam, link, piston }
   for (const part of mechanism.children.filter((o) => o.isMesh)) {
+    part.geometry.translate(...part.position.toArray())
+    part.position.set(0, 0, 0)
     const { index, attributes } = part.geometry
     const faces = { fixed: [], wheel: [], beam: [], link: [], piston: [] }
     const p = attributes.position
     for (let i = 0; i < index.count; i += 3) {
-      const a = index.getX(i), b = index.getX(i + 1), c = index.getX(i + 2)
-      const key = movingPart(
-        part.material.name,
-        (p.getX(a) + p.getX(b) + p.getX(c)) / 3,
-        (p.getY(a) + p.getY(b) + p.getY(c)) / 3,
-        (p.getZ(a) + p.getZ(b) + p.getZ(c)) / 3,
-      )
+      const a = index.getX(i),
+        b = index.getX(i + 1),
+        c = index.getX(i + 2)
+      const key = movingPart(part.material.name, p, a, b, c)
       faces[key].push(a, b, c)
     }
     for (const [key, pivot] of Object.entries(pivots)) {
@@ -83,27 +73,20 @@ async function steam() {
     part.visible = faces.fixed.length > 0
   }
   const steam = Array.from({ length: 13 }, () => ball(mechanism, [0, 0, 0], 0.21, glass(0xffffff, 0.82), 12))
-  s.labels = [label('飞轮', [1.78, 3.24, 0.48], true), label('活塞', [-1.24, 2.1, 0.57])]
+  engine.rotation.y = Math.PI
+  s.labels = [label(t("飞轮", "Flywheel"), [-1.69, 2.5, 0.64], true), label(t("活塞", "Piston"), [2.24, 3, 0])]
   s.update = (t) => {
     const a = 2.21 * t
     wheel.rotation.z = a
-    const x = 1.782 + 0.301 * Math.cos(a) - 0.33 * Math.sin(a)
-    const y = 1.611 + 0.301 * Math.sin(a) + 0.33 * Math.cos(a)
-    link.position.set(x, y, 0)
-    /* Solve the triangle between the crank pin, beam pivot and rod end. */
-    const dx = x - beam.position.x, dy = y - beam.position.y
-    const d = Math.hypot(dx, dy), arm = Math.hypot(1.73, 0.154)
-    const angle = Math.atan2(dy, dx) + Math.acos((d * d + arm * arm - 0.896 ** 2) / (2 * d * arm))
-    beam.rotation.z = angle + Math.atan2(0.154, 1.73)
-    link.rotation.z = Math.atan2(dx - arm * Math.cos(angle), arm * Math.sin(angle) - dy)
-    const reach = Math.hypot(1.593, 0.142)
-    const px = 1.593 - reach * Math.cos(angle), py = 1.224 - reach * Math.sin(angle)
-    piston.rotation.z = -Math.atan2(px, py)
-    piston.scale.y = Math.hypot(px, py) / 1.367
+    const angle = 0.105 * Math.sin(a)
+    beam.rotation.z = angle
+    piston.position.y = 1.62 - 1.08 * Math.sin(angle)
+    link.position.set(1.15 * Math.cos(angle), 1.62 + 1.15 * Math.sin(angle), 0)
+    link.rotation.z = 0.11 * Math.cos(a)
     steam.forEach((p, i) => {
       const u = (i / steam.length + t * 0.63) % 1
-      p.position.set(-2.51 + 0.97 * u * u, 2.9 + u * 1.34, -0.33 + 0.12 * Math.sin(i))
-      p.scale.setScalar(0.12 + 0.26 * u)
+      p.position.set(-1.34 - 0.4 * u * u, 1.42 + u * 0.86, -0.13 + 0.12 * Math.sin(i))
+      p.scale.setScalar(0.06 + 0.16 * u)
       p.material.opacity = 0.91 * (1 - u)
     })
   }
@@ -158,7 +141,7 @@ function flyer() {
   ball(plane, [0.02, 0.23, 0], [0.16, 0.133, 0.57], 0x3d4b57)
   ball(plane, [0.02, 0.33, 0.53], 0.143, 0xc78959)
   ball(plane, [0.02, 0.428, 0.55], [0.161, 0.076, 0.172], 0x40312c)
-  s.labels = [label('前置升降舵', [0, 0.11, 2.91], true, plane), label('双翼', [-2, 1.62, 0], false, plane)]
+  s.labels = [label(t("前置升降舵", "Front elevator"), [0, 0.11, 2.91], true, plane), label(t("双翼", "Double wings"), [-2, 1.62, 0], false, plane)]
   s.update = (t) => {
     plane.position.y = 1.25 + 0.16 * Math.sin(t)
     plane.rotation.z = 0.089 * Math.sin(t * 0.81)
@@ -176,10 +159,6 @@ async function apollo() {
   rocket.scale.setScalar(4.18)
   rocket.position.set(0.78, 0, -0.79)
   s.group.add(rocket)
-  const pad = group(s.group)
-  for (const part of [...rocket.getObjectByName('saturn_v').children]) {
-    if (['303b40m', 'bf823cm'].includes(part.material.name)) pad.attach(part)
-  }
   const materials = new Set()
   rocket.traverse((part) => {
     if (part.isMesh) materials.add(part.material)
@@ -188,7 +167,7 @@ async function apollo() {
   const flame = drum(exhaust, [0, -0.096, 0], 0.043, 0, 0.22, lit(0xff922b, { transparent: true }))
   const flare = glow(exhaust, [0, -0.04, 0], 0.36, 0xffbf45)
   exhaust.visible = false
-  const rocketTag = label('土星五号', [0, 1.06, 0], false, rocket)
+  const rocketTag = label(t("土星五号", "Saturn V"), [0, 1.06, 0], false, rocket)
   drum(s.group, [0, -0.19, 0], 3.58, 3.32, 0.37, 0x949596, 64)
   for (let i = 0; i < 20; i++) {
     const a = i * 2.4,
@@ -238,14 +217,14 @@ async function apollo() {
   drum(command, [0, -0.91, 0], 0.089, 0.2, 0.23, 0x555356)
   command.rotation.z = -Math.PI / 2
   const spot = glow(command, [0, -0.31, 0], 2, 0xffd778)
-  const tag = label('迈克尔·柯林斯 · 指令舱', [0.64, -0.33, 0], true, command)
-  s.labels = [label('鹰号登月舱', [-1.08, 2.82, 0]), tag, rocketTag]
+  const tag = label(t("迈克尔·柯林斯 · 指令舱", "Michael Collins · Command module"), [0.64, -0.33, 0], true, command)
+  s.labels = [label(t("鹰号登月舱", "Eagle lunar module"), [-1.08, 2.82, 0]), tag, rocketTag]
   let timer = 0,
     angle = 0.16
-  s.easterEggHint = '点火发射，找找绕月飞行的柯林斯'
+  s.easterEggHint = t("点火发射，找找绕月飞行的柯林斯", "Lift off and find Collins in orbit")
   s.onEasterEgg = () => {
     timer = 6
-    return '抬头看！柯林斯正绕着月亮等伙伴。'
+    return t("抬头看！柯林斯正绕着月亮等伙伴。", "Look up! Collins is circling the Moon waiting for his friends.")
   }
   s.update = (t, dt) => {
     timer = Math.max(0, timer - dt)

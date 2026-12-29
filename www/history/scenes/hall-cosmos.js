@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import {
   SPACE,
@@ -74,10 +75,10 @@ function bigBang() {
     core.scale.setScalar(0.45 + 5 * Math.exp(-age * 1.6))
     core.material.opacity = 1 - 0.75 * u
   }
-  s.easterEggHint = '再看一次宇宙膨胀'
+  s.easterEggHint = t("再看一次宇宙膨胀", "Watch space expand again")
   s.onEasterEgg = () => {
     age = 0
-    return '一闪！小光点之间的距离变大啦！'
+    return t("一闪！小光点之间的距离变大啦！", "Flash! The little points of light moved farther apart!")
   }
   return s
 }
@@ -122,7 +123,7 @@ function cmb() {
   )
   const photo = ball(s.group, [0, 0, 0], 2.1, lit(0xffffff, { map }), 96)
   glow(s.group, [0, 0, 0], 6.8, 0x71caff)
-  s.labels = [label('38 万岁 · 温差示意', [0, 2.42, 0], true)]
+  s.labels = [label(t("38 万岁 · 温差示意", "Temperature at 380,000 years"), [0, 2.42, 0], true)]
   s.update = (t) => {
     photo.rotation.y = t * 0.055
   }
@@ -155,7 +156,7 @@ function galaxy() {
   const sun = group(disk, [r * Math.cos(a), 0.14, r * Math.sin(a)])
   ball(sun, [0, 0, 0], 0.065, lit(0xffe86e))
   const halo = glow(sun, [0, 0, 0], 0.5, 0xffb02a)
-  const tag = label('太阳 · 距银心约 2.6 万光年', [0, 0.55, 0], true, sun)
+  const tag = label(t("太阳 · 距银心约 2.6 万光年", "Sun · 26,000 light-years from center"), [0, 0.55, 0], true, sun)
   s.labels = [tag]
   let pulse = 0
   s.update = (t, dt) => {
@@ -164,10 +165,10 @@ function galaxy() {
     tag.hidden = pulse === 0
     halo.scale.setScalar((pulse ? 1.32 : 0.52) * (1 + 0.27 * Math.sin(t * 6)))
   }
-  s.easterEggHint = '找找太阳的小角落'
+  s.easterEggHint = t("找找太阳的小角落", "Find the Sun")
   s.onEasterEgg = () => {
     pulse = 6
-    return '找到啦！太阳住在银河的小旋臂上。'
+    return t("找到啦！太阳住在银河的小旋臂上。", "There it is! The Sun lives on a little spiral arm.")
   }
   return s
 }
@@ -186,7 +187,7 @@ function nebula() {
     const rock = ball(orbit, [0.88 + i * 0.058, random() * 0.12, 0], 0.1, i % 2 ? 0xc28b62 : 0xaf9987, 7)
     return { orbit, rock }
   })
-  s.labels = [label('原始太阳', [0, 0.9, 0], true), label('尘埃盘', [2.3, 0.3, 0.8])]
+  s.labels = [label(t("原始太阳", "Young Sun"), [0, 0.9, 0], true), label(t("尘埃盘", "Dust disk"), [2.3, 0.3, 0.8])]
   s.update = (t) => {
     dust.rotation.y = t * 0.21
     rocks.forEach(({ orbit, rock }, i) => {
@@ -221,7 +222,7 @@ function impact() {
     return [r * Math.cos(a), random() * 0.19, r * Math.sin(a), random() < 0.6 ? 0xff9141 : 0xffde95]
   })
   const roughOrbit = debris.geometry.attributes.position.array.slice()
-  s.labels = [label('忒伊亚', [0, 0.84, 0], false, theia), label('月球', [0, 1.65, 0], true, moon)]
+  s.labels = [label(t("忒伊亚", "Theia"), [0, 0.84, 0], false, theia), label(t("月球", "Moon"), [0, 1.65, 0], true, moon)]
   let age = 0
   s.update = (t, dt) => {
     age = (age + dt) % 14
@@ -257,7 +258,7 @@ function impact() {
   }
   s.onEasterEgg = () => {
     age = 0
-    return '再看一次，碎片慢慢聚成了月亮！'
+    return t("再看一次，碎片慢慢聚成了月亮！", "Look again! Pieces slowly gather into a moon.")
   }
   return s
 }
@@ -279,7 +280,7 @@ function ocean() {
       for (let j = 0; j < 4; j++)
         ball(island, [0.09 * j, h + 0.11 + j * 0.09, 0], 0.12 + j * 0.04, glass(0xf6ede2, 0.38), 10)
   }
-  s.labels = [label('水汽凝结 · 海洋形成', [0, 2.51, 0])]
+  s.labels = [label(t("水汽凝结 · 海洋形成", "Steam cools into oceans"), [0, 2.51, 0])]
   s.update = (t) => {
     const u = 1 - Math.exp(-t * 0.32)
     crust.emissiveIntensity = 1 - u

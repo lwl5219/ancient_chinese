@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import { exhibit, group, mesh, finish, box, ball, rod, slab, roof, label, loadGLB } from './stage.js'
 
@@ -77,8 +78,8 @@ async function ships() {
   }
   const fleet = [ship, boat]
   s.labels = [
-    label('郑和宝船 · 九桅复原示意', [-1.17, 4.72, -0.68], true),
-    label('圣玛利亚号 · 比例示意', [1.25, 1.69, 1.57]),
+    label(t("郑和宝船 · 九桅复原示意", "Zheng He’s ship · Nine-mast model"), [-1.17, 4.72, -0.68], true),
+    label(t("圣玛利亚号 · 比例示意", "Santa María · Approximate scale"), [1.25, 1.69, 1.57]),
   ]
   const p = waves.geometry.attributes.position
   s.update = (t) => {
@@ -146,9 +147,9 @@ function forbiddenCity() {
     box(s.group, [d * 3.29, 0.33, -0.93], [0.21, 0.66, 6.42], red)
   }
   s.labels = [
-    label('午门', [0, 2.13, 3.32]),
-    label('金水桥', [-1.79, 0.67, 1.13]),
-    label('太和殿', [0, 2.96, -1.96], true),
+    label(t("午门", "Meridian Gate"), [0, 2.13, 3.32]),
+    label(t("金水桥", "Golden Water Bridges"), [-1.79, 0.67, 1.13]),
+    label(t("太和殿", "Hall of Supreme Harmony"), [0, 2.96, -1.96], true),
   ]
   return s
 }

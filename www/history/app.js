@@ -1,6 +1,48 @@
+import {
+  ensureEnData, isEn, setLang, onLangChange, t, localizeTrack, localizeDiscipline, localizeEntry,
+} from './i18n.js'
+
 const $ = (selector) => document.querySelector(selector)
+$('#credits-open').onclick = () => $('#credits').showModal()
 const main = $('main')
 const loader = $('#boot-loader')
+const toggle = $('#lang-toggle')
+const search = $('#global-search')
+const results = $('#search-results')
+const labels = [
+  ['#boot-loader a', '← Home'], ['#boot-loader b', 'Lucca’s River of Time'],
+  ['h1', 'Lucca’s River of Time'], ['.links a:first-child', 'Planetarium →'], ['.links a:last-child', '← Home'],
+  ['#reference-year', 'LUCCA / River of Time · Dates relative to 2026'],
+  ['#credits-open', 'Model credits'], ['#credits-title', 'Model credits'],
+  ['#credits a', 'Download the full source list ↓'], ['footer summary', 'Dates and production notes'],
+  ['footer details p:first-of-type', 'Deep time uses scientific estimates. Legends, disputed dates and hypotheses are marked. Dynasties can overlap and their boundaries vary by source.'],
+  ['footer details p:nth-of-type(2)', 'Long events use a representative date. The scale changes along the river. BCE years use negative numbers, so intervals across eras are approximate.'],
+]
+const staticText = labels.map(([selector, en]) => [$(selector).firstChild, en])
+document.querySelectorAll('nav a').forEach((link, i) => staticText.push([link.lastChild,
+  ['River of Time', '3D Halls', 'Cosmic Calendar', 'Subject Gates', 'History Games'][i]]))
+const production = $('footer details p:last-child')
+staticText.push([production.firstChild, 'Models made with Blender. Real-time rendering by '],
+  [production.lastChild, '. Colors, sizes and motion are illustrations.'])
+const originals = staticText.map(([node]) => node.nodeValue)
+const facts = [...document.querySelectorAll('.time-facts span')]
+const originalFacts = facts.map(el => el.textContent)
+function renderHeader(data) {
+  staticText.forEach(([node, en], i) => { node.nodeValue = t(originals[i], en) })
+  facts.forEach((el, i) => { el.textContent = t(originalFacts[i], data?.loaderFacts[i] ?? '') })
+  if (loader.hidden) $('#boot-status').textContent = t('准备好了，出发吧！', 'Ready to explore!')
+  document.querySelectorAll('#credits p').forEach((el, i) => {
+    el.dataset.zh ??= el.textContent
+    el.textContent = t(el.dataset.zh, data?.credits[i])
+  })
+  toggle.setAttribute('aria-pressed', String(isEn()))
+  toggle.setAttribute('aria-label', t('Switch to English', 'Switch to Chinese'))
+  search.placeholder = t('搜人物、朝代、事件或发明，如：凯撒、孔子、霸王龙、西汉…', 'Search for Caesar, Confucius, T. rex, Western Han…')
+  search.setAttribute('aria-label', t('搜索时间长河', 'Search the River of Time'))
+  $('nav').setAttribute('aria-label', t('时间长河导航', 'Museum navigation'))
+  $('#credits button').setAttribute('aria-label', t('关闭致谢', 'Close credits'))
+  meter.setAttribute('aria-label', t('载入进度', 'Loading progress'))
+}
 const meter = loader.querySelector('[role=progressbar]')
 let percent = 0
 function progress(value, status) {
@@ -11,9 +53,15 @@ function progress(value, status) {
   $('#boot-status').textContent = status
 }
 
-progress(25, '正在整理年代与展品…')
-const { searchTimeline, DISCIPLINE_MAP, TRACKS, getContemporaries } = await import('./data/index.js')
-progress(60, '正在连接五条时间线…')
+progress(25, t("正在整理年代与展品…", "Gathering stories and exhibits…"))
+if (isEn()) renderHeader()
+const [catalogue, translations] = await Promise.all([import('./data/index.js'), ensureEnData().catch(async error => {
+  console.error(error)
+  await setLang('zh')
+})])
+const { searchTimeline, DISCIPLINE_MAP, TRACKS, getContemporaries } = catalogue
+renderHeader(translations)
+progress(60, t("正在连接五条时间线…", "Linking five timelines…"))
 const pages = {
   river: () => import('./views/river.js'),
   halls: () => import('./views/hall-view.js'),
@@ -32,7 +80,7 @@ try {
 
 const badge = $('#discovery-badge')
 function countStars() {
-  badge.textContent = `★ 已点亮 ${discovered.size} 颗时间星`
+  badge.textContent = t(`★ 已点亮 ${discovered.size} 颗时间星`, `★ ${discovered.size} time ${discovered.size === 1 ? "star" : "stars"}`)
 }
 countStars()
 function discover(id) {
@@ -64,38 +112,39 @@ function hook(id, question, answer) {
   const lit = discovered.has(id)
   return `<div class="hook-box ${lit ? 'lit' : ''}">
     <button data-discover="${id}" aria-expanded="false">
-      <b>${question}</b><span>${lit ? '★ 再看答案' : '☆ 揭晓答案，点亮时间星'}</span>
+      <b>${question}</b><span>${lit ? t("★ 再看答案", "★ See the answer again") : t("☆ 揭晓答案，点亮时间星", "☆ See the answer and light a star")}</span>
     </button><p hidden>${answer}</p></div>`
 }
 
 function subjects(ids) {
   return `<div class="row subjects">${ids
     .map((id) => {
-      const s = DISCIPLINE_MAP[id]
+      const s = localizeDiscipline(DISCIPLINE_MAP[id])
       return `<button data-subject="${id}" style="--tone:${s.color}">${s.name}</button>`
     })
     .join('')}</div>`
 }
 
-function chip(item) {
+function chip(row) {
+  const item = localizeEntry(row)
   return `<button class="chip" data-card="${item.id}" title="${item.years}">${item.name ?? item.title}</button>`
 }
 
 function contemporaryStrip(age, compact = false) {
   const { byTrack, cards } = getContemporaries(age)
   const tracks = compact && age <= 5526 ? TRACKS.slice(2) : TRACKS
-  return `<div class="contemporaries ${compact ? 'compact' : ''}">${tracks
+  return `<div class="contemporaries ${compact ? 'compact' : ''}">${tracks.map(localizeTrack)
     .map((track) => {
       const eras = byTrack[track.id] ?? []
-      const near = cards.filter((c) => c.track === track.id).slice(0, compact ? 1 : 3)
+      const near = cards.filter((c) => c.track === track.id).slice(0, compact ? 1 : 3).map(localizeEntry)
       const context = {
-        cosmos: age > 4.54e9 ? '地球还未形成' : '地球绕太阳公转',
-        life: age > 3.7e9 ? '寻找最早的生命痕迹' : age < 11000 ? '智人与农作物' : '生命在演化',
+        cosmos: age > 4.54e9 ? t("地球还未形成", "Earth hasn’t formed yet") : t("地球绕太阳公转", "Earth orbits the Sun"),
+        life: age > 3.7e9 ? t("寻找最早的生命痕迹", "Looking for the earliest signs of life") : age < 11000 ? t("智人与农作物", "People grow crops") : t("生命在演化", "Life is evolving"),
       }
       return `<div style="--tone:${track.color}"><b>${track.name}</b>
       ${eras.map(chip).join('')}
-      ${near.map((c) => `<div><small>${c.yearsAgo === age ? '此时' : '前后'} · ${c.years}</small>${chip(c)}</div>`).join('')}
-      ${!eras.length && !near.length ? `<small>${context[track.id] ?? (age > 5526 ? '早于本馆文明纪年' : '这一刻暂无记录')}</small>` : ''}
+      ${near.map((c) => `<div><small>${c.yearsAgo === age ? t("此时", "At this time") : t("前后", "Around this time")} · ${c.years}</small>${chip(c)}</div>`).join('')}
+      ${!eras.length && !near.length ? `<small>${context[track.id] ?? (age > 5526 ? t("早于本馆文明纪年", "Before our records for this region") : t("这一刻暂无记录", "No entry for this moment"))}</small>` : ''}
     </div>`
     })
     .join('')}</div>`
@@ -104,13 +153,13 @@ function contemporaryStrip(age, compact = false) {
 const ui = { discovered, hook, subjects, chip, contemporaryStrip, toast }
 let active, view
 let navigation = 0
-async function route() {
+async function route(restore = null) {
   const ticket = ++navigation
   clearTimeout(toastTimer)
   $('#toast').textContent = ''
   const [page, hall, exhibit] = location.hash.slice(1).split('/')
   const next = page === 'hall' ? 'halls' : Object.hasOwn(pages, page) ? page : 'river'
-  if (active === next) {
+  if (!restore && active === next) {
     if (next === 'halls') view.open(hall, exhibit)
     return view
   }
@@ -125,8 +174,8 @@ async function route() {
   main.replaceChildren()
   const root = document.createElement('div')
   main.append(root)
-  view = pageModule.mount(root, ui, hall, exhibit)
-  window.scrollTo(0, 0)
+  view = pageModule.mount(root, ui, hall, exhibit, restore)
+  window.scrollTo(0, restore?.scroll ?? 0)
   return view
 }
 
@@ -143,7 +192,7 @@ main.addEventListener('click', async (event) => {
     const answer = button.nextElementSibling
     answer.hidden = !answer.hidden
     button.setAttribute('aria-expanded', String(!answer.hidden))
-    button.querySelector('span').textContent = answer.hidden ? '★ 再看答案' : '★ 收起答案'
+    button.querySelector('span').textContent = answer.hidden ? t("★ 再看答案", "★ See the answer again") : t("★ 收起答案", "★ Hide answer")
     button.parentElement.classList.add('lit')
     discover(id)
   }
@@ -152,8 +201,6 @@ main.addEventListener('click', async (event) => {
   if (locate) (await goRiver())?.flyTo(Number(locate))
 })
 
-const search = $('#global-search')
-const results = $('#search-results')
 let hits = [],
   index = 0
 function closeSearch() {
@@ -179,14 +226,14 @@ function highlight(i) {
 }
 function find() {
   if (!search.value.trim()) return closeSearch()
-  hits = searchTimeline(search.value)
+  hits = searchTimeline(search.value).map(localizeEntry)
   results.innerHTML =
     hits
       .map(
         (row, i) =>
           `<button role="option" tabindex="-1" id="hit-${i}" data-index="${i}">${row.name}<small>${row.years}</small></button>`,
       )
-      .join('') || '<p>还没找到，试试「凯撒」或「西汉」。</p>'
+      .join('') || t('<p>还没找到，试试「凯撒」或「西汉」。</p>', '<p>Try “Caesar” or “Western Han”.</p>')
   results.hidden = false
   search.setAttribute('aria-expanded', 'true')
   highlight(0)
@@ -214,15 +261,50 @@ results.addEventListener('click', (e) => {
 document.addEventListener('pointerdown', (e) => {
   if (!e.target.closest('.search')) closeSearch()
 })
-window.addEventListener('hashchange', route)
-await route()
-progress(100, '准备好了，出发吧！')
+window.addEventListener('hashchange', () => route())
+onLangChange(async lang => {
+  const url = new URL(location.href)
+  if (url.searchParams.has('lang')) {
+    url.searchParams.set('lang', lang)
+    history.replaceState(history.state, '', url)
+  }
+  renderHeader(await ensureEnData())
+  countStars()
+  if (search.value.trim()) find()
+  const restore = {
+    ...view?.snapshot?.(),
+    scroll: window.scrollY,
+    answer: main.querySelector('[data-discover][aria-expanded="true"]')?.dataset.discover,
+    parent: !!main.querySelector('.entry details[open], .hall-info details[open]'),
+  }
+  const current = await route(restore)
+  const hookButton = main.querySelector('[data-discover]')
+  if (restore.answer && hookButton?.dataset.discover === restore.answer) hookButton.click()
+  const parent = main.querySelector('.entry details, .hall-info details')
+  if (parent) parent.open = restore.parent
+  await current?.ready
+})
+toggle.onclick = async () => {
+  toggle.disabled = true
+  try {
+    await setLang(t('en', 'zh'))
+  } catch (error) {
+    console.error(error)
+    toast(t('语言切换失败，请重试。', 'Couldn’t switch languages. Please try again.'))
+  } finally {
+    toggle.disabled = false
+  }
+}
+const initialView = await route()
+progress(82, t("正在点亮时间星…", "Lighting up the time stars…"))
+await initialView?.ready
+progress(100, t("准备好了，出发吧！", "Ready to explore!"))
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
   loader.classList.add('done')
   loader.hidden = true
 } else {
+  loader.classList.add('done')
   setTimeout(() => {
-    loader.classList.add('done')
-    setTimeout(() => { loader.hidden = true }, 400)
-  }, 200)
+    loader.hidden = true
+  }, 400)
 }

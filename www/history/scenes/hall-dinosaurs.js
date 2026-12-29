@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import {
   SPACE,
@@ -41,9 +42,12 @@ async function portrait(id) {
   s.group.add(animal)
   const [name, parts] = heads[id],
     head = animal.getObjectByName(name)
-  const pivot = group(head.parent, head.position)
-  pivot.position.x -= 0.18
-  for (const part of [...head.parent.children]) if (parts.test(part.name)) pivot.attach(part)
+  // A scan is a rigid specimen without an articulated skull.
+  const pivot = head ? group(head.parent, head.position) : animal
+  if (head) {
+    pivot.position.x -= 0.18
+    for (const part of [...head.parent.children]) if (parts.test(part.name)) pivot.attach(part)
+  }
   const jaw = animal.getObjectByName('jaw')
   const jawAngle = jaw?.rotation.z
   const meter = 5 / lengths[id],
@@ -52,22 +56,22 @@ async function portrait(id) {
   for (let i = 0; i <= lengths[id]; i++)
     box(ruler, [i * meter, 0.06, 0], [0.025, i % 5 ? 0.12 : 0.24, 0.05], 0x966525)
   s.labels = [
-    label('身长约 ' + lengths[id] + ' 米', [0, 0.18, 1.97], true),
-    label('1 米', [meter, 0.46, 0], false, ruler),
+    label(t("身长约 ", "About ") + lengths[id] + t(" 米", " m long"), [0, 0.18, 1.97], true),
+    label(t("1 米", "1 m"), [meter, 0.46, 0], false, ruler),
   ]
   let nod = 0
-  s.easterEggHint = '跟它打个招呼'
+  s.easterEggHint = t("跟它打个招呼", "Say hello")
   s.onEasterEgg = () => {
     nod = 2.4
-    return jaw ? '嗷呜！霸王龙张开大嘴啦！' : '它点点头，和你打招呼呢！'
+    return jaw ? t("嗷呜！霸王龙张开大嘴啦！", "Roar! T. rex opens wide!") : t("转个角度，仔细看看它的头骨！", "Turn around for a closer look at the skull!")
   }
   const scale = animal.scale.y
   s.update = (t, dt) => {
     nod = Math.max(0, nod - dt)
     const action = Math.sin(nod * 5.2) * Math.sin((Math.PI * nod) / 2.4)
-    animal.scale.y = scale * (1 + 0.012 * Math.sin(t * 1.8))
+    if (head) animal.scale.y = scale * (1 + 0.012 * Math.sin(t * 1.8))
     pivot.rotation.y = 0.088 * Math.sin(t * 0.77) + action * 0.24
-    pivot.rotation.z = 0.034 * Math.sin(t * 1.4) + action * 0.32
+    if (head) pivot.rotation.z = 0.034 * Math.sin(t * 1.4) + action * 0.32
     if (jaw) jaw.rotation.z = jawAngle - 0.45 * Math.abs(action)
   }
   return s
@@ -94,9 +98,9 @@ function china() {
       }
   }
   const animals = [
-    ['马门溪龙', -0.87, -0.86, 1.1, 0x698d73, 2.42],
-    ['禄丰龙', 1.35, 0.57, 0.83, 0xb27542, 1.06],
-    ['中华龙鸟', -0.93, 1.5, 0.58, 0xd05a2c, 0.61],
+    [t("马门溪龙", "Mamenchisaurus"), -0.87, -0.86, 1.1, 0x698d73, 2.42],
+    [t("禄丰龙", "Lufengosaurus"), 1.35, 0.57, 0.83, 0xb27542, 1.06],
+    [t("中华龙鸟", "Sinosauropteryx"), -0.93, 1.5, 0.58, 0xd05a2c, 0.61],
   ]
   animals.forEach(([name, x, z, k, color, neck], i) => {
     const g = group(s.group, [x, 0.23, z])
@@ -177,8 +181,8 @@ function reptiles() {
     wings.push(wing)
   }
   s.labels = [
-    label('不是恐龙！无齿翼龙 · 空中爬行动物', [0, 0.77, 0], true, flyer),
-    label('不是恐龙！蛇颈龙 · 海洋爬行动物', [0, -0.28, 1.58], true, swimmer),
+    label(t("不是恐龙！无齿翼龙 · 空中爬行动物", "Pteranodon · Flying reptile, not a dinosaur"), [0, 0.77, 0], true, flyer),
+    label(t("不是恐龙！蛇颈龙 · 海洋爬行动物", "Plesiosaur · Marine reptile, not a dinosaur"), [0, -0.28, 1.58], true, swimmer),
   ]
   s.update = (t) => {
     flyer.rotation.x = 0.39
@@ -220,7 +224,7 @@ async function compare(ctx) {
     const z = i * 3.95 - 5.7,
       x = -12.5 + lengths[ids[i]] / 2
     place(s.group, model, [x, 0, z])
-    s.labels.push(label(['梁龙 25 米', '霸王龙 12.3 米', '三角龙 9 米'][i], tagPos[i]))
+    s.labels.push(label([t("梁龙 25 米", "Diplodocus · 25 m"), t("霸王龙 12.3 米", "T. rex · 12.3 m"), t("三角龙 9 米", "Triceratops · 9 m")][i], tagPos[i]))
   })
   const bus = group(s.group, [6.1, 0, 0.16])
   box(bus, [0, 1.92, 0], [12, 2.59, 2.46], 0xffbc0b)
@@ -238,17 +242,17 @@ async function compare(ctx) {
   box(ruler, [0, 0.575, 0], [0.12, 1.15, 0.08], 0xffbe13)
   for (let i = 0; i < 12; i++) box(ruler, [0, i * 0.1, 0.05], [0.09, 0.016, 0.02], 0x622817)
   s.labels.push(
-    label('校车 12 米', [6, 3.95, 0]),
-    label('大人 1.75 米', [1.21, 2.94, 6.2]),
-    label('6 岁 Lucca · 1.15 米', [3, -0.85, 7.21], true),
+    label(t("校车 12 米", "School bus · 12 m"), [6, 3.95, 0]),
+    label(t("大人 1.75 米", "Adult · 1.75 m"), [1.21, 2.94, 6.2]),
+    label(t("6 岁 Lucca · 1.15 米", "Lucca, age 6 · 1.15 m"), [3, -0.85, 7.21], true),
   )
   const [adultTag, childTag] = s.labels.slice(-2)
   let wave = 0
-  s.easterEggHint = '让小朋友来当尺子'
+  s.easterEggHint = t("让小朋友来当尺子", "Measure with Lucca")
   s.onEasterEgg = () => {
     ctx.focus?.([3, 2.35, 11], [2.68, 1, 6.2])
     wave = 5
-    return '嗨！我有 1.15 米高，你呢？'
+    return t("嗨！我有 1.15 米高，你呢？", "Hi! I’m 1.15 meters tall. How tall are you?")
   }
   s.update = (t, dt) => {
     wave = Math.max(0, wave - dt)
@@ -289,7 +293,7 @@ function impact() {
       )
     return g
   })
-  s.labels = [label('尤卡坦半岛', hit.toArray(), false, earth), label('鸟类也是恐龙！', [0, 2.59, 0], true)]
+  s.labels = [label(t("尤卡坦半岛", "Yucatán Peninsula"), hit.toArray(), false, earth), label(t("鸟类也是恐龙！", "Birds are dinosaurs too!"), [0, 2.59, 0], true)]
   s.update = (t) => {
     const u = (t % 9) - 2
     meteor.visible = u < 0

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import {
   exhibit,
@@ -20,21 +21,17 @@ async function oracle() {
   bone.scale.setScalar(3.96)
   bone.position.y = 0.23
   s.group.add(bone, makeMuseumPedestal(1.59, 0.23))
-  const inscription = bone.getObjectByName('oracle_bone').children.find(
-    (part) => part.material.name === '503022',
-  ).material
+  const inscription = bone
+    .getObjectByName('Root')
+    .children.find((part) => part.material?.name === 'BoneCrack').material
   inscription.emissive.set(0xffb22c)
   inscription.emissiveIntensity = 0
-  s.labels = [
-    label('日　月', [-1.92, 3.34, 0]),
-    label('山　水', [2.05, 2.22, 0]),
-    label('马　车', [-1.98, 1.18, 0]),
-  ]
+  s.labels = [label(t("卜兆", "Divination cracks"), [-0.54, 2.86, 0.32], true), label(t("甲骨", "Oracle bone"), [1.12, 1.2, 0])]
   let timer = 0
-  s.easterEggHint = '点亮六个象形字'
+  s.easterEggHint = t("点亮卜兆", "Light up the cracks")
   s.onEasterEgg = () => {
     timer = 5
-    return '日月山水，还有马和车！你认出几个？'
+    return t("看看这些像树枝一样分叉的卜兆！", "Look how the cracks branch like little trees!")
   }
   s.update = (t, dt) => {
     timer = Math.max(0, timer - dt)
@@ -51,48 +48,33 @@ async function ding(ctx) {
   model.scale.setScalar(3.57)
   model.position.y = 0.29
   s.group.add(model, makeMuseumPedestal(2, 0.29))
-  /* The source mesh has a flat top. Recess the center while preserving the
-     Blender flanges, handles and relief bands around the outside. */
-  const body = model.getObjectByName('body'),
-    root = body.parent
-  const bronze = body.material
-  model.traverse((o) => {
-    if (o.material) {
-      o.material.metalness = 0.36
-      o.material.emissive.set(0x0b2118)
-    }
-  })
-  for (const name of ['body', 'rim', 'hollow']) model.getObjectByName(name).visible = false
-  box(root, [0, 0.96, 0], [1.46, 0.12, 1.02], bronze)
-  for (const d of [-1, 1]) {
-    box(root, [0, 1.36, 0.47 * d], [1.46, 0.8, 0.08], bronze)
-    box(root, [0.69 * d, 1.36, 0], [0.08, 0.8, 0.9], bronze)
-    box(root, [0, 1.77, 0.51 * d], [1.64, 0.1, 0.16], bronze)
-    box(root, [0.74 * d, 1.77, 0], [0.16, 0.1, 0.88], bronze)
-  }
+  // The merged casting has a solid lid. Add a recessed inscription panel above it.
+  const root = model.getObjectByName('Root')
+  box(root, [0, 1.42, 0], [1.02, 0.01, 0.65], 0x203931)
   const map = texture(
     (c) => {
       c.font = 'bold 130px serif'
       c.textAlign = 'center'
       c.fillStyle = '#ffe079'
-      c.fillText('后母戊', 256, 166)
+      c.fillText(t("后母戊", "Hou Mu Wu"), 256, 166, 480)
     },
     512,
     256,
   )
   const sign = mesh(
     root,
-    new THREE.PlaneGeometry(0.94, 0.47),
+    new THREE.PlaneGeometry(0.72, 0.36),
     lit(0xffffff, { map, transparent: true }),
-    [0, 1.43, -0.426],
+    [0, 1.43, 0],
   )
-  const light = glow(root, [0, 1.38, -0.38], 1.29, 0xffb832)
+  sign.rotation.x = -Math.PI / 2
+  const light = glow(root, [0, 1.45, 0], 1.29, 0xffb832)
   sign.visible = light.visible = false
-  s.easterEggHint = '找到内壁铭文'
+  s.easterEggHint = t("找到内壁铭文", "Find the inscription")
   s.onEasterEgg = () => {
     sign.visible = light.visible = true
-    ctx.focus?.([0, 5.43, 2.05], [0, 2.43, -0.31])
-    return '鼎里面藏着三个字：后母戊！'
+    ctx.focus?.([0, 6.3, 1.22], [0, 3.39, 0])
+    return t("鼎里面藏着三个字：后母戊！", "Three characters hide inside the vessel. Hou Mu Wu!")
   }
   s.update = (t) => {
     light.material.opacity = 0.36 + 0.15 * Math.sin(t * 3)
@@ -106,26 +88,32 @@ async function bells() {
   frame.scale.setScalar(6.1)
   s.group.add(frame)
   frame.updateMatrixWorld(true)
-  const rows = frame.children[0].children.filter((part) => /^(yong|niu)/.test(part.name))
-  /* Select five bells across each of the three differently sized rows. */
-  const bells = [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 15, 17, 18, 20].map((index) => {
+  const rows = frame.getObjectByName('Root').children.filter((part) => part.name.startsWith('Cone'))
+  // Five bells per register, starting with the largest bells.
+  const bells = [32, 30, 28, 26, 24, 23, 21, 18, 15, 13, 12, 9, 6, 3, 0].map((index) => {
     const bell = rows[index]
     const bounds = new THREE.Box3().setFromObject(bell, true)
     const g = group(s.group, [(bounds.min.x + bounds.max.x) / 2, bounds.max.y, 0])
     g.attach(bell)
-    const ripple = ring(g, [0, bounds.min.y - bounds.max.y, 0], 0.45, 0.031, lit(0xffbb31, { transparent: true }))
+    const ripple = ring(
+      g,
+      [0, bounds.min.y - bounds.max.y, 0],
+      0.45,
+      0.031,
+      lit(0xffbb31, { transparent: true }),
+    )
     ripple.visible = false
     return { g, ripple }
   })
   let time = Infinity,
     last = -1
   s.ownSound = true
-  s.easterEggHint = '敲响十五口编钟'
+  s.easterEggHint = t("敲响十五口编钟", "Ring all 15 bells")
   s.onEasterEgg = () => {
     time = 0
     last = 0
     playGentleChime(196)
-    return '叮咚！大钟低，小钟高。'
+    return t("叮咚！大钟低，小钟高。", "Ding dong! Big bells ring low and little ones ring high.")
   }
   s.update = (t, dt) => {
     if (time > 6) return

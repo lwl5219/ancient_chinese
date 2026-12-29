@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import {
   OCEAN,
@@ -69,7 +70,7 @@ function vents() {
     rod(rna, [x, y, z], [-x * 0.4, y + 0.04, -z * 0.4], 0.034, [0xff857d, 0xffd96e, 0x82afff][i % 3])
   })
   place(s.group, new THREE.PointLight(0xff8f3a, 5, 4), [-0.65, 1.9, 0.45])
-  s.labels = [label('热液喷口', [-1.2, 1.12, 0.63]), label('RNA · 示意', [1.4, 3.35, 0], true)]
+  s.labels = [label(t("热液喷口", "Hydrothermal vent"), [-1.2, 1.12, 0.63]), label(t("RNA · 示意", "RNA model"), [1.4, 3.35, 0], true)]
   s.update = (t) => {
     rna.rotation.y = t * 0.7
     rna.position.y = 1.73 + 0.13 * Math.sin(t)
@@ -106,7 +107,7 @@ function oxygen() {
       bubbles.push({ bubble, x, h, z })
     }
   }
-  s.labels = [label('蓝细菌 · 叠层石', [-1.5, 0.65, 1.52]), label('氧气泡', [1.4, 2.82, 0], true)]
+  s.labels = [label(t("蓝细菌 · 叠层石", "Cyanobacteria in stromatolites"), [-1.5, 0.65, 1.52]), label(t("氧气泡", "Oxygen bubbles"), [1.4, 2.82, 0], true)]
   s.update = (t) =>
     bubbles.forEach(({ bubble, x, h, z }, i) => {
       const u = (t * 0.38 + i * 0.131) % 1
@@ -189,11 +190,11 @@ function cambrian() {
       )
     ball(shrimp, [-1.53, 0, d * 0.18], [0.43, 0.065, 0.14], 0xf57742).rotation.y = d * 0.63
   }
-  s.labels = [label('奇虾', [0, 0.84, 0], true, shrimp), label('三叶虫', [-1.04, 0.7, 1.14])]
-  s.easterEggHint = '寻找蜕下的旧壳'
+  s.labels = [label(t("奇虾", "Anomalocaris"), [0, 0.84, 0], true, shrimp), label(t("三叶虫", "Trilobite"), [-1.04, 0.7, 1.14])]
+  s.easterEggHint = t("寻找蜕下的旧壳", "Find the cast-off shell")
   s.onEasterEgg = () => {
     shell.visible = true
-    return '找到一件旧盔甲！三叶虫又长大了。'
+    return t("找到一件旧盔甲！三叶虫又长大了。", "An empty suit of armor! The trilobite grew bigger.")
   }
   s.update = (t) => {
     shrimp.position.set(0.55 * Math.sin(t * 0.59), 1.99 + 0.21 * Math.sin(t), -0.28)
@@ -247,7 +248,7 @@ function shore() {
     ball(fin, [-0.11, -0.33, 0.46 * d], [0.34, 0.06, 0.21], 0xb9934a)
     fins.push(fin)
   }
-  s.labels = [label('肉鳍鱼', [0.9, 0.62, 0], true, fish), label('早期陆生植物', [1.7, 2.48, -1])]
+  s.labels = [label(t("肉鳍鱼", "Lobe-finned fish"), [0.9, 0.62, 0], true, fish), label(t("早期陆生植物", "Early land plants"), [1.7, 2.48, -1])]
   s.update = (t) => {
     const a = (1 - Math.cos(t * 0.57)) / 2
     fish.position.set(-1.29 + 2.38 * a, 0.52 + 0.51 * a + 0.05 * Math.sin(t * 5), 0.7)
@@ -261,7 +262,7 @@ function shore() {
 
 function extinctions() {
   const s = exhibit([1, 3.8, 8], [0, 1.6, 0], OCEAN)
-  const names = ['奥陶纪末', '晚泥盆世', '二叠纪末 · 2.52 亿年前', '三叠纪末', '白垩纪末']
+  const names = [t("奥陶纪末", "End Ordovician"), t("晚泥盆世", "Late Devonian"), t("二叠纪末 · 2.52 亿年前", "End Permian · 252 million years ago"), t("三叠纪末", "End Triassic"), t("白垩纪末", "End Cretaceous")]
   const light = glow(s.group, [0, 3, 0], 2.6, 0xff571a)
   ;[1.88, 1.48, 2.85, 1.76, 1.57].forEach((h, i) => {
     const x = (i - 2) * 1.22
@@ -281,7 +282,7 @@ function extinctions() {
   drum(s.group, [0, 3, 0], 0.17, 0.51, 0.33, 0x7a3823, 9)
   for (let i = 0; i < 7; i++)
     rod(s.group, [0, 3.17, 0], [0.52 * Math.sin(i), 2.82, 0.52 * Math.cos(i)], 0.033, lit(0xff9222))
-  s.labels.push(label('西伯利亚大规模火山活动', [0, 1.5, 0.7]))
+  s.labels.push(label(t("西伯利亚大规模火山活动", "Vast eruptions in Siberia"), [0, 1.5, 0.7]))
   s.update = (t) => {
     light.material.opacity = 0.78 + 0.22 * Math.sin(t * 5)
   }

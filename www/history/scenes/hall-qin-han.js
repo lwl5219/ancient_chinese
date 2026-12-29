@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import {
   exhibit,
@@ -47,7 +48,7 @@ async function pit() {
     })
     s.group.add(batch)
   })
-  s.labels = [label('将军俑', [0, 3.14, 1.62], true), label('陶俑方阵', [-2.29, 1.95, -1.32])]
+  s.labels = [label(t("将军俑", "General"), [0, 3.14, 1.62], true), label(t("陶俑方阵", "Clay soldiers"), [-2.29, 1.95, -1.32])]
   return s
 }
 
@@ -56,41 +57,26 @@ async function wall() {
   const wall = await loadGLB('./assets/models/great_wall.glb')
   wall.scale.setScalar(7.5)
   s.group.add(wall)
-  const scene = wall.children[0]
-  const tower = group(scene)
-  for (const part of [...scene.children]) {
-    if (/^(beacon|watchtower)/.test(part.name)) tower.add(part)
-  }
-  const first = tower.clone()
-  first.position.set(-2.23, -0.63, -0.4)
-  scene.add(first)
-  wall.updateMatrixWorld(true)
-  const fires = [first, tower].map((station) => {
-    const flame = station.getObjectByName('beacon').children.find((part) => part.material.name === 'ff7824e')
-    const bounds = new THREE.Box3().setFromObject(flame, true)
-    const fire = group(s.group, bounds.getCenter(new THREE.Vector3()))
-    fire.position.y = bounds.min.y
-    fire.attach(flame)
-    glow(fire, [0, 0.22, 0], 1.2, 0xff9027)
-    const smoke = Array.from({ length: 9 }, () => ball(fire, [0, 0, 0], 0.17, glass(0x545357, 0.62), 9))
-    fire.visible = false
-    return { fire, smoke }
-  })
+  const roof = wall.getObjectByName('Root').children.find((part) => part.material.name === 'TileRoof')
+  const bounds = new THREE.Box3().setFromObject(roof, true)
+  const fire = group(s.group, [0, bounds.max.y, 0])
+  drum(fire, [0, 0.26, 0], 0, 0.16, 0.52, lit(0xff7824))
+  glow(fire, [0, 0.22, 0], 1.2, 0xff9027)
+  const smoke = Array.from({ length: 9 }, () => ball(fire, [0, 0, 0], 0.17, glass(0x545357, 0.62), 9))
+  fire.visible = false
   let age = Infinity
-  s.easterEggHint = '点燃烽火'
+  s.easterEggHint = t("点燃烽火", "Light the beacon")
   s.onEasterEgg = () => {
     age = 0
-    return '看！第二座烽火台收到信号了！'
+    return t("看！烽火台升起了浓烟！", "Look! Smoke is curling up from the tower!")
   }
   s.update = (t, dt) => {
     age += dt
-    fires.forEach(({ fire, smoke }, j) => {
-      fire.visible = age > j * 1.2 && age < 8 + j
-      smoke.forEach((p, i) => {
-        const f = (i / 9 + t * 0.69) % 1
-        p.position.set(0.54 * f, 0.36 + f * 1.25, 0.08 * Math.sin(i))
-        p.material.opacity = 0.62 * (1 - f)
-      })
+    fire.visible = age < 8
+    smoke.forEach((p, i) => {
+      const f = (i / 9 + t * 0.69) % 1
+      p.position.set(0.54 * f, 0.36 + f * 1.25, 0.08 * Math.sin(i))
+      p.material.opacity = 0.62 * (1 - f)
     })
   }
   return s
@@ -129,7 +115,7 @@ function silkRoad() {
   stops.forEach(([x, y, z], i) => {
     drum(s.group, [x, y - 0.06, z], 0.16, 0.22, 0.19, 0x478448)
     ball(s.group, [x, y + 0.03, z], 0.095, lit(0xff8725))
-    s.labels.push(label(['长安', '河西走廊', '敦煌', '撒马尔罕', '罗马'][i], [x, y + 0.46, z], i === 2))
+    s.labels.push(label([t("长安", "Chang’an"), t("河西走廊", "Hexi Corridor"), t("敦煌", "Dunhuang"), t("撒马尔罕", "Samarkand"), t("罗马", "Rome")][i], [x, y + 0.46, z], i === 2))
   })
   const caravan = group(s.group)
   glow(caravan, [0, 0.24, 0], 1.05, 0xffb51b)

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import {
   SPACE,
@@ -62,9 +63,9 @@ function telescope() {
     return ball(jupiter, [0, 0, 0], 0.077 + i * 0.009, lit([0xffd474, 0xfffbda, 0xd7bb9a, 0xb7afa6][i]))
   })
   s.labels = [
-    label('物镜', [1.51, 0.49, 0], false, barrel),
-    label('目镜', [-1.49, -0.44, 0], false, barrel),
-    label('木星和四颗卫星', [1.66, 4.24, -0.86], true),
+    label(t("物镜", "Objective lens"), [1.51, 0.49, 0], false, barrel),
+    label(t("目镜", "Eyepiece"), [-1.49, -0.44, 0], false, barrel),
+    label(t("木星和四颗卫星", "Jupiter and four moons"), [1.66, 4.24, -0.86], true),
   ]
   s.update = (t) =>
     moons.forEach((moon, i) => {
@@ -100,7 +101,7 @@ function prism() {
   for (const d of [-1, 1]) ball(apple, [0.102 * d, 0, 0], [0.236, 0.28, 0.28], 0xffb716)
   rod(apple, [0, 0.2, 0], [0.05, 0.39, 0], 0.032, 0x70372a)
   ball(apple, [0.16, 0.34, 0], [0.14, 0.045, 0.07], 0x75b336)
-  s.labels = [label('白光', [-2.48, 2.14, 0]), label('七色光谱', [2.21, 0.04, 0], true)]
+  s.labels = [label(t("白光", "White light"), [-2.48, 2.14, 0]), label(t("七色光谱", "Visible spectrum"), [2.21, 0.04, 0], true)]
   s.update = (t) => {
     apple.position.set(-1.13 * Math.cos(t), 0, -1.13 * Math.sin(t))
     moon.position.copy(apple.position).negate()
@@ -165,7 +166,7 @@ function press() {
   )
   page.rotation.x = -0.61
   page.rotation.z = -0.13
-  s.labels = [label('螺杆', [0.53, 3, 0], true), label('金属活字', [-1.12, 1.54, 1.45])]
+  s.labels = [label(t("螺杆", "Screw"), [0.53, 3, 0], true), label(t("金属活字", "Metal type"), [-1.12, 1.54, 1.45])]
   s.update = (t) => {
     const lift = 0.24 + 0.24 * Math.sin(t * 1.63)
     screw.rotation.y = lift * 3

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import * as THREE from 'three'
 import { exhibit, group, drum, box, rod, glow, label, lit, loadGLB, instances } from './stage.js'
 
@@ -7,20 +8,21 @@ async function pyramids() {
   plateau.scale.setScalar(8)
   s.group.add(plateau)
   s.labels = [
-    label('胡夫', [-1.57, 2.12, -0.52], true),
-    label('哈夫拉', [0.89, 2.09, -0.31]),
-    label('孟卡拉', [2.56, 1.25, 0.45]),
-    label('狮身人面像', [0.12, 1.24, 1.61]),
+    label(t("胡夫", "Khufu"), [-1.19, 1.76, 0.33], true),
+    label(t("哈夫拉", "Khafre"), [0.89, 2.09, -0.31]),
+    label(t("孟卡拉", "Menkaure"), [2.24, 1, -1.57]),
+    label(t("狮身人面像", "Great Sphinx"), [1, 0.84, 1.48]),
   ]
   /* The stepped courses share materials across pyramids. Split at the gap west of Khafre. */
   const stones = []
-  const site = plateau.getObjectByName('giza_pyramids')
+  const site = plateau.getObjectByName('Root')
   for (const part of [...site.children]) {
-    if (!['e7bb74', 'd4a15c'].includes(part.material.name)) continue
+    if (part.material.name !== 'GizaLimestone') continue
     const { index, attributes } = part.geometry
-    const khufu = [], others = []
+    const khufu = [],
+      others = []
     for (let i = 0; i < index.count; i += 3) {
-      const target = attributes.position.getX(index.getX(i)) < -0.34 ? khufu : others
+      const target = attributes.position.getX(index.getX(i)) < -0.1 ? khufu : others
       target.push(index.getX(i), index.getX(i + 1), index.getX(i + 2))
     }
     const stone = part.material.clone()
@@ -29,7 +31,7 @@ async function pyramids() {
     part.geometry.setIndex(others)
     stones.push(stone)
   }
-  const tomb = group(s.group, [-1.57, 0.17, -0.52])
+  const tomb = group(s.group, [-1.19, 0.18, 0.33])
   tomb.scale.setScalar(0.82)
   box(tomb, [0.03, 0.71, 0], [0.47, 0.29, 0.48], lit(0xff901f))
   for (let i = 0; i < 4; i++)
@@ -38,10 +40,10 @@ async function pyramids() {
   const aura = glow(tomb, [0.03, 0.68, 0.25], 1.95, 0xffae22)
   tomb.visible = false
   let reveal = 0
-  s.easterEggHint = '看看国王墓室'
+  s.easterEggHint = t("看看国王墓室", "Peek inside the King’s Chamber")
   s.onEasterEgg = () => {
     reveal = 7
-    return '胡夫金字塔里面，亮起一间小小的墓室！'
+    return t("胡夫金字塔里面，亮起一间小小的墓室！", "A tiny chamber lights up inside Khufu’s pyramid!")
   }
   s.update = (t, dt) => {
     reveal = Math.max(0, reveal - dt)
@@ -101,7 +103,7 @@ function ziggurat() {
         )
         mark.rotation.z = (((i * j + i) % 3) * Math.PI) / 4
       }
-  s.labels = [label('楔形文字泥板', [-2.61, 2.87, 1.06], true), label('乌尔塔庙', [0, 3.65, -0.74])]
+  s.labels = [label(t("楔形文字泥板", "Cuneiform tablet"), [-2.61, 2.87, 1.06], true), label(t("乌尔塔庙", "Ziggurat of Ur"), [0, 3.65, -0.74])]
   s.update = (t) => {
     tablet.rotation.y = t * 0.44
     tablet.position.y = 1.85 + 0.09 * Math.sin(t * 1.5)

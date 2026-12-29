@@ -35,7 +35,7 @@ test('五条时间线、展品、学科和小游戏齐全', async () => {
   const d = await data;
   assert.equal(d.TRACKS.length, 5);
   assert.equal(d.WORLD_ERAS.length, 13);
-  assert.ok(d.ALL_CARDS.length >= 350);
+  assert.equal(d.ALL_CARDS.length, 401);
   assert.equal(Object.keys(d.CARD_MAP).length, d.ALL_CARDS.length);
   assert.equal(d.TURNING_POINTS.length, 13);
   assert.equal(d.HALLS.length, 12);
@@ -131,15 +131,111 @@ test('场景引用的静态模型与按展品 ID 加载的恐龙模型均存在'
 
 test('时间长河和单个模型符合体积预算', () => {
   let bytes = 0;
+  let core = 0;
+  const firstScreen = /^(?:index\.html|style\.css|app\.js|i18n\.js|views\/.*|data\/[^/]+\.js|scenes\/(?:stage|timeline-3d|river-landmarks)\.js)$/;
   for (const file of files) {
     const size = fs.statSync(file).size;
     bytes += size;
-    if (file.endsWith('.glb')) assert.ok(size < 250000, file);
+    if (file.endsWith('.glb')) assert.ok(size <= 2_500_000, file);
+    if (firstScreen.test(path.relative(root, file).split(path.sep).join('/'))) core += size;
   }
-  assert.ok(bytes < 3000000, String(bytes));
+  assert.ok(bytes <= 15_000_000, String(bytes));
+  assert.ok(core <= 1_200_000, String(core));
 });
 
 test('首页发布包含时间长河', () => {
   assert.match(read(path.resolve(root, '../../scripts/publish_homepage.py')), /'history'\).rglob\('\*'\)/);
   assert.match(read(path.resolve(root, '../../.github/workflows/publish-www.yml')), /www\/history\/\*\*/);
+});
+
+test('museum credits, language support and 3D timeline are present', () => {
+  for (const file of ['assets/CREDITS.md', 'i18n.js', 'scenes/timeline-3d.js']) {
+    assert.ok(read(path.join(root, file)).trim(), file);
+  }
+  assert.match(html, /id="lang-toggle"/);
+  assert.doesNotMatch(html, /data\/en\//);
+});
+
+test('English covers every catalogue entry, exhibit and game without changing source data', async t => {
+  const d = await data;
+  const i = await import('../www/history/i18n.js');
+  assert.equal(i.getLang(), 'zh');
+  assert.equal(await i.ensureEnData(), undefined);
+  assert.equal(i.localizeCard(d.CARD_MAP.caesar), d.CARD_MAP.caesar);
+  const changes = [];
+  const unsubscribe = i.onLangChange(lang => changes.push(lang));
+  t.after(async () => { unsubscribe(); await i.setLang('zh'); });
+  await i.setLang('en');
+  const en = await i.ensureEnData();
+  assert.equal(await i.ensureEnData(), en);
+  assert.deepEqual(changes, ['en']);
+  assert.equal(i.t('今天', 'Today'), 'Today');
+  const noCJK = /[\p{Script=Han}\u3000-\u303f\uff00-\uffef]/u;
+  function verify(row, keys) {
+    for (const key of keys.split(' ')) {
+      assert.ok(typeof row[key] === 'string' && row[key].trim(), row.id + ' ' + key);
+    }
+    assert.doesNotMatch(JSON.stringify(row), noCJK, row.id);
+  }
+  assert.deepEqual([d.CHINA_ENTRIES.length, d.WORLD_MODERN_ENTRIES.length, d.COSMOS_LIFE_ENTRIES.length], [170, 149, 82]);
+  assert.deepEqual(Object.keys(en.cards).sort(), d.ALL_CARDS.map(c => c.id).sort());
+  for (const c of d.ALL_CARDS) {
+    const card = i.localizeCard(c);
+    verify(card, 'name years hook oneLiner kidStory parentDetail');
+    assert.equal(card.bullets.length, c.bullets.length, c.id);
+    assert.ok(card.bullets.every(b => b.trim()), c.id);
+    assert.equal(card.yearsAgo, c.yearsAgo);
+    if (c.statusNote) verify(card, 'statusNote');
+  }
+  for (const e of d.ALL_ERAS) {
+    const era = i.localizeEra(e);
+    verify(era, 'name years hook whoSummary parentNote');
+    verify(era, e.capitals ? 'capital capitals founder ending' : 'region');
+    assert.equal(era.highlights.length, e.highlights.length);
+    for (const h of era.highlights) verify(h, 'year title kid parent');
+  }
+  for (const h of d.HALLS) {
+    const hall = i.localizeHall(h);
+    verify(hall, 'name subtitle years');
+    assert.equal(hall.exhibits.length, h.exhibits.length);
+    for (const exhibit of h.exhibits) {
+      const e = i.localizeExhibit(exhibit);
+      verify(e, 'name years hook answer kidLine parentDetail');
+      if (exhibit.easterEggLabel) verify(e, 'easterEggLabel');
+    }
+  }
+  for (const [rows, translate, fields] of [
+    [d.TRACKS, i.localizeTrack, 'name'],
+    [d.DISCIPLINES, i.localizeDiscipline, 'name shortName grade1Map hook whatItStudies howItChangedHistory todayUse'],
+    [d.TURNING_POINTS, i.localizeTurningPoint, 'title years hook summary parentNote'],
+    [d.MOMENT_PRESETS, i.localizeMoment, 'title'],
+    [d.COSMIC_CALENDAR_EVENTS, i.localizeCalendarEvent, 'title label'],
+    [d.DINOSAUR_SPECS, i.localizeDinosaur, 'name measure'],
+    [d.SIZE_REFS, i.localizeSizeRef, 'name measure'],
+    [d.MIGRATION_SITES, i.localizeMigrationSite, 'name note'],
+  ]) for (const row of rows) verify(translate(row), fields);
+  for (const [type, rounds, fields] of [
+    ['pair', d.WHICH_FIRST_PAIRS, 'a b yearsA yearsB explain'],
+    ['sort', d.SORT_CHALLENGES, 'title'],
+    ['quiz', d.QUIZ_QUESTIONS, 'question explain'],
+  ]) for (const row of rounds) {
+    const game = i.localizeGameItem(type, row);
+    verify(game, fields);
+    assert.equal(game.answer, row.answer);
+    if (row.items) {
+      assert.deepEqual(game.items.map(x => x.yearsAgo), row.items.map(x => x.yearsAgo));
+      for (const item of game.items) verify(item, 'label years');
+    }
+    if (row.options) {
+      assert.equal(game.options.length, row.options.length);
+      assert.ok(game.options.every(x => x.trim()));
+    }
+  }
+  for (const [query, id] of [['凯撒', 'caesar'], ['Julius Caesar', 'caesar'], ['clay guards', 'terracotta'],
+    ['Tang dynasty', 'tang'], ['Houmuwu Ding', 'bronze_ding']]) {
+    assert.equal(d.searchTimeline(query)[0]?.id, id, query);
+  }
+  await i.setLang('zh');
+  assert.equal(i.localizeCard(d.CARD_MAP.caesar).name, '凯撒');
+  assert.equal(d.searchTimeline('clay guards')[0].id, 'terracotta');
 });

@@ -1,3 +1,4 @@
+import { t } from '../i18n.js'
 import {
   exhibit,
   loadGLB,
@@ -36,7 +37,7 @@ async function parthenon() {
     rod(olive, [0, 0.59, 0], end, 0.055, 0x825627, 0.024)
     ball(olive, end, [0.37, 0.31, 0.38], i % 2 ? 0xe1ad37 : 0xbbae35, 9)
   }
-  s.labels = [label('多立克柱', [0.19, 1.24, 3.26], true), label('三角山花', [0, 2.84, 3.3])]
+  s.labels = [label(t("多立克柱", "Doric column"), [0.19, 1.24, 3.26], true), label(t("三角山花", "Pediment"), [0, 2.84, 3.3])]
   return s
 }
 
@@ -45,7 +46,7 @@ async function arena() {
   const arena = await loadGLB('./assets/models/colosseum.glb')
   arena.scale.setScalar(7.2)
   s.group.add(arena)
-  s.labels = [label('沙地竞技场', [0, 0.25, 0], true), label('三层拱廊', [2.96, 2.76, 0.25])]
+  s.labels = [label(t("沙地竞技场", "Sandy arena"), [0, 0.25, 0], true), label(t("三层拱廊", "Three rows of arches"), [2.96, 2.76, 0.25])]
   return s
 }
 
@@ -62,7 +63,7 @@ function caesar() {
   tube(s.group, route, 0.042, lit(0xfff1a9))
   route.forEach((p, i) => {
     ball(s.group, p, 0.139, 0xc93923)
-    s.labels.push(label(['罗马', '高卢', '埃及'][i], [p[0], 0.55, p[2]]))
+    s.labels.push(label([t("罗马", "Rome"), t("高卢", "Gaul"), t("埃及", "Egypt")][i], [p[0], 0.55, p[2]]))
   })
   const standard = group(s.group, [-1, 0, 0])
   rod(standard, [0, 0, 0], [0, 2.71, 0], 0.063, 0x864528)
@@ -93,8 +94,8 @@ function caesar() {
     }
   const base = placeWreath(s.group)
   s.labels.push(
-    label('卢比孔河', [2.45, 0.35, -0.23], true),
-    label('金鹰军旗', [0, 3.67, 0], false, standard),
+    label(t("卢比孔河", "Rubicon River"), [2.45, 0.35, -0.23], true),
+    label(t("金鹰军旗", "Golden eagle standard"), [0, 3.67, 0], false, standard),
   )
   s.update = (t) => {
     standard.position.z = 1.33 * Math.sin(t * 0.56)
